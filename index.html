@@ -26,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219140901';
+(function(){const APP_VER='20261219141417';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1681,7 +1681,7 @@ add();
 const over=()=>vs.scrollHeight>vs.clientHeight+1;
 const card=(html,cls)=>{const n=document.createElement('div');n.className='nx '+(cls||'');n.innerHTML=html;vs.appendChild(n);if(!over())return;n.remove();const pg=pages.at(-1),mv=[];if(pg.v.length>1){let e=vs.lastElementChild;while(e){mv.unshift(e);const isV=e.classList.contains('v');e=e.previousElementSibling;if(isV)break}const lv=pg.v.pop();mv.forEach(x=>x.remove());add();mv.forEach(x=>vs.appendChild(x));pages.at(-1).v.push(lv)}vs.appendChild(n)};
 const pnames=[...new Set(V.map(x=>x.part))].map(q=>NB[V.find(x=>x.part===q).b]);
-const ptitle=p=>{const n=document.createElement('div');n.className='pt';n.innerHTML=`<span class="ptt"><small>${esc(U.kinds[p]||'')}</small>${esc(U.parts[p]||'')}</span>`+(pnames.length>1?`<span class="pchips">${pnames.map((nm,q)=>`<i data-pp="${q}">${esc(nm)}</i>`).join('')}</span>`:'');return n};
+const ptitle=p=>{const n=document.createElement('div');n.className='pt';n.innerHTML=`<span class="ptt"><small>${esc(U.kinds[p]||'')}</small>${esc(U.parts[p]||'')}</span>`+`<span class="pchips">${pnames.length>1?pnames.map((nm,q)=>`<i data-pp="${q}">${esc(nm)}</i>`).join(''):''}<i class="pko" data-pko="1">📖 다른 성경</i></span>`;return n};
 let prev=-1;
 V.forEach((it,i)=>{let t=null;
 if(it.part!==prev){if(prev>=0){card(`<span>${esc(U.parts[prev])} 끝</span><button class="nxb" data-nx>이어서 ${esc(U.parts[it.part])} 읽기 →</button>`);add()}t=ptitle(it.part);prev=it.part}
@@ -1840,7 +1840,7 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-bk]'),c
 if(t)return openPick(null,t.dataset.tab);if(e.target.closest('[data-back]'))return openPick();if(b)return openPick(+b.dataset.bk);
 const go=k=>{if($('#reader').classList.contains('on')){$('#pmodal').classList.remove('on');toUnit(k);renderHome();return}save();useUnit(k);save();$('#pmodal').classList.remove('on');renderHome();toast(`${U.title} · ${U.parts.join(' · ')}`)};
 if(c)go(`c${pkB}_${c.dataset.ch}`);if(d)go('d'+d.dataset.day)});
-$('#back').addEventListener('click',closeReader);$('#rtitle').addEventListener('click',()=>openPick(null,'bible'));
+$('#back').addEventListener('click',closeReader);$('#book').addEventListener('click',e=>{const c=e.target.closest('.pchips i');if(!c)return;e.stopPropagation();if(c.dataset.pko)return openPick(null,'bible');const pv=[...new Set(V.map(x=>x.part))][+c.dataset.pp];const i=V.findIndex(x=>x.part===pv);if(i>=0)go(pageOf(i+1))});$('#rtitle').addEventListener('click',()=>openPick(null,'bible'));
 $('#toGarden').addEventListener('click',closeReader);
 $('#stay').addEventListener('click',()=>$('#done').classList.remove('on'));
 $('#prev').addEventListener('click',()=>go(cur-1));
@@ -2038,6 +2038,9 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 <script>addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('boot');b&&b.remove()},600))</script>
 <style>body:has(#reader.on) main,body:has(#reader.on) main *,body:has(#reader.on) #hero,body:has(#reader.on) #hero *{animation-play-state:paused!important}
 #rtitle::after{content:" ▾";font-size:.8em;opacity:.7}</style>
+<style>.pchips{position:relative;z-index:5}.pchips i{cursor:pointer}.pchips i.pko{background:#1f4d2b!important;color:#fff!important;border-color:#1f4d2b!important}
+@media (max-width:520px){.chk{width:16px;height:16px;margin-top:calc(var(--cm) + 3px);margin-left:7px;border-width:1.5px}.chk.on::after{width:6px;height:3px;border-width:1.8px}}
+@media (min-width:521px) and (max-width:900px){.chk{width:19px;height:19px;margin-top:calc(var(--cm) + 1.5px);margin-left:5px}}</style>
 <style id="phonecss">@media (max-width:520px){
 .rbar{padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top));gap:4px}.rbar .ib{width:36px;height:36px}.rbar .t{font-size:15px}#pno{font-size:12px}
 .tools{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 8px 4px;gap:4px;-webkit-overflow-scrolling:touch}.tools::-webkit-scrollbar{display:none}
