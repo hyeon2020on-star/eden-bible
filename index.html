@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219131321';
+(function(){const APP_VER='20261219131440';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -357,7 +357,10 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 #gpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);z-index:5;background:rgba(255,253,246,.96);color:#23301f;border-radius:18px;padding:14px 22px;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:80%}
 #gpop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#gpop b{display:block;font-size:clamp(18px,4vw,24px);font-weight:800;margin-bottom:4px}#gpop span{font-size:clamp(13px,2.8vw,15px);color:#4a5544;word-break:keep-all}
 .today .plan button[data-pick]{background:#f9c98f!important;color:#4a2c0c!important;border-color:#f9c98f!important;font-weight:700}
-#go:not(:disabled){box-shadow:0 2px 10px rgba(240,170,70,.6)}
+#go:not(:disabled){position:relative;overflow:hidden;animation:goGlow 2.8s ease-in-out infinite;background-image:linear-gradient(100deg,#5a3c06 0%,#5a3c06 38%,#fff6d0 48%,#ffffff 50%,#fff6d0 52%,#5a3c06 62%,#5a3c06 100%),linear-gradient(var(--gold),var(--gold));background-size:300% 100%,100% 100%;background-clip:text,border-box;-webkit-background-clip:text,border-box;-webkit-text-fill-color:transparent}
+#go:not(:disabled):after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:goStreak 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes goGlow{0%,100%{background-position:100% 0,0 0;box-shadow:-8px 2px 14px rgba(255,190,80,.75)}50%{background-position:0% 0,0 0;box-shadow:8px 2px 18px rgba(255,200,90,.95)}}
+@keyframes goStreak{0%{left:-50%}55%,100%{left:120%}}
 #fsSamp.fshl{border-radius:999px;animation:fsPulse 1.1s ease-in-out infinite;box-shadow:0 0 0 3px #f2c230}
 @keyframes fsPulse{0%,100%{box-shadow:0 0 0 3px #f2c230,0 0 14px 4px rgba(242,194,48,.7)}50%{box-shadow:0 0 0 5px #f2c230,0 0 26px 10px rgba(242,194,48,.35)}}
 #fsbub{position:fixed;z-index:60;width:280px;background:#fffdf6;color:#23301f;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(6px);transition:.3s;text-align:center}
