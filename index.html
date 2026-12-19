@@ -1927,10 +1927,10 @@ function login(msg){
  $('#fgo').onclick=async()=>{const n=$('#fnm').value.replace(/\s+/g,''),p=$('#fpin').value.trim();if(!/^[가-힣]{2,10}$/.test(n)){login('<b style="color:#b33">이름은 한글 실명 2~10자로 적어 주세요 (띄어쓰기·영문·숫자 없이)</b>');return}if(!/^\d{4,6}$/.test(p)){login('<b style="color:#b33">비밀번호는 숫자 4~6자리로 넣어 주세요</b>');return}
   $('#fgo').disabled=true;const h=await hash(n+'|'+p+(G==='main'?'':'|'+G));localStorage.setItem('eden-who',JSON.stringify({h,n,g:G}));enter(h,n,G)};
  $('#fadm').onclick=admin}
-async function enter(h,n,g){G=g||'main';me=h;myName=n;show('<h2>🌿 말씀의 동산</h2><p>확인하고 있습니다…</p>');
+async function enter(h,n,g){G=g||'main';me=h;myName=n;show('<h2>🌿 말씀의 동산</h2><p>확인하고 있습니다…</p>');const slow=setTimeout(()=>{if(!ok&&fc.textContent.includes('확인하고 있습니다'))show('<h2>🌿 연결이 늦어지고 있습니다</h2><p>인터넷 연결을 확인해 주세요.</p><button class="fb" id="frt" style="width:100%;padding:12px">다시 시도</button><button class="fx" id="fout2">다른 이름으로 들어가기</button>');const a=$('#frt'),b2=$('#fout2');a&&(a.onclick=()=>location.reload());b2&&(b2.onclick=()=>{localStorage.removeItem('eden-who');login()})},15000);
  try{if(!auth.currentUser)await signInAnonymously(auth);
  const rq=doc(fs,P(G,'requests/'+h));if(!(await getDoc(rq)).exists())await setDoc(rq,{name:n,at:ymd(new Date())});
- try{const uid=auth.currentUser.uid;let mine=false;if(G==='main'){const ma=await getDoc(doc(fs,'meta/admin'));mine=ma.exists()&&ma.data().uid===uid}else mine=uid===G;if(mine){const a=await getDoc(doc(fs,P(G,'approved/'+h)));if(!a.exists()||!a.data().ok)await setDoc(doc(fs,P(G,'approved/'+h)),{ok:true})}}catch(e){}
+ try{if(auth.currentUser.isAnonymous)throw 0;const uid=auth.currentUser.uid;let mine=false;if(G==='main'){const ma=await getDoc(doc(fs,'meta/admin'));mine=ma.exists()&&ma.data().uid===uid}else mine=uid===G;if(mine){const a=await getDoc(doc(fs,P(G,'approved/'+h)));if(!a.exists()||!a.data().ok)await setDoc(doc(fs,P(G,'approved/'+h)),{ok:true})}}catch(e){}
  const fin=async()=>{if(ok)return;
   const ow=localStorage.getItem('eden-owner'),lc=EDEN.S,has=lc&&lc.resolved&&((lc.dd||[]).length||Object.keys(lc.cd||{}).length);
   if(ow!==me){const r0=await getDoc(doc(fs,U()));
