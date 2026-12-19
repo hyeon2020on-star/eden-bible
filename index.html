@@ -343,6 +343,8 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 #tipw .tipc{background:#fffdf6;color:#23301f;border-radius:20px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #tipw .tiph{font-weight:800;font-size:19px;margin-bottom:8px}#tipw .tiph small{display:block;font-weight:500;font-size:13px;color:#6b705f;margin-top:2px}#tipw img{max-width:100%;border-radius:12px}
 #tipw .tipf{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#gpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);z-index:5;background:rgba(255,253,246,.96);color:#23301f;border-radius:18px;padding:14px 22px;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:80%}
+#gpop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#gpop b{display:block;font-size:clamp(18px,4vw,24px);font-weight:800;margin-bottom:4px}#gpop span{font-size:clamp(13px,2.8vw,15px);color:#4a5544;word-break:keep-all}
 #gate{position:fixed;inset:0;z-index:90;pointer-events:none;perspective:1400px;overflow:hidden}
 #gate .dr{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#123a24,#1f5a37 45%,#174a2d);box-shadow:inset 0 0 0 10px #2b6b43,inset 0 0 0 13px #e9c46a,inset 0 0 60px rgba(0,0,0,.5);animation:gIn .35s ease-out both,var(--o) 1.15s cubic-bezier(.55,0,.25,1) .95s forwards}
 #gate .dr:before{content:"";position:absolute;inset:16% 14%;border:2px solid rgba(233,196,106,.75);border-radius:999px 999px 14px 14px;background:radial-gradient(circle at 50% 30%,rgba(233,196,106,.25),transparent 60%)}
@@ -1501,7 +1503,10 @@ let fxHide=new Set();
 function renderStickers(pop){const order=gardenOrder(),got=new Set(doneList());
 $('#slots').innerHTML=order.filter(i=>!got.has(i)).map(i=>stickerPlace(BOOKS[i][1],i,'ghost')).join('');
 $('#stickers').innerHTML=order.filter(i=>got.has(i)).map(i=>stickerPlace(BOOKS[i][1],i,'full').replace('class="s"',`class="s${pop?' pop':''}"${fxHide.has(i)?' style="opacity:0"':''}`)).join('')}
-$('#gsvg').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(!c||!S.resolved)return;const i=+c.dataset.i,a=BOOKS[i];toast(doneList().includes(i)?`${a[0]} · ${a[1]} · 이야기 책에 새 장이 열렸습니다`:`${a[0]}을(를) 다 읽으면 이 자리에 스티커가 붙습니다`)});
+$('#gsvg').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(!c||!S.resolved)return;const i=+c.dataset.i,a=BOOKS[i],dn=doneList().includes(i),lc=a[0].charCodeAt(a[0].length-1)-0xAC00,eul=(lc>=0&&lc%28!==0)?'을':'를';
+const host=$('#gsvg').parentElement;if(getComputedStyle(host).position==='static')host.style.position='relative';let p=$('#gpop');if(!p){p=document.createElement('div');p.id='gpop';host.appendChild(p)}
+p.innerHTML=dn?`<b></b><span>${a[1]} · 이야기 책에 새 장이 열렸습니다</span>`:`<b></b><span>다 읽으면 이 자리에 스티커가 붙습니다</span>`;p.querySelector('b').textContent=dn?`✓ ${a[0]}`:`📖 ${a[0]}`;
+p.classList.remove('on');void p.offsetWidth;p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('on'),2600)});
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const daysSince=t=>{if(!t)return 0;const [y,m,d]=t.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();return Math.max(0,Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-a)/864e5))};
 function vowLines(){const d=daysSince(S.resolvedAt),k=doneList().length;
