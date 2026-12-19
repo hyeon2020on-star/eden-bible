@@ -26,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219133738';
+(function(){const APP_VER='20261219134824';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1782,11 +1782,11 @@ if(!quiet&&S.flip!=='none'&&S.sound)rustle();
 cur=i;$('#pno').textContent=`${i+1} / ${pages.length}`;$('#prev').disabled=i===0;$('#next').disabled=i===pages.length-1}
 function jump(i){const b=$('#book');b.classList.add('none');go(i,true);void b.offsetWidth;applyFlip()}
 const pageOf=v=>Math.max(0,pages.findIndex(p=>p.v.includes(v)));
-let ac;function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const d=.34,n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);
-for(let i=0;i<n;i++){const t=i/n;c[i]=(Math.random()*2-1)*((1-t)**2)*Math.min(1,t*7)*.6}
-const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=.7;const g=ac.createGain();g.gain.value=.55;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+let ac;function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const d=.62,sr=ac.sampleRate,n=Math.floor(sr*d),b=ac.createBuffer(1,n,sr),c=b.getChannelData(0);let fl=1,lp=0;
+for(let i=0;i<n;i++){const t=i/n;if(i%Math.floor(sr*.012)===0)fl=.55+Math.random()*.45;const env=Math.sin(Math.PI*Math.min(1,t/.38)*.5)**2*(1-Math.max(0,(t-.38)/.62))**1.6;lp+=((Math.random()*2-1)-lp)*.35;c[i]=lp*env*fl}
+const s=ac.createBufferSource();s.buffer=b;const h=ac.createBiquadFilter();h.type='highpass';h.frequency.value=700;const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=.4;const t0=ac.currentTime;f.frequency.setValueAtTime(5200,t0);f.frequency.exponentialRampToValueAtTime(1600,t0+d);const g=ac.createGain();g.gain.value=.32;s.connect(h).connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
 
-function fsHint(){const q=$('#fsSamp');if(!q)return;q.classList.add('fshl');let b=$('#fsbub');if(!b){b=document.createElement('div');b.id='fsbub';b.innerHTML='<b>👆 화면에 맞게 글자 크기를<br>조정해 주세요</b><span>막대를 밀거나 "가"를 눌러 크기를 바꿉니다. 정한 크기는 이 기기에서 계속 유지됩니다.</span>';document.body.appendChild(b)}
+function fsHint(){let q=$('#fsSamp');if(q&&!q.offsetParent)q=$('#aa');if(!q)return;q.classList.add('fshl');let b=$('#fsbub');if(!b){b=document.createElement('div');b.id='fsbub';b.innerHTML='<b>👆 화면에 맞게 글자 크기를<br>조정해 주세요</b><span>막대를 밀거나 "가"를 눌러 크기를 바꿉니다. 정한 크기는 이 기기에서 계속 유지됩니다.</span>';document.body.appendChild(b)}
  const r=q.getBoundingClientRect();b.style.left=Math.max(10,Math.min(innerWidth-290,r.left+r.width/2-140))+'px';b.classList.add('on');b.style.top=Math.max(8,r.top-b.offsetHeight-16)+'px';
  const off=()=>{q.classList.remove('fshl');b.classList.remove('on')};q.addEventListener('pointerdown',off,{once:true});setTimeout(off,9000)}
 function openReader(){$('#reader').classList.add('on');document.body.style.overflow='hidden';if(!localStorage.getItem('eden-fshint')){localStorage.setItem('eden-fshint','1');setTimeout(fsHint,900)}
@@ -2034,6 +2034,22 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </script>
 <script>addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('boot');b&&b.remove()},600))</script>
+<style id="phonecss">@media (max-width:520px){
+.rbar{padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top));gap:4px}.rbar .ib{width:36px;height:36px}.rbar .t{font-size:15px}#pno{font-size:12px}
+.tools{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 8px 4px;gap:4px;-webkit-overflow-scrolling:touch}.tools::-webkit-scrollbar{display:none}
+.tools .ib{width:34px;height:34px;flex:none}.tools .ib svg{width:18px;height:18px}.tools .sw{width:24px;height:24px;flex:none}.tools .wd{width:22px;height:22px;flex:none}.tools .sep{flex:none;height:20px}.tools>*{flex:none!important}.tools #sws{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:5px!important;background:none!important;padding:0!important}.tools #sws .sw,.tools .sw{flex:none;width:24px!important;height:24px!important;min-height:0!important;min-width:0!important}
+.nav{padding:4px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px}.nav .ib{width:38px;height:38px}
+.navc{grid-template-areas:none!important;grid-template-columns:1fr auto!important;row-gap:0!important}.nl{display:none!important}.navc #prog{grid-area:auto!important;justify-self:center}.nr{grid-area:auto!important;justify-self:end}.pill{min-height:36px}
+}
+</style>
+<style id="darkfx">
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #dayb span{background-image:linear-gradient(100deg,#e9b23a 0%,#f6cf5e 38%,#fff3c0 48%,#ffffff 50%,#fff3c0 52%,#f6cf5e 62%,#e9b23a 100%)!important}:root:not([data-theme=light]) #dayb{filter:drop-shadow(0 0 4px rgba(255,214,110,.8)) drop-shadow(0 0 12px rgba(255,200,80,.5))}
+:root:not([data-theme=light]) section.card.treasure{border-color:rgba(255,210,110,.75);animation-name:trGlowD}@keyframes trGlowD{0%,100%{box-shadow:0 0 3px rgba(255,210,100,.25),0 0 8px rgba(255,215,120,.12)}50%{box-shadow:0 0 16px rgba(255,215,110,.95),0 0 38px rgba(255,220,130,.6)}}
+:root:not([data-theme=light]) #go:not(:disabled){background-image:linear-gradient(100deg,#3a2600 0%,#3a2600 38%,#fffbe8 48%,#ffffff 50%,#fffbe8 52%,#3a2600 62%,#3a2600 100%),linear-gradient(var(--gold),var(--gold))!important}}
+:root[data-theme=dark] #dayb span{background-image:linear-gradient(100deg,#e9b23a 0%,#f6cf5e 38%,#fff3c0 48%,#ffffff 50%,#fff3c0 52%,#f6cf5e 62%,#e9b23a 100%)!important}:root[data-theme=dark] #dayb{filter:drop-shadow(0 0 4px rgba(255,214,110,.8)) drop-shadow(0 0 12px rgba(255,200,80,.5))}
+:root[data-theme=dark] section.card.treasure{border-color:rgba(255,210,110,.75);animation-name:trGlowD}@keyframes trGlowD{0%,100%{box-shadow:0 0 3px rgba(255,210,100,.25),0 0 8px rgba(255,215,120,.12)}50%{box-shadow:0 0 16px rgba(255,215,110,.95),0 0 38px rgba(255,220,130,.6)}}
+:root[data-theme=dark] #go:not(:disabled){background-image:linear-gradient(100deg,#3a2600 0%,#3a2600 38%,#fffbe8 48%,#ffffff 50%,#fffbe8 52%,#3a2600 62%,#3a2600 100%),linear-gradient(var(--gold),var(--gold))!important}
+</style>
 <style id="welcss">
 #wst{position:fixed;inset:0;overflow:hidden;z-index:95;pointer-events:none}
 #wst *{box-sizing:content-box}#wcam{position:absolute;inset:0;transform-origin:50% 50%}
@@ -2066,7 +2082,7 @@ body.wrev main,body.wrev #hero{animation:wRev 1.9s ease-out both}@keyframes wRev
 const $=s=>document.querySelector(s);
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eo=x=>1-Math.pow(1-x,3);
 // 시간표(초)
-const T={walk0:.5,walk1:3.3,door0:1.0,door1:2.7,vanish:3.15,push0:3.25,push1:3.85,txt0:3.7,txt1:5.1,out0:5.0,out1:6.6,end:6.7};
+const T={walk0:.5,walk1:3.6,door0:1.6,door1:2.9,vanish:3.45,push0:3.55,push1:4.15,txt0:4.0,txt1:5.4,out0:5.3,out1:6.9,end:7.0};
 const STEP=.56,ZMAX=2.8;
 let L={};
 function layout(){const W=innerWidth,H=innerHeight,gw=W,gh=H*.9,gb=H*.8;
@@ -2079,8 +2095,8 @@ function layout(){const W=innerWidth,H=innerHeight,gw=W,gh=H*.9,gb=H*.8;
 
 function render(t){
  const doorP=ease(seg(t,T.door0,T.door1)),lit=eo(seg(t,T.door0+.15,T.door1+.2));
- $('#wdl').style.transform=`rotateY(${-100*doorP}deg)`;$('#wdr').style.transform=`rotateY(${100*doorP}deg)`;
- $('#wdl').style.filter=$('#wdr').style.filter=`brightness(${1+doorP*.8})`;
+ $('#wdl').style.transform=`rotateY(${95*doorP}deg)`;$('#wdr').style.transform=`rotateY(${-95*doorP}deg)`;
+ $('#wdl').style.filter=$('#wdr').style.filter=`brightness(${1-doorP*.35})`;
  $('#wseam').style.opacity=t<T.door0?(.55+.45*Math.sin(t*9))*seg(t,0,.5):1-doorP;
  $('#wpath').style.opacity=lit*.85;$('#whalo').style.opacity=lit*.9+ (t>T.vanish?seg(t,T.vanish,T.push0+.3)*.1:0);
  $('#whalo').style.transform=`scale(${.6+lit*.5+seg(t,T.vanish,T.push1)*.6})`;
@@ -2097,7 +2113,7 @@ function render(t){
  if(t<T.walk1){const a=sw;
   $('#wlegL').setAttribute('transform',`translate(0 ${-Math.max(0,a)*9}) scale(1 ${1-Math.max(0,a)*.08})`);
   $('#wlegR').setAttribute('transform',`translate(0 ${-Math.max(0,-a)*9}) scale(1 ${1-Math.max(0,-a)*.08})`);
-  $('#warmL').setAttribute('transform',`rotate(${-a*7} 31 74)`);$('#warmR').setAttribute('transform',`rotate(${-a*7} 69 74)`);}
+  const pr=ease(seg(t,T.door0-.4,T.door0+.15))*(1-ease(seg(t,T.door0+.8,T.door0+1.2)));$('#warmL').setAttribute('transform',`rotate(${-a*7*(1-pr)+pr*30} 31 74) translate(31 74) scale(1 ${1-pr*.38}) translate(-31 -74)`);$('#warmR').setAttribute('transform',`rotate(${-a*7*(1-pr)-pr*30} 69 74) translate(69 74) scale(1 ${1-pr*.38}) translate(-69 -74)`);}
  const sh=$('#wshadow'),shl=mh*(.25+lit*1.3);Object.assign(sh.style,{left:L.gx-mw*.22+'px',top:fy-mh*.06+'px',width:mw*.44+'px',height:shl+'px',opacity:vis*(.5+lit*.5)});
  // 다가가기 + 흰 빛
  const pp=ease(seg(t,T.push0,T.push1));$('#wcam').style.transform=`scale(${1+pp*pp*5})`;
@@ -2127,13 +2143,17 @@ function sounds(){const t0=A.currentTime+.08;
  rumble(t0+T.door0,T.door1-T.door0+.3);pad(t0+T.door0+.1,2.2,1.3,2.4);chime(t0+T.vanish);return t0}
 function unlock(){try{if(!A)audio();if(A.state!=='running')A.resume()}catch(e){}}
 addEventListener('pointerdown',unlock,{capture:true});addEventListener('keydown',unlock,{capture:true});
+function soundsAt(c){const t0=A.currentTime-c+.03;
+ for(let k=0;;k++){const s=T.walk0+k*STEP;if(s>T.walk1-.1)break;if(s<c)continue;const z=1+seg(s,T.walk0,T.walk1)*(ZMAX-1);step(t0+s,.55/Math.pow(z,.75))}
+ if(T.door0>=c)rumble(t0+T.door0,T.door1-T.door0+.3);if(c<T.door0+2.2)pad(Math.max(A.currentTime+.02,t0+T.door0+.1),Math.max(.4,2.2-Math.max(0,c-T.door0)),1.3,2.4);if(T.vanish>=c)chime(t0+T.vanish)}
 function tapGate(st){return new Promise(res=>{const t=document.createElement('div');t.className='wtap';t.innerHTML='<b>👆</b>화면을 눌러 동산 문을 여세요';st.appendChild(t);st.style.pointerEvents='auto';
  const go=e=>{unlock();st.removeEventListener('pointerdown',go);t.remove();st.style.pointerEvents='none';res()};st.addEventListener('pointerdown',go)})}
 window.WELCOME=function(w){const d=document.createElement('div');d.innerHTML=HTML;const st=d.firstElementChild;document.body.appendChild(st);window.bootOff&&bootOff();
  $('#wtxt b').textContent=w[0];$('#wtxt span').textContent=w[1];layout();render(0);scrollTo(0,0);
  const rs=()=>{layout();render(cur)};addEventListener('resize',rs);
- (async()=>{let ta=null;try{unlock();if(A){await Promise.race([A.resume(),new Promise(r=>setTimeout(r,350))]);if(A.state!=='running'){await tapGate(st);await Promise.race([A.resume(),new Promise(r=>setTimeout(r,600))])}if(A.state==='running')ta=sounds()}}catch(e){}
+ st.style.pointerEvents='auto';(async()=>{let ta=null,late=null;try{unlock();if(A){await Promise.race([A.resume(),new Promise(r=>setTimeout(r,350))]);if(A.state==='running')ta=sounds()}}catch(e){}
+ if(ta==null){late=()=>{removeEventListener('pointerdown',late,true);try{unlock();A.resume().then(()=>soundsAt(cur)).catch(()=>{})}catch(e){}};addEventListener('pointerdown',late,true)}
  const lat=A?(A.outputLatency||A.baseLatency||0):0,tp=performance.now(),clk=()=>ta!=null?A.currentTime-ta-lat:(performance.now()-tp)/1000;
- const loop=()=>{cur=Math.max(0,clk());render(cur);if(cur<T.end)requestAnimationFrame(loop);else{st.remove();removeEventListener('resize',rs)}};requestAnimationFrame(loop)})()};}</script>
+ const loop=()=>{cur=Math.max(0,clk());render(cur);if(cur<T.end)requestAnimationFrame(loop);else{st.remove();removeEventListener('resize',rs);late&&removeEventListener('pointerdown',late,true)}};requestAnimationFrame(loop)})()};}</script>
 </body>
 </html>
