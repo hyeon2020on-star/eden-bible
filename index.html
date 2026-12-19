@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219155046';
+(function(){const APP_VER='20261219155440';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1781,7 +1781,7 @@ if(S.gold.includes(k)){S.gold=S.gold.filter(x=>x!==k);const keep=new Set();Objec
 else{S.gold.push(k);if(!S.my.includes(k))S.my.push(k);toast(`✨ 나의 구절에 담았어요 · ${ref}`);if(el){el.classList.remove('gpop');void el.offsetWidth;el.classList.add('gpop')}try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
 save();paintGold();renderMy()}
 function paintChecks(){paintGold();$$('#book .v').forEach(d=>d.querySelector('.chk').classList.toggle('on',+d.dataset.v<=S.last));const pe=[];V.forEach((x,i)=>pe[x.part]=i+1);$$('#book .pchips i').forEach(c=>c.classList.toggle('done',S.last>=pe[+c.dataset.pp]));$('#prog').textContent=S.last===V.length?'다 읽었어요':`${S.last} / ${V.length}절`}
-$('#book').addEventListener('click',e=>{if(e.target.closest('[data-home]')){closeReader();window.scrollTo({top:0,behavior:'smooth'});return}if(e.target.closest('[data-nx]')){go(cur+1);return}const b=e.target.closest('.chk');if(!b)return;const n=+b.parentNode.dataset.v;
+$('#book').addEventListener('click',e=>{if(e.target.closest('[data-home]')){closeReader();window.scrollTo({top:0,behavior:'smooth'});return}if(e.target.closest('[data-nx]')){const pg=pages.find(p=>p.el.contains(e.target)),lv=pg&&pg.v.length?pg.v.at(-1):0;if(lv>S.last){S.last=lv;save();paintChecks();toast(`${esc(U.parts[V[lv-1].part]||'')} 읽음으로 체크했어요`);if(S.last===V.length)finishUnit()}go(cur+1);return}const b=e.target.closest('.chk');if(!b)return;const n=+b.parentNode.dataset.v;
 S.last=n<=S.last?n-1:n;save();paintChecks();
 if(S.last===V.length)finishUnit()});
 function finishUnit(){const fr=[];
