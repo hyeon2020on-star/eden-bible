@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219152942';
+(function(){const APP_VER='20261219153329';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1602,10 +1602,19 @@ go.textContent=!S.resolved?'결심 후 시작':fin&&n===V.length?'다시 펼쳐 
 const nd=doneList().length;$('#storyMeta').textContent=nd?`열린 장 ${nd} / 66 · 다 읽은 책마다 한 장씩 열렸습니다.`:'한 권을 다 읽을 때마다 동산 이야기가 한 장씩 열립니다.';
 renderMy();renderWall();renderToday();
 }
+let myF=null,myP=0;
 function renderMy(){
 $('#myEmpty').style.display=S.my.length?'none':'';
 const ord=k=>{const o=verseOf(k);return o.i*1e6+o.c*1000+o.v};
-$('#myList').innerHTML=S.my.slice().sort((a,b)=>ord(a)-ord(b)).map(k=>{const o=verseOf(k);return `<div class="mv"><p>${esc(o.t)}</p><span class="ref">${esc(o.b)} ${o.c}:${o.v}</span><div class="row"><button class="btn mini" data-card="${esc(k)}">카드 만들기</button><button class="btn ghost mini" data-del="${esc(k)}">빼기</button></div></div>`}).join('');
+const all=S.my.slice().sort((a,b)=>ord(a)-ord(b));
+const item=k=>{const o=verseOf(k);return `<div class="mv"><p>${esc(o.t)}</p><span class="ref">${esc(o.b)} ${o.c}:${o.v}</span><div class="row"><button class="btn mini" data-card="${esc(k)}">카드 만들기</button><button class="btn ghost mini" data-del="${esc(k)}">빼기</button></div></div>`};
+if(all.length<=3){myF=null;myP=0;$('#myList').className='';$('#myList').innerHTML=all.map(item).join('');return}
+const bks=[];all.forEach(k=>{const i=verseOf(k).i;const x=bks.find(z=>z[0]===i);x?x[1]++:bks.push([i,1])});
+if(myF!=null&&!bks.some(z=>z[0]===myF))myF=null;
+const list=myF==null?all:all.filter(k=>verseOf(k).i===myF),np=Math.ceil(list.length/3);myP=Math.max(0,Math.min(np-1,myP));
+$('#myList').className='myw';
+$('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(myP*3,myP*3+3).map(item).join('')}</div>${np>1?`<div class="mypg"><button class="btn ghost mini" data-mp="-1" ${myP?'':'disabled'}>‹</button><span>${myP+1} / ${np}</span><button class="btn ghost mini" data-mp="1" ${myP<np-1?'':'disabled'}>›</button></div>`:''}</div>`+
+`<div class="mybk"><button data-mb="all" class="${myF==null?'on':''}">전체<small>${all.length}</small></button>${bks.map(([i,n])=>`<button data-mb="${i}" class="${myF===i?'on':''}">${esc(NB[i])}<small>${n}</small></button>`).join('')}</div>`;
 }
 
 const GUIDE=[
@@ -1654,7 +1663,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#manual').classList.conta
 $('#resolve').addEventListener('click',()=>{if(S.resolved)return;try{window.TREASURE&&TREASURE($('#resolve'))}catch(e){}S.resolved=true;S.resolvedAt=ymd(new Date());S.vi=0;save();const b=$('#burst');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
 $('#gsvg').classList.remove('gray');$('#veil').classList.add('off');
 setTimeout(()=>{renderGarden();renderHome();if(!S.guided)setTimeout(openGuide,1400);else toast('동산에 빛이 들었습니다. 오늘 분량부터 시작해 보세요.')},2600)});
-$('#myList').addEventListener('click',e=>{const c=e.target.closest('[data-card]'),d=e.target.closest('[data-del]');
+{let sx=null;$('#myList').addEventListener('touchstart',e=>{sx=e.target.closest('.myv')?e.touches[0].clientX:null},{passive:true});$('#myList').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const b=document.querySelector(`#myList [data-mp="${dx<0?1:-1}"]:not(:disabled)`);b&&b.click()}},{passive:true})}
+$('#myList').addEventListener('click',e=>{const c=e.target.closest('[data-card]'),d=e.target.closest('[data-del]'),mp=e.target.closest('[data-mp]'),mb=e.target.closest('[data-mb]');
+if(mp){myP+=+mp.dataset.mp;renderMy();return}if(mb){myF=mb.dataset.mb==='all'?null:+mb.dataset.mb;myP=0;renderMy();return}
 if(c)openCard(c.dataset.card);
 if(d){S.my=S.my.filter(v=>v!==d.dataset.del);save();renderMy()}});
 let rs=0;$('#reset').addEventListener('click',e=>{if(!rs){rs=1;e.target.textContent='한 번 더 누르면 모두 지워집니다';setTimeout(()=>{rs=0;e.target.textContent='처음부터 다시'},3000);return}
@@ -1847,18 +1858,19 @@ sec.addEventListener('pointercancel',()=>sx=null);
 $('#plan').addEventListener('click',e=>{if(e.target.closest('[data-vtoday]')){const k=VD;VD=null;renderHome();sec.classList.remove('slideL','slideR');void sec.offsetWidth;sec.classList.add(k<(U.n??nextDay())?'slideL':'slideR')}})}
 $('#plan').addEventListener('click',e=>{if(e.target.closest('[data-pick]'))openPick();const go=k=>{save();useUnit(k);save();renderHome()};if(e.target.closest('[data-nextday]'))go('d'+(U.n+1));if(e.target.closest('[data-today]'))go('d'+nextDay())});
 let pkB=null,pkT='plan';
-function openPick(b,t){if(t)pkT=t;pkB=b??null;const el=$('#pbody'),cdn=i=>(S.cd[i]||[]).length;
+function openCh(){const o=new Set(),nd=nextDay();for(let i=0;i<=nd;i++)unitOf('d'+i).segs.forEach(([b,c])=>o.add(b+'_'+c));for(const b in S.cd)(S.cd[b]||[]).forEach(c=>o.add(b+'_'+c));return o}
+function openPick(b,t){if(t)pkT=t;pkB=b??null;const el=$('#pbody'),cdn=i=>(S.cd[i]||[]).length,OC=openCh(),ND=nextDay(),bOpen=i=>BIBLE[i].some((_,k)=>OC.has(i+'_'+(k+1)));
 const tabs=`<div class="seg pkt"><button data-tab="plan" class="${pkT==='plan'?'on':''}">읽기표</button><button data-tab="bible" class="${pkT==='bible'?'on':''}">성경 목록</button></div>`;
 if(pkT==='plan'){$('#ptitle').textContent='성경 1년 1독 읽기표';let h='',w=0;
 PLAN.forEach(([wk,dw,m],i)=>{if(wk!==w){if(w)h+='</div>';w=wk;h+=`<h3 class="pkh">${wk}주차</h3><div class="pkg wk">`}
-h+=`<button data-day="${i}" class="${U.key==='d'+i?'cur':''}${dayDone(i)?' done':''}"><small>${DOW[dw]} · ${i+1}일차</small>${dayDone(i)?'✓ ':''}${NB[m[0]]} ${range(m[1],m[2])}</button>`});
+h+=i>ND&&!dayDone(i)?`<button class="lk" data-lk><small>${DOW[dw]} · ${i+1}일차</small>🔒 ${NB[m[0]]} ${range(m[1],m[2])}</button>`:`<button data-day="${i}" class="${U.key==='d'+i?'cur':''}${dayDone(i)?' done':''}"><small>${DOW[dw]} · ${i+1}일차</small>${dayDone(i)?'✓ ':''}${NB[m[0]]} ${range(m[1],m[2])}</button>`});
 el.innerHTML=tabs+h+'</div>';setTimeout(()=>{const c=el.querySelector('.cur');if(c)c.scrollIntoView({block:'center'})},30)}
-else if(pkB==null){const sec=(t,a,z)=>`<h3 class="pkh">${t}</h3><div class="pkg">`+NB.slice(a,z).map((n,k)=>{const i=a+k,dn=S.bd.includes(i);if(!BIBLE[i].length)return `<button disabled style="opacity:.35">${n}</button>`;return `<button data-bk="${i}" class="${dn?'done':''}">${dn?'✓ ':''}${n}${cdn(i)&&!dn?`<small>${cdn(i)}/${BIBLE[i].length}</small>`:''}</button>`}).join('')+'</div>';
+else if(pkB==null){const sec=(t,a,z)=>`<h3 class="pkh">${t}</h3><div class="pkg">`+NB.slice(a,z).map((n,k)=>{const i=a+k,dn=S.bd.includes(i);if(!BIBLE[i].length)return `<button disabled style="opacity:.35">${n}</button>`;if(!dn&&!bOpen(i))return `<button class="lk" data-lk>🔒 ${n}</button>`;return `<button data-bk="${i}" class="${dn?'done':''}">${dn?'✓ ':''}${n}${cdn(i)&&!dn?`<small>${cdn(i)}/${BIBLE[i].length}</small>`:''}</button>`}).join('')+'</div>';
 $('#ptitle').textContent='성경 목록';el.innerHTML=tabs+sec('구약',0,39)+sec('신약',39,66)}
-else{const a=S.cd[pkB]||[];$('#ptitle').textContent=NB[pkB];el.innerHTML=tabs+`<button class="btn ghost mini" data-back>← 성경 목록</button><p class="mute" style="margin:8px 0 0;font-size:13px">여기서 고른 장은 읽기표와 따로 읽는 자유 읽기입니다.</p><div class="pkg ch">`+BIBLE[pkB].map((_,k)=>`<button data-ch="${k+1}" class="${U.key===`c${pkB}_${k+1}`?'cur':''}${a.includes(k+1)?' done':''}">${k+1}</button>`).join('')+'</div>'}
+else{const a=S.cd[pkB]||[];$('#ptitle').textContent=NB[pkB];el.innerHTML=tabs+`<button class="btn ghost mini" data-back>← 성경 목록</button><p class="mute" style="margin:8px 0 0;font-size:13px">여기서 고른 장은 읽기표와 따로 읽는 자유 읽기입니다. 🔒 장은 읽기표를 따라 읽으면 열립니다.</p><div class="pkg ch">`+BIBLE[pkB].map((_,k)=>!OC.has(pkB+'_'+(k+1))?`<button class="lk" data-lk>🔒${k+1}</button>`:`<button data-ch="${k+1}" class="${U.key===`c${pkB}_${k+1}`?'cur':''}${a.includes(k+1)?' done':''}">${k+1}</button>`).join('')+'</div>'}
 $('#pmodal').classList.add('on')}
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-bk]'),c=e.target.closest('[data-ch]'),d=e.target.closest('[data-day]'),t=e.target.closest('[data-tab]');
-if(t)return openPick(null,t.dataset.tab);if(e.target.closest('[data-back]'))return openPick();if(b)return openPick(+b.dataset.bk);
+if(t)return openPick(null,t.dataset.tab);if(e.target.closest('[data-lk]'))return toast('아직 열리지 않았어요 · 읽기표 순서대로 읽으면 차례로 열립니다');if(e.target.closest('[data-back]'))return openPick();if(b)return openPick(+b.dataset.bk);
 const go=k=>{if($('#reader').classList.contains('on')){$('#pmodal').classList.remove('on');toUnit(k);renderHome();return}save();useUnit(k);save();$('#pmodal').classList.remove('on');renderHome();toast(`${U.title} · ${U.parts.join(' · ')}`)};
 if(c)go(`c${pkB}_${c.dataset.ch}`);if(d)go('d'+d.dataset.day)});
 $('#back').addEventListener('click',closeReader);$('#book').addEventListener('click',e=>{const c=e.target.closest('.pchips i');if(!c)return;e.stopPropagation();const pv=[...new Set(V.map(x=>x.part))][+c.dataset.pp];const i=V.findIndex(x=>x.part===pv);if(i>=0)go(pageOf(i+1))});
@@ -2073,10 +2085,18 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#myList.myw{display:flex;gap:12px;align-items:stretch}
+.myl{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.myv{display:grid;gap:10px}
+.mypg{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;color:var(--mute)}.mypg .btn{min-width:44px}
+.mybk{flex:none;width:84px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-left:10px;border-left:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.mybk button{border:1.5px solid light-dark(#d6dfd3,#33503d);background:light-dark(#fff,#1b2f23);color:var(--ink);border-radius:12px;padding:7px 4px;font-size:13px;line-height:1.25;word-break:keep-all;display:grid;gap:2px;font-family:inherit}
+.mybk button small{font-size:11px;color:var(--mute)}
+.mybk button.on{background:#1f4d2b;border-color:#1f4d2b;color:#fff}.mybk button.on small{color:#d6ecd0}
 #pbody .pkg button,#pbody .seg button{background:light-dark(#fff,#1b2f23);color:var(--ink);border-color:light-dark(#d6dfd3,#33503d)}
 #pbody .pkg button small{color:var(--mute)}
 #pbody .pkg button.done{background:light-dark(#e7f0e4,#2a5236);border-color:light-dark(#bcd3b6,#4f7f5c);color:light-dark(#1f4d2b,#e3f3dc)}
 #pbody .pkg button.cur{border-color:light-dark(#1f4d2b,#9fd18a);box-shadow:0 0 0 2px light-dark(#1f4d2b,#9fd18a) inset}
+#pbody .pkg button.lk{opacity:.45;cursor:default}
 #pbody .seg button.on{background:#1f4d2b;border-color:light-dark(#1f4d2b,#6fae7c);color:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #dayb span{background-image:linear-gradient(100deg,#e9b23a 0%,#f6cf5e 38%,#fff3c0 48%,#ffffff 50%,#fff3c0 52%,#f6cf5e 62%,#e9b23a 100%)!important}:root:not([data-theme=light]) #dayb{filter:drop-shadow(0 0 4px rgba(255,214,110,.8)) drop-shadow(0 0 12px rgba(255,200,80,.5))}
 :root:not([data-theme=light]) section.card.treasure{border-color:rgba(255,210,110,.75);animation-name:trGlowD}@keyframes trGlowD{0%,100%{box-shadow:0 0 3px rgba(255,210,100,.25),0 0 8px rgba(255,215,120,.12)}50%{box-shadow:0 0 16px rgba(255,215,110,.95),0 0 38px rgba(255,220,130,.6)}}
