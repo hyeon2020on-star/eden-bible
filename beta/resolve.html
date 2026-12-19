@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>결심 버튼 효과 (베타)</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%;font-family:"Gowun Batang",serif;background:linear-gradient(#2c4a33,#4f7a45 60%,#6d9a52);overflow:hidden}
+#veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:16px;background:radial-gradient(ellipse at 50% 50%,rgba(15,15,15,.55),rgba(15,15,15,.15) 60%,transparent 80%)}
+h1{font-size:clamp(44px,9vw,68px);margin:0 0 12px;text-shadow:0 2px 12px rgba(0,0,0,.35)}p{margin:0 0 22px;font-size:clamp(21px,3.6vw,27px)}
+#resolve{font:inherit;font-size:clamp(19px,3.4vw,25px);padding:16px 34px;min-height:60px;border-radius:999px;border:0;background:#fff;color:#1f4d2b;cursor:pointer}
+#again{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);font:inherit;font-size:16px;padding:10px 20px;border-radius:999px;border:1px solid #fff8;background:#0004;color:#fff}
+.note{position:fixed;top:14px;left:0;right:0;text-align:center;color:#fff9;font-size:13px;font-family:sans-serif}</style></head><body>
+<div class="note">베타 · 결심 버튼 효과만 보는 페이지입니다 (소리를 켜 주세요)</div>
+<div id="veil"><h1>말씀의 동산</h1><p>아직 잠들어 있는 동산입니다</p><button id="resolve">말씀을 읽기로 결심합니다</button></div>
+<button id="again">다시 눌러 보기</button>
+<script src="treasure.js?v=1"></script>
+<script>const b=document.getElementById('resolve');b.onclick=()=>TREASURE(b);document.getElementById('again').onclick=()=>TREASURE(b)</script>
+</body></html>
