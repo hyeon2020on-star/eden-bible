@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219161929';
+(function(){const APP_VER='20261219162330';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1605,19 +1605,19 @@ go.textContent=!S.resolved?'결심 후 시작':fin&&n===V.length?'다시 펼쳐 
 const nd=doneList().length;$('#storyMeta').textContent=nd?`열린 장 ${nd} / 66 · 다 읽은 책마다 한 장씩 열렸습니다.`:'한 권을 다 읽을 때마다 동산 이야기가 한 장씩 열립니다.';
 renderMy();renderWall();renderToday();
 }
-let myF=null,myP=0;
+let myF=null,myP=0,myTouch=0;setInterval(()=>{if(document.hidden||$('#reader').classList.contains('on')||Date.now()-myTouch<6000)return;const nx=document.querySelector('#myList [data-mp="1"]');if(!nx)return;const r=$('#myList').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;myP=nx.disabled?0:myP+1;renderMy()},3000);
 function renderMy(){
 $('#myEmpty').style.display=S.my.length?'none':'';
 const ord=k=>{const o=verseOf(k);return o.i*1e6+o.c*1000+o.v};
 const all=S.my.slice().sort((a,b)=>ord(a)-ord(b));
 const item=k=>{const o=verseOf(k);return `<div class="mv"><p>${esc(o.t)}</p><span class="ref">${esc(o.b)} ${o.c}:${o.v}</span><div class="row"><button class="btn mini" data-card="${esc(k)}">카드 만들기</button><button class="btn ghost mini" data-del="${esc(k)}">빼기</button></div></div>`};
-if(all.length<=3){myF=null;myP=0;$('#myList').className='';$('#myList').innerHTML=all.map(item).join('');return}
+if(all.length<=1){myF=null;myP=0;$('#myList').className='';$('#myList').innerHTML=all.map(item).join('');return}
 const bks=[];all.forEach(k=>{const i=verseOf(k).i;const x=bks.find(z=>z[0]===i);x?x[1]++:bks.push([i,1])});
 if(myF!=null&&!bks.some(z=>z[0]===myF))myF=null;
-const list=myF==null?all:all.filter(k=>verseOf(k).i===myF),np=Math.ceil(list.length/3);myP=Math.max(0,Math.min(np-1,myP));
+const list=myF==null?all:all.filter(k=>verseOf(k).i===myF),np=list.length;myP=Math.max(0,Math.min(np-1,myP));
 $('#myList').className='myw';
-$('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(myP*3,myP*3+3).map(item).join('')}</div>${np>1?`<div class="mypg"><button class="btn ghost mini" data-mp="-1" ${myP?'':'disabled'}>‹</button><span>${myP+1} / ${np}</span><button class="btn ghost mini" data-mp="1" ${myP<np-1?'':'disabled'}>›</button></div>`:''}</div>`+
-`<div class="mybk"><button data-mb="all" class="${myF==null?'on':''}">전체<small>${all.length}</small></button>${bks.map(([i,n])=>`<button data-mb="${i}" class="${myF===i?'on':''}">${esc(NB[i])}<small>${n}</small></button>`).join('')}</div>`;
+$('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(myP,myP+1).map(item).join('')}</div>${np>1?`<div class="mypg"><button class="btn ghost mini" data-mp="-1" ${myP?'':'disabled'}>‹</button><span>${myP+1} / ${np}</span><button class="btn ghost mini" data-mp="1" ${myP<np-1?'':'disabled'}>›</button></div>`:''}</div>`+
+`<div class="mybk"><button data-mb="all" class="${myF==null?'on':''}">전체<small>${all.length}</small></button>${bks.map(([i,n])=>`<button data-mb="${i}" class="${myF===i?'on':''}" title="${esc(NB[i])}">${esc(AB[i])}<small>${n}</small></button>`).join('')}</div>`;
 }
 
 const GUIDE=[
@@ -1668,6 +1668,7 @@ $('#resolve').addEventListener('click',()=>{if(S.resolved)return;try{window.TREA
 $('#gsvg').classList.remove('gray');$('#veil').classList.add('off');
 setTimeout(()=>{renderGarden();renderHome();if(!S.guided)setTimeout(openGuide,1400);else toast('동산에 빛이 들었습니다. 오늘 분량부터 시작해 보세요.')},2600)});
 {let sx=null;$('#myList').addEventListener('touchstart',e=>{sx=e.target.closest('.myv')?e.touches[0].clientX:null},{passive:true});$('#myList').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const b=document.querySelector(`#myList [data-mp="${dx<0?1:-1}"]:not(:disabled)`);b&&b.click()}},{passive:true})}
+$('#myList').addEventListener('pointerdown',()=>{myTouch=Date.now()},true);
 $('#myList').addEventListener('click',e=>{const c=e.target.closest('[data-card]'),d=e.target.closest('[data-del]'),mp=e.target.closest('[data-mp]'),mb=e.target.closest('[data-mb]');
 if(mp){myP+=+mp.dataset.mp;renderMy();return}if(mb){myF=mb.dataset.mb==='all'?null:+mb.dataset.mb;myP=0;renderMy();return}
 if(c)openCard(c.dataset.card);
@@ -2114,7 +2115,8 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 #myList.myw{display:flex;gap:12px;align-items:stretch}
 .myl{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.myv{display:grid;gap:10px}
 .mypg{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;color:var(--mute)}.mypg .btn{min-width:44px}
-.mybk{flex:none;width:84px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-left:10px;border-left:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.myv{animation:myfade .5s ease;min-height:12em;align-content:start}@keyframes myfade{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.mybk{flex:none;width:58px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-left:10px;border-left:1px solid var(--line);-webkit-overflow-scrolling:touch}
 .mybk button{border:1.5px solid light-dark(#d6dfd3,#33503d);background:light-dark(#fff,#1b2f23);color:var(--ink);border-radius:12px;padding:7px 4px;font-size:13px;line-height:1.25;word-break:keep-all;display:grid;gap:2px;font-family:inherit}
 .mybk button small{font-size:11px;color:var(--mute)}
 .mybk button.on{background:#1f4d2b;border-color:#1f4d2b;color:#fff}.mybk button.on small{color:#d6ecd0}
