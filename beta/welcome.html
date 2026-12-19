@@ -109,7 +109,7 @@ function render(t){
 let cur=0;render(0);
 // ---- 소리 ----
 let A,M,R;
-function audio(){A=new (window.AudioContext||window.webkitAudioContext)();M=A.createGain();M.gain.value=.9;M.connect(A.destination);
+function audio(){A=new (window.AudioContext||window.webkitAudioContext)();M=A.createGain();M.gain.value=.35;const C=A.createDynamicsCompressor();C.threshold.value=-24;C.ratio.value=6;M.connect(C);C.connect(A.destination);
  R=A.createConvolver();const n=A.sampleRate*2.8,b=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}R.buffer=b;const rg=A.createGain();rg.gain.value=.55;R.connect(rg);rg.connect(M);}
 function noise(d){const n=A.sampleRate*d,b=A.createBuffer(1,n,A.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=A.createBufferSource();s.buffer=b;return s}
 function out(node,wet=.5){node.connect(M);const w=A.createGain();w.gain.value=wet;node.connect(w);w.connect(R)}
