@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219145808';
+(function(){const APP_VER='20261219152942';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2073,6 +2073,11 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#pbody .pkg button,#pbody .seg button{background:light-dark(#fff,#1b2f23);color:var(--ink);border-color:light-dark(#d6dfd3,#33503d)}
+#pbody .pkg button small{color:var(--mute)}
+#pbody .pkg button.done{background:light-dark(#e7f0e4,#2a5236);border-color:light-dark(#bcd3b6,#4f7f5c);color:light-dark(#1f4d2b,#e3f3dc)}
+#pbody .pkg button.cur{border-color:light-dark(#1f4d2b,#9fd18a);box-shadow:0 0 0 2px light-dark(#1f4d2b,#9fd18a) inset}
+#pbody .seg button.on{background:#1f4d2b;border-color:light-dark(#1f4d2b,#6fae7c);color:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #dayb span{background-image:linear-gradient(100deg,#e9b23a 0%,#f6cf5e 38%,#fff3c0 48%,#ffffff 50%,#fff3c0 52%,#f6cf5e 62%,#e9b23a 100%)!important}:root:not([data-theme=light]) #dayb{filter:drop-shadow(0 0 4px rgba(255,214,110,.8)) drop-shadow(0 0 12px rgba(255,200,80,.5))}
 :root:not([data-theme=light]) section.card.treasure{border-color:rgba(255,210,110,.75);animation-name:trGlowD}@keyframes trGlowD{0%,100%{box-shadow:0 0 3px rgba(255,210,100,.25),0 0 8px rgba(255,215,120,.12)}50%{box-shadow:0 0 16px rgba(255,215,110,.95),0 0 38px rgba(255,220,130,.6)}}
 :root:not([data-theme=light]) #go:not(:disabled){background-image:linear-gradient(100deg,#3a2600 0%,#3a2600 38%,#fffbe8 48%,#ffffff 50%,#fffbe8 52%,#3a2600 62%,#3a2600 100%),linear-gradient(var(--gold),var(--gold))!important}}
