@@ -66,11 +66,11 @@ const hr=new Date().getHours(),GW=hr<11?'복된 아침 되세요':hr<18?'평안�
 $('#txt b').textContent=NAME+' 님, 환영합니다';$('#txt span').textContent='🌿 오늘도 말씀의 동산에서 · '+GW;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eo=x=>1-Math.pow(1-x,3);
 // 시간표(초)
-const T={walk0:.5,walk1:3.3,door0:1.0,door1:2.7,vanish:3.15,push0:3.3,push1:4.2,txt0:4.0,txt1:5.3,out0:5.2,out1:5.9,end:6.0};
-const STEP=.56,ZMAX=3.8;
+const T={walk0:.5,walk1:3.3,door0:1.0,door1:2.7,vanish:3.15,push0:3.3,push1:4.2,txt0:4.0,txt1:4.85,out0:4.75,out1:5.35,end:5.45};
+const STEP=.56,ZMAX=2.8;
 let L={};
 function layout(){const W=innerWidth,H=innerHeight,gw=Math.min(W*.62,H*.42),gh=gw*1.38,gb=H*.66;
- L={W,H,gw,gh,gb,gx:W/2,manH:H*.44,y0:H*1.02};L.hz=(ZMAX*gb-L.y0)/(ZMAX-1);
+ L={W,H,gw,gh,gb,gx:W/2,manH:H*.78,y0:H*1.1};L.hz=(ZMAX*gb-L.y0)/(ZMAX-1);
  Object.assign($('#gate').style,{left:(W-gw)/2+'px',top:gb-gh+'px',width:gw+'px',height:gh+'px'});
  $('#floor').style.top=gb+'px';const p=$('#path');p.style.top=gb+'px';p.style.setProperty('--pl',(W-gw*.62)/2/W*100+'%');p.style.setProperty('--pr',(W+gw*.62)/2/W*100+'%');
  const hs=gh*1.9;Object.assign($('#halo').style,{left:W/2-hs/2+'px',top:gb-gh*.5-hs/2+'px',width:hs+'px',height:hs+'px'});
@@ -103,7 +103,7 @@ function render(t){
  const pp=ease(seg(t,T.push0,T.push1));$('#cam').style.transform=`scale(${1+pp*pp*5})`;
  $('#white').style.opacity=seg(t,T.push0+.2,T.push1)*(1-seg(t,T.out0,T.out1));
  $('#main').style.opacity=seg(t,T.out0,T.out1);
- const ti=seg(t,T.txt0,T.txt0+.35),to=seg(t,T.txt1-.35,T.txt1);$('#txt').style.opacity=ti*(1-to);
+ const ti=seg(t,T.txt0,T.txt0+.25),to=seg(t,T.txt1-.25,T.txt1);$('#txt').style.opacity=ti*(1-to);
  $('#txt').style.transform=`translateY(${-50-8*(1-ti)-4*to}%) scale(${.92+.08*ti+.03*to})`;
 }
 let cur=0;render(0);
