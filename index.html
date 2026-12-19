@@ -1873,6 +1873,7 @@ const hot=window.claude?.hot;
 function start(d){S=Object.assign(def(),load(),d&&d.S?d.S:{});if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;save()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];useUnit(S.unit||'d0');renderGarden();renderHome();setTool('hand')}
 hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
+window.EDEN={get S(){return S},KEY,ymd,toast,$};
 }
 
 </script>
@@ -1880,6 +1881,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,deleteDoc,collection,getDocs,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const {KEY,ymd,toast,$}=window.EDEN;
 const FB_CONFIG={apiKey:"AIzaSyCDmvp1iyYuqibz6DAodSgMAj88EbE6fX4",authDomain:"eden-bible-e76fa.firebaseapp.com",projectId:"eden-bible-e76fa",storageBucket:"eden-bible-e76fa.firebasestorage.app",messagingSenderId:"574972944607",appId:"1:574972944607:web:ef827f1a356663320a896a"};
 const MAX=6,box=document.createElement('div');box.id='fam';box.innerHTML='<div class="fc"></div>';document.body.appendChild(box);
 const fc=box.firstChild,st=t=>{const e=$('#syncst');if(e)e.textContent=t};
@@ -1891,18 +1893,18 @@ let me=null,ok=false,lastSk={},tm=null,pushing=false,again=false,un=null;
 const enc=k=>k.replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0).toString(16));
 const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('eden-garden|'+t)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
 const U=()=>'users/'+me;
-const strip=()=>{const o=Object.assign({},S);delete o.strokes;return o};
+const strip=()=>{const o=Object.assign({},EDEN.S);delete o.strokes;return o};
 async function push(){if(!ok)return;if(pushing){again=true;return}pushing=true;st('· 저장 중…');
- try{await setDoc(doc(fs,U()),{s:JSON.stringify(strip()),ts:S.ts||Date.now()});
-  for(const k in S.strokes){const v=JSON.stringify(S.strokes[k]);if(lastSk[k]!==v){await setDoc(doc(fs,U()+'/sk/'+enc(k)),{k,v});lastSk[k]=v}}
-  for(const k in lastSk)if(!(k in S.strokes)){await deleteDoc(doc(fs,U()+'/sk/'+enc(k)));delete lastSk[k]}
+ try{await setDoc(doc(fs,U()),{s:JSON.stringify(strip()),ts:EDEN.S.ts||Date.now()});
+  for(const k in EDEN.S.strokes){const v=JSON.stringify(EDEN.S.strokes[k]);if(lastSk[k]!==v){await setDoc(doc(fs,U()+'/sk/'+enc(k)),{k,v});lastSk[k]=v}}
+  for(const k in lastSk)if(!(k in EDEN.S.strokes)){await deleteDoc(doc(fs,U()+'/sk/'+enc(k)));delete lastSk[k]}
   st('· ☁ 저장됨')}catch(e){st('· ⚠ 저장 실패, 잠시 후 다시 시도')}
  pushing=false;if(again){again=false;push()}}
 window.famPush=()=>{if(!ok)return;clearTimeout(tm);tm=setTimeout(push,1500)};
 async function pull(first){
  const r=await getDoc(doc(fs,U()));const q=await getDocs(collection(fs,U()+'/sk'));
  if(!r.exists()){if(first)push();return}
- const d=r.data();if((d.ts||0)<=(S.ts||0)){q.docs.forEach(x=>{const v=x.data();lastSk[v.k]=v.v});return}
+ const d=r.data();if((d.ts||0)<=(EDEN.S.ts||0)){q.docs.forEach(x=>{const v=x.data();lastSk[v.k]=v.v});return}
  if(!first&&$('#reader').classList.contains('on'))return;
  const n=JSON.parse(d.s);n.strokes={};q.docs.forEach(x=>{const v=x.data();n.strokes[v.k]=JSON.parse(v.v);lastSk[v.k]=v.v});
  try{localStorage.setItem(KEY,JSON.stringify(n))}catch(e){}
