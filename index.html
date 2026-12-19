@@ -26,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219141716';
+(function(){const APP_VER='20261219142728';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1706,7 +1706,8 @@ b.style.transform=`translate(-50%,-50%) translate(${zm.x}px,${zm.y}px) scale(${z
 function resetZoom(){zm={z:1,x:0,y:0};applyZoom()}
 let zT;function showZ(n){const t=$('#zbadge');t.textContent=`글자 ${n}px`;t.classList.add('on');clearTimeout(zT);zT=setTimeout(()=>t.classList.remove('on'),900)}
 async function pinchDone(z){const n=Math.max(FMIN,Math.min(FMAX,Math.round(fsUsed*z)));if(Math.abs(n-fsUsed)<1){applyZoom();return}S.size=String(n);localStorage.setItem('eden-fs',String(n));save();showZ(n);await relayout();syncFs()}
-function fit(){scale=1;applyZoom();pages.forEach(sizeCanvas)}
+function win(){pages.forEach((p,k)=>{const n=Math.abs(k-cur)<=2;p.el.style.display=n?'':'none';if(n){if(!p.sz||p.szS!==scale){sizeCanvas(p);p.sz=1;p.szS=scale}}else if(p.sz){p.c.width=0;p.c.height=0;p.sz=0}})}
+function fit(){scale=1;applyZoom();pages.forEach(p=>p.sz=0);win()}
 let roT;const ro=new ResizeObserver(()=>{if(!$('#reader').classList.contains('on'))return;clearTimeout(roT);roT=setTimeout(()=>{if(layout()&&built)relayout();else fit()},250)});ro.observe($('#stage'));
 function pt(e,p){const r=p.c.getBoundingClientRect();return [(e.clientX-r.left)/r.width*CW,(e.clientY-r.top)/r.height*PH,e.pressure||.5]}
 let penSeen=false,lastTap=null,prevTool='pen';
@@ -1779,7 +1780,7 @@ $$('#segFlip button').forEach(b=>b.classList.toggle('on',b.dataset.f===S.flip));
 function go(i,quiet){i=Math.max(0,Math.min(pages.length-1,i));if(i===cur&&!quiet)return;if(zm.z>1)resetZoom();
 pages.forEach((p,k)=>p.el.classList.toggle('turned',k<i));
 if(!quiet&&S.flip!=='none'&&S.sound)rustle();
-cur=i;$('#pno').textContent=`${i+1} / ${pages.length}`;$('#prev').disabled=i===0;$('#next').disabled=i===pages.length-1}
+cur=i;win();$('#pno').textContent=`${i+1} / ${pages.length}`;$('#prev').disabled=i===0;$('#next').disabled=i===pages.length-1}
 function jump(i){const b=$('#book');b.classList.add('none');go(i,true);void b.offsetWidth;applyFlip()}
 const pageOf=v=>Math.max(0,pages.findIndex(p=>p.v.includes(v)));
 let ac;function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
