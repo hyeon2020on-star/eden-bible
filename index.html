@@ -1882,8 +1882,8 @@ window.EDEN={get S(){return S},KEY,ymd,toast,$,gate};
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,deleteDoc,collection,getDocs,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getAuth,signOut,signInAnonymously,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const {KEY,ymd,toast,$,gate}=window.EDEN;
 const FB_CONFIG={apiKey:"AIzaSyCDmvp1iyYuqibz6DAodSgMAj88EbE6fX4",authDomain:"eden-bible-e76fa.firebaseapp.com",projectId:"eden-bible-e76fa",storageBucket:"eden-bible-e76fa.firebasestorage.app",messagingSenderId:"574972944607",appId:"1:574972944607:web:ef827f1a356663320a896a"};
 const MAX=6,box=document.createElement('div');box.id='fam';box.innerHTML='<div class="fc"></div>';document.body.appendChild(box);
@@ -1892,7 +1892,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const show=h=>{fc.innerHTML=h;box.classList.add('on')},hide=()=>box.classList.remove('on');
 if(!FB_CONFIG){show('<h2>🌿 말씀의 동산</h2><p>가족 서버 설정 전입니다.</p>')}else{
 const app=initializeApp(FB_CONFIG),auth=getAuth(app),fs=initializeFirestore(app,{localCache:persistentLocalCache()});
-let me=null,ok=false,lastSk={},tm=null,pushing=false,again=false,un=null;
+let OWN=false,me=null,ok=false,lastSk={},tm=null,pushing=false,again=false,un=null;
 const enc=k=>k.replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0).toString(16));
 const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('eden-garden|'+t)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
 const U=()=>'users/'+me;
@@ -1925,13 +1925,15 @@ async function enter(h,n){me=h;show('<h2>🌿 말씀의 동산</h2><p>확인하�
  if(un)un();un=onSnapshot(doc(fs,'approved/'+h),s=>{if(s.exists()&&s.data().ok)fin();else{if(ok){ok=false}show('<h2>🌿 승인을 기다리고 있습니다</h2><p>'+esc(n)+' 님, 관리자가 승인하면 바로 시작됩니다.<br>이 화면은 승인되면 저절로 넘어갑니다.</p><button class="fx" id="fout">다른 이름으로 들어가기</button>');$('#fout').onclick=()=>{localStorage.removeItem('eden-who');un&&un();login()}}},()=>login('연결에 실패했습니다. 다시 시도해 주세요.'))
  }catch(e){login('연결에 실패했습니다. 인터넷을 확인하고 다시 시도해 주세요.')}}
 async function admin(){try{const r=await signInWithPopup(auth,new GoogleAuthProvider());const uid=r.user.uid;
- const m=doc(fs,'meta/admin');const ms=await getDoc(m);if(!ms.exists())await setDoc(m,{uid});else if(ms.data().uid!==uid){toast('관리자 계정이 아닙니다');return login()}
+ const m=doc(fs,'meta/admin');const ms=await getDoc(m);OWN=false;if(!ms.exists()){await setDoc(m,{uid,emails:[]});OWN=true}else if(ms.data().uid===uid)OWN=true;else if(!(r.user.emailVerified&&(ms.data().emails||[]).includes((r.user.email||'').toLowerCase()))){toast('관리자 계정이 아닙니다');await signOut(auth);return login()}
  toast('관리자로 로그인했습니다');manage()}catch(e){toast('관리자 로그인 실패: '+(e.code||e.message||''));login()}}
 async function manage(){
  const rs=(await getDocs(collection(fs,'requests'))).docs.map(x=>({id:x.id,...x.data()}));const ap=(await getDocs(collection(fs,'approved'))).docs.filter(x=>x.data().ok).map(x=>x.id);
  const li=rs.map(m=>{const on=ap.includes(m.id);return '<li><b>'+esc(m.name||'?')+'</b><small>'+esc(m.at||'')+'</small><button class="fb'+(on?' off':'')+'" data-ap="'+esc(m.id)+'" data-on="'+(on?1:0)+'">'+(on?'승인 해제':'승인')+'</button><button class="fb off" data-del="'+esc(m.id)+'" title="신청 지우기">✕</button></li>'}).join('');
- show('<h2>👪 가족 관리</h2><p>승인된 가족 '+ap.length+' / '+MAX+'명</p><ul class="fl">'+(li||'<li>아직 신청한 가족이 없습니다</li>')+'</ul><p><small>목사님도 아래 버튼으로 이름+숫자를 넣어 신청한 뒤, 다시 관리자 로그인을 해서 본인을 승인해 주세요.</small></p><button class="fb" data-x style="width:100%;padding:12px;margin-top:6px">📖 이름+숫자로 읽으러 가기</button>');
+ let ah='';if(OWN){const ad=(await getDoc(doc(fs,'meta/admin'))).data();const em=ad.emails||[];ah='<h3 style="margin:18px 0 4px;font-size:17px">🔑 관리자 구글 계정</h3><p><small>여기에 넣은 구글 계정만 관리자로 로그인할 수 있습니다. 목록은 처음 관리자(이 계정)만 바꿀 수 있습니다.</small></p><ul class="fl">'+em.map(e=>'<li><b>'+esc(e)+'</b><button class="fb off" data-rm="'+esc(e)+'">빼기</button></li>').join('')+'</ul><p style="display:flex;gap:6px"><input id="aem" type="email" placeholder="추가할 구글 메일" style="flex:1;padding:10px;font:inherit;border:1px solid #cfc7b0;border-radius:10px"><button class="fb" data-add>추가</button></p>'}
+ show('<h2>👪 가족 관리</h2><p>승인된 가족 '+ap.length+' / '+MAX+'명</p><ul class="fl">'+(li||'<li>아직 신청한 가족이 없습니다</li>')+'</ul>'+ah+'<p><small>목사님도 아래 버튼으로 이름+숫자를 넣어 신청한 뒤, 다시 관리자 로그인을 해서 본인을 승인해 주세요.</small></p><button class="fb" data-x style="width:100%;padding:12px;margin-top:6px">📖 이름+숫자로 읽으러 가기</button>');
  fc.onclick=async e=>{if(e.target.closest('[data-x]')){fc.onclick=null;const w=JSON.parse(localStorage.getItem('eden-who')||'null');w?enter(w.h,w.n):login();return}
+  const ad=e.target.closest('[data-add],[data-rm]');if(ad){const cur=((await getDoc(doc(fs,'meta/admin'))).data().emails||[]);let nx=cur;if(ad.dataset.rm)nx=cur.filter(x=>x!==ad.dataset.rm);else{const v=($('#aem').value||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('메일 주소를 확인해 주세요');return}if(!cur.includes(v))nx=cur.concat(v)}try{await updateDoc(doc(fs,'meta/admin'),{emails:nx});toast('관리자 목록을 바꿨습니다')}catch(x){toast('바꾸지 못했습니다: '+(x.code||''))}return manage()}
   const d=e.target.closest('[data-del]');if(d){await deleteDoc(doc(fs,'approved/'+d.dataset.del)).catch(()=>{});await deleteDoc(doc(fs,'requests/'+d.dataset.del));return manage()}
   const b=e.target.closest('[data-ap]');if(!b)return;if(b.dataset.on==='0'&&ap.length>=MAX){toast('가족은 '+MAX+'명까지 승인할 수 있습니다');return}
   b.disabled=true;await setDoc(doc(fs,'approved/'+b.dataset.ap),{ok:b.dataset.on==='0'});manage()}}
