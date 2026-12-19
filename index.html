@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219153431';
+(function(){const APP_VER='20261219153616';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1529,8 +1529,10 @@ for(let c=m[1];c<=m[2];c++)segs.push([m[0],c,1,clen(m[0],c),0]);ps.forEach(p=>se
 const parts=[`${NB[m[0]]} ${range(m[1],m[2])}장`,psLabel(ps)];if(x)parts.push(`${NB[x[0]]} ${x[1]}장`);const kinds=['오늘의 본문','오늘의 시편','오늘의 지혜서'];
 return {key:'d'+n,n,w,dw,segs,parts,kinds,title:`${n+1}일차`,sub:`${w}주차 ${DOW[dw]}요일`}}
 const [b,c]=key.slice(1).split('_').map(Number);return {key,b,c,segs:[[b,c,1,clen(b,c)]],parts:[`${NB[b]} ${c}${unit(b)}`],kinds:['자유 읽기'],segs2:0,title:`${NB[b]} ${c}${unit(b)}`,sub:'자유 읽기'}}
+const AB='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
+function shortRef(p){let o=String(p);const k=NB.map((n,i)=>[n,i]).sort((x,y)=>y[0].length-x[0].length).find(([n])=>o.startsWith(n+' '));if(k)o=AB[k[1]]+o.slice(k[0].length);return o.replace(/편 (\d)/,':$1').replace(/[장편절]$/,'')}
 function useUnit(key){U=unitOf(key);S.unit=U.key;V=[];U.segs.forEach(([b,c,f,t,pt],k)=>{for(let v=f;v<=t;v++)V.push({b,c,v,t:BIBLE[b][c-1][v-1],head:v===f?k:-1,part:pt||0})});
-S.last=Math.min(S.pos[U.key]||0,V.length);built=false;cur=0;const r=$('#rtitle');if(r)r.textContent=U.parts.join(' · ')}
+S.last=Math.min(S.pos[U.key]||0,V.length);built=false;cur=0;const r=$('#rtitle');if(r)r.textContent=U.parts.map(shortRef).join(' · ')}
 const dayDone=n=>S.dd.includes(n);
 const nextDay=()=>{for(let i=0;i<PLAN.length;i++)if(!dayDone(i))return i;return PLAN.length-1};
 /* 동산 */
