@@ -1922,11 +1922,11 @@ async function enter(h,n){me=h;show('<h2>🌿 말씀의 동산</h2><p>확인하�
  }catch(e){login('연결에 실패했습니다. 인터넷을 확인하고 다시 시도해 주세요.')}}
 async function admin(){try{const r=await signInWithPopup(auth,new GoogleAuthProvider());const uid=r.user.uid;
  const m=doc(fs,'meta/admin');const ms=await getDoc(m);if(!ms.exists())await setDoc(m,{uid});else if(ms.data().uid!==uid){toast('관리자 계정이 아닙니다');return login()}
- manage()}catch(e){toast('관리자 로그인에 실패했습니다');login()}}
+ toast('관리자로 로그인했습니다');manage()}catch(e){toast('관리자 로그인 실패: '+(e.code||e.message||''));login()}}
 async function manage(){
  const rs=(await getDocs(collection(fs,'requests'))).docs.map(x=>({id:x.id,...x.data()}));const ap=(await getDocs(collection(fs,'approved'))).docs.filter(x=>x.data().ok).map(x=>x.id);
  const li=rs.map(m=>{const on=ap.includes(m.id);return '<li><b>'+esc(m.name||'?')+'</b><small>'+esc(m.at||'')+'</small><button class="fb'+(on?' off':'')+'" data-ap="'+esc(m.id)+'" data-on="'+(on?1:0)+'">'+(on?'승인 해제':'승인')+'</button><button class="fb off" data-del="'+esc(m.id)+'" title="신청 지우기">✕</button></li>'}).join('');
- show('<h2>👪 가족 관리</h2><p>승인된 가족 '+ap.length+' / '+MAX+'명</p><ul class="fl">'+(li||'<li>아직 신청한 가족이 없습니다</li>')+'</ul><p><small>목사님도 이름+숫자로 들어간 뒤 여기서 본인을 승인해 주세요.</small></p><button class="fx" data-x>닫기</button>');
+ show('<h2>👪 가족 관리</h2><p>승인된 가족 '+ap.length+' / '+MAX+'명</p><ul class="fl">'+(li||'<li>아직 신청한 가족이 없습니다</li>')+'</ul><p><small>목사님도 아래 버튼으로 이름+숫자를 넣어 신청한 뒤, 다시 관리자 로그인을 해서 본인을 승인해 주세요.</small></p><button class="fb" data-x style="width:100%;padding:12px;margin-top:6px">📖 이름+숫자로 읽으러 가기</button>');
  fc.onclick=async e=>{if(e.target.closest('[data-x]')){fc.onclick=null;const w=JSON.parse(localStorage.getItem('eden-who')||'null');w?enter(w.h,w.n):login();return}
   const d=e.target.closest('[data-del]');if(d){await deleteDoc(doc(fs,'approved/'+d.dataset.del)).catch(()=>{});await deleteDoc(doc(fs,'requests/'+d.dataset.del));return manage()}
   const b=e.target.closest('[data-ap]');if(!b)return;if(b.dataset.on==='0'&&ap.length>=MAX){toast('가족은 '+MAX+'명까지 승인할 수 있습니다');return}
