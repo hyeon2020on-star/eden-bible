@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="bk">
 <head>
 <meta charset="utf-8">
+<style>html.bk,html.bk body{background:#06100a}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>말씀의 동산</title>
 <meta name="claude:search" content="성경 읽기 앱 (가족용). 흑백 에덴동산이 결심 버튼으로 채색되고, 한 권을 다 읽을 때마다 동산의 66개 점선 자리에 열매와 동물, 새, 꽃 스티커가 붙고 이야기 책이 한 장씩 열리며, 결심한 지 며칠째인지 알려 줍니다. 글꼴과 글자 크기, 필기 굵기를 고를 수 있습니다. 책장 넘김 애니메이션이 있는 고정 페이지 본문에 절마다 체크 버튼이 있고, 펜과 형광펜으로 글자 위에 직접 필기할 수 있습니다. 이야기 책과 말씀 카드 만들기 기능이 들어 있습니다.">
@@ -25,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219132545';
+(function(){const APP_VER='20261219132848';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -36,7 +37,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 <body>
 <div id="bootc" style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1d3a28 0,#0e2216 50%,#06100a 100%);transition:opacity .35s"><div style="color:#e9c46a;font:600 15px 'Gowun Batang',serif;letter-spacing:.2em;opacity:.7;animation:bcP 1.6s ease-in-out infinite">🌿 말씀의 동산</div></div>
 <style>@keyframes bcP{50%{opacity:.3}}</style>
-<script>window.bootOff=()=>{const b=document.getElementById('bootc');if(!b||b.dataset.off)return;b.dataset.off=1;b.style.opacity=0;setTimeout(()=>b.remove(),400)};setTimeout(()=>window.bootOff(),15000)</script>
+<script>window.bootOff=()=>{document.documentElement.classList.remove('bk');const b=document.getElementById('bootc');if(!b||b.dataset.off)return;b.dataset.off=1;b.style.opacity=0;setTimeout(()=>b.remove(),400)};setTimeout(()=>window.bootOff(),15000)</script>
 
 <style>
 #hero{position:relative;height:min(75vw,68vh);min-height:260px;overflow:hidden;background:linear-gradient(#5fb0e6,#a8daf2 40%,#93cf6a 64%,#4c9a3a);transition:height 1.2s ease}
@@ -1936,7 +1937,7 @@ hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 const AB8='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');function whereAt(X){X=X||S;const k=X.unit||'d0';let u;try{u=unitOf(k)}catch(e){return{}}const last=(X.pos||{})[k]||0;let acc=0;for(const [b,c,f,t] of u.segs){const n=t-f+1;if(last<acc+n)return{day:k[0]==='d'?+k.slice(1)+1:null,at:AB8[b]+' '+c+(b===18?'편':'장')};acc+=n}return{day:k[0]==='d'?+k.slice(1)+1:null,at:'완료'}}
 setTimeout(checkTip,5000);
-window.EDEN={get S(){return S},KEY,ymd,toast,$,gate,PL:PLAN.length,whereAt,checkTip};
+window.EDEN={apply:n=>{const st=document.createElement('style');st.textContent='*,*:before,*:after{transition:none!important}';document.head.appendChild(st);start({S:n});setTimeout(()=>st.remove(),900)},get S(){return S},KEY,ymd,toast,$,gate,PL:PLAN.length,whereAt,checkTip};
 }
 
 </script>
@@ -1979,7 +1980,7 @@ async function pull(first){
  if(!first&&$('#reader').classList.contains('on'))return;
  const n=JSON.parse(d.s);n.strokes={};q.docs.forEach(x=>{const v=x.data();n.strokes[v.k]=JSON.parse(v.v);lastSk[v.k]=v.v});
  try{localStorage.setItem(KEY,JSON.stringify(n))}catch(e){}
- if(sessionStorage.getItem('famR')!==String(d.ts)){sessionStorage.setItem('famR',String(d.ts));location.reload()}}
+ try{EDEN.apply(n)}catch(e){if(sessionStorage.getItem('famR')!==String(d.ts)){sessionStorage.setItem('famR',String(d.ts));location.reload()}}}
 function login(msg){
  show('<h2>🌿 말씀의 동산</h2>'+(G!=='main'?'<p style="color:#2f6b45;font-weight:700">💌 초대받은 가족 모임으로 들어갑니다</p>':'')+'<p>'+(msg||'가족 이름과 비밀번호를 넣어 주세요.')+'</p><p style="text-align:left;font-size:14px;background:#f3efe2;border-radius:12px;padding:10px 12px">• 이름은 <b>한글 실명</b>으로 적어 주세요 (최대 10자)<br>• 비밀번호는 <b>숫자 4~6자리</b>입니다<br>• 이어서 읽기가 가능합니다. 다양한 기기로 로그인해 보세요 (핸드폰, 패드, 컴퓨터 등)<br>• 한 번 들어오면 이 기기에서는 자동으로 들어옵니다</p><p><input id="fnm" placeholder="한글 실명 (예: 김은혜)" maxlength="10" autocomplete="name" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0"><input id="fpin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="숫자 4~6자리" type="password" autocomplete="current-password" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0;letter-spacing:.4em;text-align:center"></p><button class="fb" id="fgo" style="width:100%;padding:12px">들어가기</button><button class="fb off" id="fadm" style="width:100%;padding:11px;margin-top:10px">🔑 관리자 로그인 (구글)</button>');
  $('#fgo').onclick=async()=>{const n=$('#fnm').value.replace(/\s+/g,''),p=$('#fpin').value.trim();if(!/^[가-힣]{2,10}$/.test(n)){login('<b style="color:#b33">이름은 한글 실명 2~10자로 적어 주세요 (띄어쓰기·영문·숫자 없이)</b>');return}if(!/^\d{4,6}$/.test(p)){login('<b style="color:#b33">비밀번호는 숫자 4~6자리로 넣어 주세요</b>');return}
