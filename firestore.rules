@@ -14,10 +14,20 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.resource.data.uid == request.auth.uid;
       allow update: if isOwner() && request.resource.data.uid == resource.data.uid; }
-    match /requests/{h} { allow get, create: if request.auth != null; allow list, update, delete: if isAdmin(); }
-    match /approved/{h} { allow get: if request.auth != null; allow list, write: if isAdmin(); }
-    match /progress/{h} { allow get, write: if request.auth != null && approved(h); allow list: if isAdmin(); }
+    match /requests/{h} { allow get, create: if request.auth != null; allow list, update, delete: if isOwner(); }
+    match /approved/{h} { allow get: if request.auth != null; allow list, write: if isOwner(); }
+    match /progress/{h} { allow get, write: if request.auth != null && approved(h); allow list: if isOwner(); }
     match /users/{h} { allow read, write: if request.auth != null && approved(h);
       match /sk/{p} { allow read, write: if request.auth != null && approved(h); } }
+    function gAdmin(g) { return request.auth != null && request.auth.uid == g && isAdmin(); }
+    function gOk(g, h) { return exists(/databases/$(db)/documents/groups/$(g)/approved/$(h))
+      && get(/databases/$(db)/documents/groups/$(g)/approved/$(h)).data.ok == true; }
+    match /groups/{g} {
+      match /requests/{h} { allow get, create: if request.auth != null; allow list, update, delete: if gAdmin(g); }
+      match /approved/{h} { allow get: if request.auth != null; allow list, write: if gAdmin(g); }
+      match /progress/{h} { allow get, write: if request.auth != null && gOk(g, h); allow list: if gAdmin(g); }
+      match /users/{h} { allow read, write: if request.auth != null && gOk(g, h);
+        match /sk/{p} { allow read, write: if request.auth != null && gOk(g, h); } }
+    }
   }
 }
