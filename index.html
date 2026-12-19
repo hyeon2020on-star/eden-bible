@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219163222';
+(function(){const APP_VER='20261219163322';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1610,8 +1610,14 @@ function openMyBook(bi){const ord=k=>{const o=verseOf(k);return o.i*1e6+o.c*1000
  const gold=new Set(S.gold||[]);let h='',lb=-1,lc=-1;
  ks.forEach(k=>{const o=verseOf(k);if(o.i!==lb){if(lb>=0)h+='</p>';if(bi==null)h+=`<h3>${esc(o.b)}</h3>`;lb=o.i;lc=-1}if(o.c!==lc){if(lc>=0)h+='</p>';h+=`<h4>${o.c}${unit(o.i)}</h4><p>`;lc=o.c}h+=`<span class="${gold.has(k)?'g':''}"><sup>${o.v}</sup>${esc(o.t)} </span>`});h+='</p>';
  let d=document.getElementById('mybook');if(!d){d=document.createElement('div');d.id='mybook';d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-mbx]')){d.classList.remove('on');document.body.style.overflow=''}});document.body.appendChild(d)}
- d.innerHTML=`<div class="mbk"><button class="mbx" data-mbx aria-label="닫기">✕</button><div class="mbpage"><div class="mbhead"><small>나의 구절</small><b>${bi==null?'마음에 새긴 말씀':esc(NB[bi])}</b><i>❦</i></div><div class="mbtext">${h}</div><div class="mbfoot">— ${ks.length}구절 · 말씀의 동산 —</div></div></div>`;
- document.body.style.overflow='hidden';requestAnimationFrame(()=>d.classList.add('on'));d.querySelector('.mbpage').scrollTop=0}
+ d.innerHTML=`<div class="mbk"><button class="mbx" data-mbx aria-label="닫기">✕</button><div class="mbpage"><div class="mbview"><div class="mbflow"><div class="mbhead"><small>나의 구절</small><b>${bi==null?'마음에 새긴 말씀':esc(NB[bi])}</b><i>❦</i></div><div class="mbtext">${h}</div><div class="mbfoot">— ${ks.length}구절 · 말씀의 동산 —</div></div></div><div class="mbnav"><button data-mbp="-1" aria-label="앞 쪽">‹</button><span class="mbn"></span><button data-mbp="1" aria-label="다음 쪽">›</button></div></div></div>`;
+ document.body.style.overflow='hidden';requestAnimationFrame(()=>d.classList.add('on'));mbLay()}
+let mbP=0,mbN=1;
+function mbLay(){const d=document.getElementById('mybook');if(!d)return;const v=d.querySelector('.mbview'),f=d.querySelector('.mbflow');if(!v)return;const W=v.clientWidth,G=40;f.style.height=v.clientHeight+'px';f.style.columnWidth=W+'px';f.style.columnGap=G+'px';f.style.transition='none';mbP=0;mbN=Math.max(1,Math.round((f.scrollWidth+G)/(W+G)));mbGo(0,1)}
+function mbGo(n,q){const d=document.getElementById('mybook');if(!d)return;const v=d.querySelector('.mbview'),f=d.querySelector('.mbflow');const t=Math.max(0,Math.min(mbN-1,n));if(!q&&t===mbP)return;if(!q&&S.flip!=='none'&&S.sound)rustle();mbP=t;if(!q)f.style.transition='';f.style.transform=`translateX(${-t*(v.clientWidth+40)}px)`;d.querySelector('.mbn').textContent=`${t+1} / ${mbN}`;d.querySelectorAll('[data-mbp]').forEach(b=>b.disabled=(+b.dataset.mbp<0?t===0:t===mbN-1));d.querySelector('.mbnav').style.visibility=mbN>1?'':'hidden'}
+addEventListener('resize',()=>{const d=document.getElementById('mybook');if(d&&d.classList.contains('on'))mbLay()});
+document.addEventListener('click',e=>{const b=e.target.closest('#mybook [data-mbp]');if(b)mbGo(mbP+ +b.dataset.mbp)});
+{let sx=null,sy=0;document.addEventListener('touchstart',e=>{if(!e.target.closest('#mybook .mbview'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))mbGo(mbP+(dx<0?1:-1))},{passive:true})}
 let myF=null,myP=0,myTouch=0;setInterval(()=>{if(document.hidden||$('#reader').classList.contains('on')||Date.now()-myTouch<6000)return;const nx=document.querySelector('#myList [data-mp="1"]');if(!nx)return;const r=$('#myList').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;myP=nx.disabled?0:myP+1;renderMy()},3000);
 function renderMy(){
 $('#myEmpty').style.display=S.my.length?'none':'';
@@ -2109,6 +2115,17 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#mybook .mbpage{overflow:hidden;display:flex;flex-direction:column;padding:26px 22px 12px 32px}
+#mybook .mbview{flex:1;overflow:hidden;position:relative}
+#mybook .mbflow{column-fill:auto;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+#mybook .mbtext{font-size:14px!important;line-height:1.8}
+#mybook .mbhead b{font-size:21px}
+#mybook h3{font-size:15.5px;margin:14px 0 4px;break-after:avoid}
+#mybook h4{font-size:12px;margin:8px 0 1px;break-after:avoid}
+#mybook .mbfoot{font-size:12px;margin-top:18px}
+#mybook .mbnav{display:flex;align-items:center;justify-content:center;gap:18px;padding-top:8px;border-top:1px solid #e6d8b8;color:#8a7350;font-family:"Gowun Batang",serif;font-size:13px}
+#mybook .mbnav button{width:38px;height:32px;border:1px solid #d9c69c;border-radius:8px;background:#f4ead2;color:#6b4a22;font-size:20px;line-height:1}
+#mybook .mbnav button:disabled{opacity:.3}
 #mybook{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(10,18,12,.72);opacity:0;pointer-events:none;transition:opacity .35s}
 #mybook.on{opacity:1;pointer-events:auto}
 #mybook .mbk{position:relative;width:min(620px,100%);height:min(86vh,900px);perspective:1800px}
