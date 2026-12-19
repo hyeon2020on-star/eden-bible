@@ -26,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219133510';
+(function(){const APP_VER='20261219133738';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -76,7 +76,7 @@ body.intro main{display:none}
 #gsvg .s,#gsvg .gh{transform-box:fill-box;transform-origin:center;cursor:pointer}
 #gsvg .s.pop{animation:pop 1s cubic-bezier(.2,1.6,.4,1)}
 #gsvg .s :is(path,circle,ellipse):not([stroke]){stroke:rgba(20,30,15,.16);stroke-width:.14}
-#gsvg .gh{opacity:.08;filter:grayscale(1) brightness(0)}
+#gsvg .gh{opacity:.08}
 #gsvg 
 .stk.pop{animation:pop 1s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
@@ -1142,7 +1142,7 @@ function stickerPlace(name,i,mode){let [x,y,s0,fl,base]=POS[name];const cat=(BOO
  let s=s0,dy=0;if(base==='g'){s=s0*persp(y)}else if(base==='p'){s=s0*persp(y);dy=-9*s}else if(base==='b'){dy=0}
  const art=ART[name]?ART[name]():'';const inner=fl?`<g transform="scale(-1 1)">${art}</g>`:art;
  const cls=mode==='ghost'?'gh':'s';
- return `<g transform="translate(${x} ${(y+dy).toFixed(1)}) scale(${s.toFixed(3)})"><g class="${cls}" data-i="${i}"${mode==='ghost'?'':' filter="url(#stkf)"'}>${inner}</g></g>`}
+ return `<g transform="translate(${x} ${(y+dy).toFixed(1)}) scale(${s.toFixed(3)})"><g class="${cls}" data-i="${i}"${mode==='ghost'?' filter="url(#ghf)"':' filter="url(#stkf)"'}>${inner}</g></g>`}
 function gardenOrder(){return BOOKS.map((b,i)=>i).sort((a,b)=>{const A=POS[BOOKS[a][1]],B=POS[BOOKS[b][1]];const la=BOOKS[a][2]==='bird'&&A[4]==='c'&&A[1]<170?0:1,lb=BOOKS[b][2]==='bird'&&B[4]==='c'&&B[1]<170?0:1;return la-lb||A[1]-B[1]})}
 
 function gardenBG(){
@@ -1532,7 +1532,7 @@ S.last=Math.min(S.pos[U.key]||0,V.length);built=false;cur=0;const r=$('#rtitle')
 const dayDone=n=>S.dd.includes(n);
 const nextDay=()=>{for(let i=0;i<PLAN.length;i++)if(!dayDone(i))return i;return PLAN.length-1};
 /* 동산 */
-$('#gbg').innerHTML=gardenBG()+'<defs><linearGradient id="gstrip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9a40" stop-opacity="0"/><stop offset=".22" stop-color="#4f9139"/><stop offset="1" stop-color="#2f6a26"/></linearGradient></defs><rect x="-60" y="293" width="520" height="60" fill="url(#gstrip)"/>';
+$('#gbg').innerHTML=gardenBG()+'<defs><filter id="ghf" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><linearGradient id="gstrip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c35e" stop-opacity="0"/><stop offset=".3" stop-color="#80bf5a"/><stop offset="1" stop-color="#74b351"/></linearGradient></defs><rect x="-60" y="293" width="520" height="60" fill="url(#gstrip)"/>';
 let fxHide=new Set();
 function renderStickers(pop){const order=gardenOrder(),got=new Set(doneList());
 $('#slots').innerHTML=order.filter(i=>!got.has(i)).map(i=>stickerPlace(BOOKS[i][1],i,'ghost')).join('');
