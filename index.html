@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219155440';
+(function(){const APP_VER='20261219155843';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -192,7 +192,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 .page.turned .shade{opacity:1}
 .ph{position:absolute;top:calc(var(--mt,64px)*.36);left:0;right:0;text-align:center;font-family:"Gowun Batang",serif;font-size:13px;color:#8b7d62}
 .vs{position:absolute;top:var(--mt,64px);left:0;right:0;bottom:var(--mb,58px);overflow:hidden;padding:0 var(--mr,46px) 0 var(--ml,24px)}
-.pt{font-family:var(--ff);font-weight:700;font-size:calc(var(--fs)*1.3);color:#3b2a18;margin:2px 0 12px 30px;padding-bottom:6px;border-bottom:1.5px solid #e2d5b8}.pt{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}.pchips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;font-family:"Gowun Dodum",sans-serif}.pchips i{font-style:normal;font-weight:400;font-size:12px;line-height:1;padding:6px 10px;border-radius:999px;border:1.3px solid #cdb98f;color:#8b7d62;background:transparent;transition:background .5s,color .5s,border-color .5s}.pchips i.done{background:#2f7d4a;border-color:#2f7d4a;color:#fff}.pchips i.done::before{content:'✓ '}
+.pt{font-family:var(--ff);font-weight:700;font-size:calc(var(--fs)*1.3);color:#3b2a18;margin:2px 0 12px 30px;padding-bottom:6px;border-bottom:1.5px solid #e2d5b8}.pt{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}.pchips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;font-family:"Gowun Dodum",sans-serif}.pchips i{font-style:normal;font-weight:400;font-size:12px;line-height:1;padding:6px 10px;border-radius:999px;border:1.3px solid #cdb98f;color:#8b7d62;background:transparent;transition:background .5s,color .5s,border-color .5s}.pchips i.done{background:#2f7d4a;border-color:#2f7d4a;color:#fff}.pchips i::before{content:'✓ ';visibility:hidden}.pchips i.done::before{visibility:visible}
 .pt small{display:block;font-size:.55em;font-weight:400;color:#a0866a;letter-spacing:.08em;margin-bottom:2px}
 .nx{position:relative;z-index:4;margin:18px 0 0 30px;padding:14px 16px;border-radius:14px;background:#f3ead6;border:1.5px dashed #cdb98f;display:grid;gap:8px;justify-items:start;font-family:var(--ff);color:#6b5434;font-size:calc(var(--fs)*.95)}.nx em{font-style:normal;font-size:.85em;color:#94805e}.nxb.home{background:linear-gradient(135deg,#3f9a55,#2a7a40);box-shadow:0 3px 10px rgba(42,122,64,.35);margin-top:2px}
 .nxb{border:0;border-radius:999px;background:#1f4d2b;color:#fff;padding:10px 16px;font-size:calc(var(--fs)*.95);font-family:inherit;min-height:44px}
@@ -1587,7 +1587,7 @@ if(VD==null||VD===T||!ok){$('#tlbl').textContent=U.n==null?'지금 읽는 중':'
 const pu=unitOf('d'+VD),prev=VD<T,dn=dayDone(VD);sec.classList.add(prev?'tpast':'tlock');
 $('#tlbl').innerHTML=prev?`지난 읽기${dn?'<b>✓ 읽음</b>':''}`:'다음 읽기 · 🔒 잠김';
 $('#tname').innerHTML=`${esc(pu.title)} <small>${esc(pu.sub)}</small><span class="tp">${pu.parts.map(esc).join('<i>·</i>')}</span>`;
-$('#plan').innerHTML=`<button class="on" data-vtoday>오늘 읽기로 돌아가기 · ${T+1}일차</button>`;
+$('#plan').innerHTML=`<button class="on" data-vtoday>↩ 오늘 · ${T+1}일차</button>`;
 const pv=prev&&dn?100:0;$('#pdn').setAttribute('stroke-dasharray',`${pv} 100`);$('#ppct').textContent=prev?(dn?'✓':'0%'):'🔒';
 $('#ptext').textContent=prev?(dn?'읽기 완료 · 다시 읽으며 필기를 고칠 수 있습니다':'아직 읽지 않은 날'):'앞의 읽기를 마치면 열립니다';
 const go=$('#go');go.disabled=!prev;go.textContent=prev?'다시 읽기':'🔒 잠김';
@@ -2100,6 +2100,7 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+.today #plan{margin-right:118px}.today #plan button{white-space:normal;text-align:left;line-height:1.3}@media (max-width:480px){.today #plan{margin-right:92px}}
 #book{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #book .v.gold{background:linear-gradient(180deg,rgba(255,226,130,.38),rgba(255,206,90,.3));box-shadow:0 0 0 4px rgba(255,222,130,.38),0 0 0 6px #d9a93a,0 0 16px 6px rgba(230,180,60,.3);border-radius:6px}
 #book .v.gold .chk{background-color:transparent}
