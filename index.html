@@ -26,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219144418';
+(function(){const APP_VER='20261219144757';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1650,7 +1650,7 @@ function closeManual(){$('#manual').classList.remove('on');document.body.style.o
 $('#howto2').addEventListener('click',()=>openManual());$('#mclose').addEventListener('click',closeManual);
 $('#manual').addEventListener('click',e=>{if(e.target.id==='manual')closeManual();const t=e.target.closest('[data-mt]');if(t)$('#m-'+t.dataset.mt).scrollIntoView({behavior:'smooth',block:'start'})});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#manual').classList.contains('on'))closeManual()});
-$('#resolve').addEventListener('click',()=>{if(S.resolved)return;S.resolved=true;S.resolvedAt=ymd(new Date());S.vi=0;save();const b=$('#burst');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+$('#resolve').addEventListener('click',()=>{if(S.resolved)return;try{window.TREASURE&&TREASURE($('#resolve'))}catch(e){}S.resolved=true;S.resolvedAt=ymd(new Date());S.vi=0;save();const b=$('#burst');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
 $('#gsvg').classList.remove('gray');$('#veil').classList.add('off');
 setTimeout(()=>{renderGarden();renderHome();if(!S.guided)setTimeout(openGuide,1400);else toast('동산에 빛이 들었습니다. 오늘 분량부터 시작해 보세요.')},2600)});
 $('#myList').addEventListener('click',e=>{const c=e.target.closest('[data-card]'),d=e.target.closest('[data-del]');
@@ -2079,6 +2079,42 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 :root[data-theme=dark] section.card.treasure{border-color:rgba(255,210,110,.75);animation-name:trGlowD}@keyframes trGlowD{0%,100%{box-shadow:0 0 3px rgba(255,210,100,.25),0 0 8px rgba(255,215,120,.12)}50%{box-shadow:0 0 16px rgba(255,215,110,.95),0 0 38px rgba(255,220,130,.6)}}
 :root[data-theme=dark] #go:not(:disabled){background-image:linear-gradient(100deg,#3a2600 0%,#3a2600 38%,#fffbe8 48%,#ffffff 50%,#fffbe8 52%,#3a2600 62%,#3a2600 100%),linear-gradient(var(--gold),var(--gold))!important}
 </style>
+<script>/* 결심 버튼: 보물 빛 + 웅장한 효과음 · window.TREASURE(버튼) */
+(function(){
+const css=`#trfx{position:fixed;inset:0;z-index:150;pointer-events:none;overflow:hidden}
+#trfx .tg{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0,#ffe48a 18%,rgba(255,196,60,.55) 38%,rgba(255,170,40,0) 70%);animation:trg 2.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes trg{0%{transform:scale(1);opacity:0}8%{opacity:1}35%{transform:scale(70);opacity:.9}100%{transform:scale(120);opacity:0}}
+#trfx .tr{position:absolute;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.38) 0deg 3deg,rgba(255,230,150,0) 4deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 8%,transparent 30%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 8%,transparent 30%);animation:trr 2.8s ease-out forwards}
+@keyframes trr{0%{transform:scale(.05) rotate(0);opacity:0}15%{opacity:1}55%{opacity:.7}100%{transform:scale(1) rotate(30deg);opacity:0}}
+#trfx .tf{position:absolute;inset:0;background:#fff8dc;opacity:0;animation:trf 1.5s ease-out .18s forwards}
+@keyframes trf{0%{opacity:0}12%{opacity:.45}100%{opacity:0}}
+#trfx i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe27a 40%,rgba(255,200,60,0) 70%);animation:trp var(--d) cubic-bezier(.15,.6,.35,1) var(--w) forwards;opacity:0}
+#trfx i.st{border-radius:0;background:none}#trfx i.st:before{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#fff3b0;font-size:var(--s);text-shadow:0 0 8px #ffd34d}
+@keyframes trp{0%{transform:translate(0,0) scale(.3);opacity:0}10%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+.trbtn{animation:trb .9s ease-out!important;box-shadow:0 0 0 0 rgba(255,215,90,.9),0 0 60px 20px rgba(255,210,80,.8)!important}
+@keyframes trb{0%{transform:scale(1)}20%{transform:scale(.92)}55%{transform:scale(1.12)}100%{transform:scale(1)}}`;
+let st;function ensure(){if(st)return;st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
+function sound(){try{const A=new (window.AudioContext||window.webkitAudioContext)();A.resume&&A.resume();const t0=A.currentTime+.03,sr=A.sampleRate;
+ const comp=A.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;const master=A.createGain();master.gain.value=.035;master.connect(comp).connect(A.destination);
+ /* 잔향 */const L=Math.floor(sr*2.6),ir=A.createBuffer(2,L,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<L;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/L,3)}
+ const rv=A.createConvolver();rv.buffer=ir;const wet=A.createGain();wet.gain.value=.45;rv.connect(wet).connect(master);
+ const bus=A.createGain();bus.connect(master);bus.connect(rv);
+ /* 팀파니 */const tim=(t,f,g)=>{const o=A.createOscillator(),og=A.createGain();o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(g,t+.01);og.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(og).connect(bus);o.start(t);o.stop(t+1.7)};
+ tim(t0,55,.9);tim(t0+.22,55,.6);tim(t0+.36,73,.8);
+ /* 금관 화음 (C-G-C-E-G) 부풀어 오름 */const brass=(f,t,d,g)=>{[0,-6,6].forEach(dt=>{const o=A.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;const lp=A.createBiquadFilter();lp.type='lowpass';lp.Q.value=1;lp.frequency.setValueAtTime(400,t);lp.frequency.linearRampToValueAtTime(2600,t+.5);lp.frequency.linearRampToValueAtTime(1200,t+d);const og=A.createGain();og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(g,t+.35);og.gain.setValueAtTime(g,t+d-.9);og.gain.linearRampToValueAtTime(0,t+d);o.connect(lp).connect(og).connect(bus);o.start(t);o.stop(t+d+.05)})};
+ const tb=t0+.36;[65.4,98,130.8,164.8,196].forEach((f,i)=>brass(f,tb,3.2,.05));[261.6,329.6,392].forEach(f=>brass(f,tb+.5,2.7,.035));
+ /* 보물 반짝 소리 (위로 올라가는 종) */[1046.5,1318.5,1568,2093,2637,3136].forEach((f,i)=>{const t=t0+.45+i*.075,o=A.createOscillator(),og=A.createGain();o.type='sine';o.frequency.value=f;og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.09,t+.01);og.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(og).connect(bus);o.start(t);o.stop(t+1.9)});
+ /* 빛이 퍼지는 바람 소리 */const n=Math.floor(sr*2),nb=A.createBuffer(1,n,sr),nd=nb.getChannelData(0);for(let k=0;k<n;k++)nd[k]=Math.random()*2-1;const ns=A.createBufferSource();ns.buffer=nb;const bp=A.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(600,t0+.3);bp.frequency.exponentialRampToValueAtTime(5000,t0+1.6);const ng=A.createGain();ng.gain.setValueAtTime(0,t0+.3);ng.gain.linearRampToValueAtTime(.12,t0+.9);ng.gain.linearRampToValueAtTime(0,t0+2.2);ns.connect(bp).connect(ng).connect(bus);ns.start(t0+.3);
+ setTimeout(()=>A.close&&A.close(),6000)}catch(e){}}
+window.TREASURE=function(btn){ensure();sound();const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ btn.classList.add('trbtn');setTimeout(()=>btn.classList.remove('trbtn'),900);
+ const fx=document.createElement('div');fx.id='trfx';const at=`left:${cx}px;top:${cy}px`;
+ let h=`<div class="tr" style="${at}"></div><div class="tg" style="${at}"></div><div class="tf"></div>`;
+ for(let k=0;k<60;k++){const a=Math.random()*6.283,d=120+Math.random()*Math.max(innerWidth,innerHeight)*.55,s=8+Math.random()*(k%4?12:22);
+  h+=`<i class="${k%3?'':'st'}" style="${at};--s:${s}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-80}px;--d:${1.4+Math.random()*1.4}s;--w:${.1+Math.random()*.5}s"></i>`}
+ fx.innerHTML=h;document.body.appendChild(fx);setTimeout(()=>fx.remove(),3400)};
+})();
+</script>
 <style id="welcss">
 #wst{position:fixed;inset:0;overflow:hidden;z-index:95;pointer-events:none}
 #wst *{box-sizing:content-box}#wcam{position:absolute;inset:0;transform-origin:50% 50%}
@@ -2105,7 +2141,7 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 #wtxt b{display:block;font-size:clamp(28px,7vw,52px);font-weight:800;letter-spacing:.04em}#wtxt span{display:block;margin-top:10px;white-space:pre-line;line-height:1.5;padding:0 16px;word-break:keep-all;font-size:clamp(15px,3.4vw,21px);font-weight:600}
 
 #wst .wsnd{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;word-break:keep-all;background:rgba(10,24,16,.72);color:#fff3c8;font-size:14px;font-weight:700;padding:9px 16px;border-radius:999px;box-shadow:0 0 14px rgba(255,215,120,.45);animation:wSnd 1.8s ease-in-out infinite;transition:opacity .4s}@keyframes wSnd{50%{opacity:.6}}#wst .wsnd.off{opacity:0!important;animation:none}
-body.wrev main,body.wrev #hero{animation:wRev 1.9s ease-out both}@keyframes wRev{from{filter:blur(6px) brightness(1.25);transform:scale(1.025)}to{filter:none;transform:none}}
+body.wrev main,body.wrev #hero{animation:wRev 3.2s cubic-bezier(.25,.6,.3,1) both}@keyframes wRev{0%{opacity:0;filter:blur(10px) brightness(1.45) saturate(.6);transform:scale(1.045)}35%{opacity:.75}70%{filter:blur(1px) brightness(1.08) saturate(.95)}100%{opacity:1;filter:none;transform:none}}
 #wst .wtap{position:absolute;left:0;right:0;bottom:14%;padding:20px 0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.5),transparent 70%);text-align:center;color:#fff3c8;font-size:19px;font-weight:700;letter-spacing:.03em;text-shadow:0 0 10px rgba(255,220,120,.9),0 2px 6px rgba(0,0,0,.6);animation:wTap 1.8s ease-in-out infinite}#wst .wtap b{display:block;font-size:34px;margin-bottom:6px}@keyframes wTap{50%{opacity:.55;transform:scale(.96)}}</style>
 <script>{const HTML='<div id="wst"><div id="wcam"> <div id="wsky"></div><div id="wstars"></div><div id="wfloor"></div><div id="wpath"></div> <div id="wgate"><div id="warch"></div><div id="wopening"><div id="wlight"></div><div class="wdr" id="wdl"></div><div class="wdr" id="wdr"></div><div id="wseam"></div></div></div> <div id="wrays"></div><div id="whalo"></div> <div id="wshadow"></div> <div id="wman"><svg viewBox="0 0 100 240" width="100" height="240"> <defs> <linearGradient id="wrim" x1="0" x2="1"><stop offset="0" stop-color="#f6d98a"/><stop offset=".16" stop-color="#5a4426"/><stop offset=".42" stop-color="#1b140c"/><stop offset=".58" stop-color="#1b140c"/><stop offset=".84" stop-color="#5a4426"/><stop offset="1" stop-color="#f6d98a"/></linearGradient> <linearGradient id="wrimL" x1="0" x2="1"><stop offset="0" stop-color="#e8c878"/><stop offset=".35" stop-color="#2a1f12"/><stop offset="1" stop-color="#140f09"/></linearGradient> <linearGradient id="wrimR" x1="1" x2="0"><stop offset="0" stop-color="#e8c878"/><stop offset=".35" stop-color="#2a1f12"/><stop offset="1" stop-color="#140f09"/></linearGradient> <radialGradient id="whd" cx=".5" cy=".55" r=".6"><stop offset=".55" stop-color="#1b140c"/><stop offset="1" stop-color="#f0d28a"/></radialGradient> </defs> <g id="wbody"> <g id="wlegL"><path d="M38 150 L44 150 L46 226 L34 230 L33 226 Z" fill="url(#wrimL)"/><path id="wftL" d="M32 224 h15 v8 q-8 3 -15 0z" fill="#120d08"/></g> <g id="wlegR"><path d="M56 150 L62 150 L67 226 L67 230 L54 226 Z" fill="url(#wrimR)"/><path id="wftR" d="M53 224 h15 v8 q-7 3 -15 0z" fill="#120d08"/></g> <path d="M30 70 Q50 58 70 70 L76 160 Q50 168 24 160 Z" fill="url(#wrim)"/> <path d="M26 156 Q50 170 74 156 L78 182 Q50 192 22 182 Z" fill="url(#wrim)" opacity=".95"/> <g id="warmL"><path d="M31 72 Q24 74 22 92 L18 140 Q21 145 26 141 L32 96 Z" fill="url(#wrimL)"/></g> <g id="warmR"><path d="M69 72 Q76 74 78 92 L82 140 Q79 145 74 141 L68 96 Z" fill="url(#wrimR)"/></g> <rect x="44" y="52" width="12" height="14" fill="#1b140c"/> <circle cx="50" cy="40" r="15" fill="url(#whd)"/> </g></svg></div> </div> <div id="wwhite"></div> <div id="wtxt"><b></b><span></span></div> </div>';
 
@@ -2147,7 +2183,7 @@ function render(t){
  const sh=$('#wshadow'),shl=mh*(.25+lit*1.3);Object.assign(sh.style,{left:L.gx-mw*.22+'px',top:fy-mh*.06+'px',width:mw*.44+'px',height:shl+'px',opacity:vis*(.5+lit*.5)});
  // 다가가기 + 흰 빛
  const pp=ease(seg(t,T.push0,T.push1));$('#wcam').style.transform=`scale(${1+pp*pp*5})`;
- $('#wwhite').style.opacity=seg(t,T.push0+.2,T.push1);$('#wst').style.opacity=1-ease(seg(t,T.out0,T.out1));if(t>=T.out0&&!document.body.classList.contains('wrev')){document.body.classList.add('wrev');setTimeout(()=>document.body.classList.remove('wrev'),2000)}
+ $('#wwhite').style.opacity=seg(t,T.push0+.2,T.push1);$('#wst').style.opacity=1-ease(seg(t,T.out0,T.out1));if(t>=T.out0&&!document.body.classList.contains('wrev')){document.body.classList.add('wrev');setTimeout(()=>document.body.classList.remove('wrev'),3300)}
  
  const ti=seg(t,T.txt0,T.txt0+.3),to=seg(t,T.txt1-.3,T.txt1);$('#wtxt').style.opacity=ti*(1-to);
  $('#wtxt').style.transform=`translateY(${-50-8*(1-ti)-4*to}%) scale(${.92+.08*ti+.03*to})`;
