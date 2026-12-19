@@ -24,11 +24,11 @@ service cloud.firestore {
       && get(/databases/$(db)/documents/groups/$(g)/approved/$(h)).data.ok == true; }
     match /groups/{g} {
       allow get, list: if isOwner() || (request.auth != null && request.auth.uid == g);
-      allow create, update: if gAdmin(g);
-      match /requests/{h} { allow get, create: if request.auth != null; allow list: if gAdmin(g) || isOwner(); allow update, delete: if gAdmin(g); }
-      match /approved/{h} { allow get: if request.auth != null; allow list: if gAdmin(g) || isOwner(); allow write: if gAdmin(g); }
-      match /progress/{h} { allow get, write: if request.auth != null && gOk(g, h); allow list: if gAdmin(g) || isOwner(); }
-      match /users/{h} { allow read, write: if request.auth != null && gOk(g, h);
+      allow create, update: if gAdmin(g); allow delete: if isOwner();
+      match /requests/{h} { allow get, create: if request.auth != null; allow list, delete: if gAdmin(g) || isOwner(); allow update: if gAdmin(g); }
+      match /approved/{h} { allow get: if request.auth != null; allow list, delete: if gAdmin(g) || isOwner(); allow write: if gAdmin(g); }
+      match /progress/{h} { allow get, write: if request.auth != null && gOk(g, h); allow list, delete: if gAdmin(g) || isOwner(); }
+      match /users/{h} { allow read, write: if request.auth != null && gOk(g, h); allow delete: if isOwner();
         match /sk/{p} { allow read, write: if request.auth != null && gOk(g, h); } }
     }
   }
