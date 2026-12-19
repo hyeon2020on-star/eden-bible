@@ -106,7 +106,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 .dwrap{display:flex;align-items:center;gap:12px}.dbox{position:relative;width:76px;height:76px;flex:none}.dbox .dn{width:100%;height:100%}.dbox b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}
 .today .dn .dt{stroke:rgba(255,255,255,.2)}
 .today{position:relative}.today .tdn{position:absolute;right:20px;top:18px;width:104px;height:104px}.today .tdn b{font-size:20px}.today #tname,.today .lbl{margin-right:118px}
-@media (max-width:480px){.today .tdn{width:80px;height:80px;right:16px;top:16px}.today .tdn b{font-size:16px}.today #tname,.today .lbl{margin-right:92px}}
+@media (max-width:480px){.today{padding-left:38px!important;padding-right:38px!important}.today .tdn{width:80px;height:80px;right:16px;top:16px}.today .tdn b{font-size:16px}.today #tname,.today .lbl{margin-right:92px}}
 .pcard{justify-items:center}.pcard h3{justify-self:stretch}.dbox.big{width:128px;height:128px}.dbox.big b{font-size:26px;color:var(--deep)}.pcard .dv{stroke:#2f7d4a}
 .card{border:1.5px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:10px;align-content:start}
 .card h3{font-size:21px}
@@ -1642,8 +1642,8 @@ const per=Math.max(...pages.map(p=>p.v.length));$('#sizeInfo').textContent=`지�
 }
 function sizeCanvas(p){const R=Math.min(3,(window.devicePixelRatio||1)*scale);p.c.width=Math.round(CW*R);p.c.height=Math.round(PH*R);p.R=p.c.width/CW;redraw(p)}
 function layout(){const st=$('#stage'),W=Math.max(300,st.clientWidth-12),H=Math.max(380,st.clientHeight-8);
-const bw=Math.round(Math.min(W,760)),bh=Math.round(H);if(BW&&Math.abs(bw-BW)<40&&Math.abs(bh-BH)<60){if(bh>=BH)return false}if(bw===BW&&bh===BH)return false;
-BW=bw;BH=bh;const sm=BW<520,M=sm?{ml:22,mr:40,mt:62,mb:54}:{ml:64,mr:96,mt:Math.round(Math.min(104,BH*.1)),mb:Math.round(Math.min(92,BH*.088))};CW=BW-M.ml-30;PH=BH;const b=$('#book');for(const k in M)b.style.setProperty('--'+k,M[k]+'px');b.style.setProperty('--bw',BW+'px');b.style.setProperty('--bh',BH+'px');b.style.setProperty('--cw',CW+'px');return true}
+const bw=Math.round(Math.min(W,760)),bh=Math.round(H);if(BW&&Math.abs(bw-BW)<40&&Math.abs(bh-BH)<(bw<520?140:60)){if(bh>=BH)return false}if(bw===BW&&bh===BH)return false;
+BW=bw;BH=bh;const sm=BW<520,M=BW<420?{ml:12,mr:28,mt:40,mb:38}:sm?{ml:22,mr:40,mt:62,mb:54}:{ml:64,mr:96,mt:Math.round(Math.min(104,BH*.1)),mb:Math.round(Math.min(92,BH*.088))};CW=BW-M.ml-30;PH=BH;const b=$('#book');for(const k in M)b.style.setProperty('--'+k,M[k]+'px');b.style.setProperty('--bw',BW+'px');b.style.setProperty('--bh',BH+'px');b.style.setProperty('--cw',CW+'px');return true}
 let zm={z:1,x:0,y:0},pz=null,pan=null;
 function applyZoom(){const b=$('#book');if(zm.z<=1.01){zm={z:1,x:0,y:0}}else{const mx=BW*(zm.z-1)/2+20,my=BH*(zm.z-1)/2+20;zm.x=Math.max(-mx,Math.min(mx,zm.x));zm.y=Math.max(-my,Math.min(my,zm.y))}
 b.style.transform=`translate(-50%,-50%) translate(${zm.x}px,${zm.y}px) scale(${zm.z})`;$('#zoomOut').style.display=zm.z>1?'':'none'}
@@ -1913,8 +1913,8 @@ async function pull(first){
  try{localStorage.setItem(KEY,JSON.stringify(n))}catch(e){}
  if(sessionStorage.getItem('famR')!==String(d.ts)){sessionStorage.setItem('famR',String(d.ts));location.reload()}}
 function login(msg){
- show('<h2>🌿 말씀의 동산</h2><p>'+(msg||'가족 이름과 숫자 4자리를 넣어 주세요.<br>다른 기기에서도 똑같이 넣으면 이어서 읽습니다.')+'</p><p><input id="fnm" placeholder="이름 (예: 김은혜)" maxlength="12" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0"><input id="fpin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="숫자 4자리" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0;letter-spacing:.4em;text-align:center"></p><button class="fb" id="fgo" style="width:100%;padding:12px">들어가기</button><button class="fb off" id="fadm" style="width:100%;padding:11px;margin-top:10px">🔑 관리자 로그인 (구글)</button>');
- $('#fgo').onclick=async()=>{const n=$('#fnm').value.trim(),p=$('#fpin').value.trim();if(!n||!/^\d{4}$/.test(p)){toast('이름과 숫자 4자리를 넣어 주세요');return}
+ show('<h2>🌿 말씀의 동산</h2><p>'+(msg||'가족 이름과 비밀번호를 넣어 주세요.')+'</p><p style="text-align:left;font-size:14px;background:#f3efe2;border-radius:12px;padding:10px 12px">• 이름은 <b>한글 실명</b>으로 적어 주세요 (최대 10자)<br>• 비밀번호는 <b>숫자 4~6자리</b>입니다<br>• 다른 기기에서도 같은 이름·숫자를 넣으면 이어서 읽습니다<br>• 한 번 들어오면 이 기기에서는 자동으로 들어옵니다</p><p><input id="fnm" placeholder="한글 실명 (예: 김은혜)" maxlength="10" autocomplete="name" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0"><input id="fpin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="숫자 4~6자리" type="password" autocomplete="current-password" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0;letter-spacing:.4em;text-align:center"></p><button class="fb" id="fgo" style="width:100%;padding:12px">들어가기</button><button class="fb off" id="fadm" style="width:100%;padding:11px;margin-top:10px">🔑 관리자 로그인 (구글)</button>');
+ $('#fgo').onclick=async()=>{const n=$('#fnm').value.trim(),p=$('#fpin').value.trim();if(!/^[가-힣]{2,10}$/.test(n)){toast('이름은 한글 실명 2~10자로 적어 주세요');return}if(!/^\d{4,6}$/.test(p)){toast('비밀번호는 숫자 4~6자리로 넣어 주세요');return}
   $('#fgo').disabled=true;const h=await hash(n+'|'+p);localStorage.setItem('eden-who',JSON.stringify({h,n}));enter(h,n)};
  $('#fadm').onclick=admin}
 async function enter(h,n){me=h;show('<h2>🌿 말씀의 동산</h2><p>확인하고 있습니다…</p>');
