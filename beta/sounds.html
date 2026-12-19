@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>책장 소리 고르기 · 베타</title>
+<style>body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;background:#22372a;color:#fff;padding:22px 16px 40px}
+h1{font-size:21px;margin:4px 0 6px}p{opacity:.8;font-size:14px;line-height:1.6;margin:0 0 18px}
+button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:16px;background:#fbf7ec;color:#2a2418;padding:16px;margin:0 0 12px;font:inherit}
+button b{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#1f4d2b;color:#fff;font-size:18px}
+button span{font-size:16px;font-weight:700}button small{display:block;font-weight:400;font-size:13px;color:#6b5d44;margin-top:3px}
+button.on{outline:3px solid #e9c46a}</style></head><body>
+<h1>📖 책장 소리 고르기</h1><p>눌러서 들어 보세요. 여러 번 눌러도 됩니다. 마음에 드는 번호를 알려 주시면 앱에 넣겠습니다.<br>아이폰은 옆면 무음 스위치를 꺼 주세요.</p>
+<div id="list"></div>
+<script>
+const S=[
+['1. 지금 앱 소리','스르륵 + 드문드문 바스락 + 살며시 내려앉는 툭',{d:.5,f0:700,f1:2300,f2:1100,q:.7,sw:.9,cr:.0009,crg:.35,th:.5,thf:150,g:.16}],
+['2. 얇은 성경 종이','가볍고 사각거리는 얇은 종이, 빠르게 넘어감',{d:.34,f0:1500,f1:4200,f2:2600,q:.9,sw:.7,cr:.0022,crg:.5,th:.12,thf:200,g:.15}],
+['3. 두꺼운 종이책','묵직하고 느린 넘김, 내려앉는 소리가 분명함',{d:.72,f0:380,f1:1400,f2:700,q:.6,sw:1,cr:.0005,crg:.25,th:.9,thf:110,g:.17}],
+['4. 부드러운 바람결','바스락 없이 바람처럼 스치는 소리만',{d:.6,f0:500,f1:1600,f2:900,q:.5,sw:1,cr:0,crg:0,th:0,thf:0,g:.15}],
+['5. 손끝으로 휘릭','짧고 경쾌하게 손끝으로 넘기는 소리',{d:.24,f0:1200,f1:3400,f2:2000,q:1,sw:.9,cr:.003,crg:.45,th:.25,thf:170,g:.15,fast:1}],
+['6. 오래된 책장','바스락거림이 많은 오래된 종이',{d:.55,f0:900,f1:2600,f2:1400,q:.8,sw:.6,cr:.004,crg:.7,th:.35,thf:130,g:.14}]];
+let ac;
+function flip(P){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+const sr=ac.sampleRate,t0=ac.currentTime+.02,v=.9+Math.random()*.2,D=P.d*v,out=ac.createGain();out.gain.value=P.g;out.connect(ac.destination);
+const buf=(d,fn)=>{const n=Math.floor(sr*d),b=ac.createBuffer(1,n,sr),c=b.getChannelData(0);for(let k=0;k<n;k++)c[k]=fn(k/n);const s=ac.createBufferSource();s.buffer=b;return s};
+const pk=P.fast?.25:.55;
+const sw=buf(D,t=>(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t/pk)*.5),2)*Math.pow(1-Math.max(0,(t-pk)/(1-pk)),2));
+const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=P.q;bp.frequency.setValueAtTime(P.f0,t0);bp.frequency.linearRampToValueAtTime(P.f1,t0+D*.5);bp.frequency.linearRampToValueAtTime(P.f2,t0+D);
+const sg=ac.createGain();sg.gain.value=P.sw;sw.connect(bp).connect(sg).connect(out);sw.start(t0);
+if(P.cr){let e=0;const cr=buf(D,t=>{const env=Math.sin(Math.PI*Math.min(1,t*1.1));if(Math.random()<P.cr*env)e=.9+Math.random()*.6;e*=.93;return (Math.random()*2-1)*e*env});
+const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2400;const cg=ac.createGain();cg.gain.value=P.crg;cr.connect(hp).connect(cg).connect(out);cr.start(t0)}
+if(P.th){const la=t0+D*.86,th=buf(.09,t=>(Math.random()*2-1)*Math.pow(1-t,4));const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1000;const tg=ac.createGain();tg.gain.value=P.th;th.connect(lp).connect(tg).connect(out);th.start(la);
+const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(P.thf,la);o.frequency.exponentialRampToValueAtTime(P.thf*.6,la+.06);og.gain.setValueAtTime(.18*P.th/.5,la);og.gain.exponentialRampToValueAtTime(.001,la+.08);o.connect(og).connect(out);o.start(la);o.stop(la+.1)}}
+const L=document.getElementById('list');S.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<b>▶</b><div><span>${s[0]}</span><small>${s[1]}</small></div>`;b.onclick=()=>{document.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');flip(s[2])};L.appendChild(b)});
+</script></body></html>
