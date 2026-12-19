@@ -131,7 +131,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 .link{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;min-height:32px}
 </style>
 <main>
-<div class="top"><h1>말씀의 동산</h1><p>한 권을 다 읽을 때마다 동산의 빈 자리에 열매와 생명이 하나씩 깃듭니다. 점선을 누르면 어느 책의 자리인지 보입니다.</p></div>
+<div class="top"><h1>말씀의 동산<span id="myname" style="font-weight:600"></span></h1><p>한 권을 다 읽을 때마다 동산의 빈 자리에 열매와 생명이 하나씩 깃듭니다. 점선을 누르면 어느 책의 자리인지 보입니다.</p></div>
 <section class="today">
 <button class="vnav l" id="vprev" aria-label="지난 읽기">‹</button><button class="vnav r" id="vnext" aria-label="다음 읽기">›</button><div class="lbl" id="tlbl">오늘의 읽기</div>
 <div class="plan" id="plan"></div>
@@ -1952,7 +1952,7 @@ async function enter(h,n,g){G=g||'main';me=h;myName=n;show('<h2>🌿 말씀의 �
    else if(ow&&has){const pick=await new Promise(res=>{show('<h2>📖 읽기 기록 선택</h2><p>'+esc(n)+' 님은 이 모임에서 처음 시작합니다.<br>이 기기에 남아 있는 이전 읽기 기록을 어떻게 할까요?</p><button class="fb" id="pkN" style="width:100%;padding:12px">🌱 새로 시작하기</button><button class="fb off" id="pkC" style="width:100%;padding:12px;margin-top:8px">↪ 이전 읽기 이어가기</button>');$('#pkN').onclick=()=>res('new');$('#pkC').onclick=()=>res('cont')});
     localStorage.setItem('eden-owner',me);if(pick==='new'){localStorage.removeItem(KEY);sessionStorage.removeItem('famW');location.reload();return}}
    else localStorage.setItem('eden-owner',me)}
-  ok=true;hide();st('· ☁ 연결됨 ('+esc(n)+')');await pull(true);sumPush().catch(()=>{});if(EDEN.S.resolved&&!sessionStorage.getItem('famW')){sessionStorage.setItem('famW','1');const hr=new Date().getHours(),gw=hr<11?'복된 아침 되세요':hr<18?'평안한 하루 되세요':'고요한 저녁 되세요';gate([n.replace(/\s*님$/,'')+' 님, 환영합니다','🌿 오늘도 말씀의 동산에서 · '+gw])}document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false).catch(()=>{})})};
+  ok=true;hide();{const e=$('#myname');if(e)e.textContent='('+n+')'}st('· ☁ 연결됨 ('+esc(n)+')');await pull(true);sumPush().catch(()=>{});if(EDEN.S.resolved&&!sessionStorage.getItem('famW')){sessionStorage.setItem('famW','1');const hr=new Date().getHours(),gw=hr<11?'복된 아침 되세요':hr<18?'평안한 하루 되세요':'고요한 저녁 되세요';gate([n.replace(/\s*님$/,'')+' 님, 환영합니다','🌿 오늘도 말씀의 동산에서 · '+gw])}document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false).catch(()=>{})})};
  if(un)un();un=onSnapshot(doc(fs,P(G,'approved/'+h)),s=>{if(s.exists()&&s.data().ok)fin();else{if(ok){ok=false}show('<h2>🌿 승인을 기다리고 있습니다</h2><p>'+esc(n)+' 님, 관리자가 승인하면 바로 시작됩니다.<br>이 화면은 승인되면 저절로 넘어갑니다.</p><button class="fx" id="fout">다른 이름으로 들어가기</button>');$('#fout').onclick=()=>{localStorage.removeItem('eden-who');un&&un();login()}}},()=>login('연결에 실패했습니다. 다시 시도해 주세요.'))
  }catch(e){login('연결에 실패했습니다. 인터넷을 확인하고 다시 시도해 주세요.')}}
 async function admin(){try{const r=await signInWithPopup(auth,new GoogleAuthProvider());const uid=r.user.uid;
