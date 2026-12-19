@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219171654';
+(function(){const APP_VER='20261219171759';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1821,7 +1821,7 @@ const nx=U.n!=null?(U.n<PLAN.length-1?`d${U.n+1}`:null):(U.c<BIBLE[U.b].length?`
 $('#nextCh').style.display=nx?'':'none';$('#nextCh').dataset.k=nx||'';$('#nextCh').textContent=U.n!=null?`이어서 ${U.n+2}일차 읽기`:`이어서 ${U.c+1}${unit(U.b)} 읽기`;
 setTimeout(()=>$('#done').classList.add('on'),500)}
 async function toUnit(k){save();useUnit(k);save();$('#done').classList.remove('on');await loadFont();build();fit();applyFlip();paintChecks();jump(0);setTool(tool)}
-$('#nextCh').addEventListener('click',e=>{if(e.target.dataset.k)toUnit(e.target.dataset.k)});
+$('#nextCh').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;if(k[0]==='d'){const nd=+k.slice(1);if(nd>nextDay()&&!dayDone(nd)){warn('아직 열리지 않은 날입니다');return}if(RET===k||nd===nextDay())RET=null;else if(!RET)RET=U.key}toUnit(k)});
 
 function applyFlip(){$('#book').className=S.flip==='slide'?'slide':S.flip==='none'?'none':'';
 $$('#segFlip button').forEach(b=>b.classList.toggle('on',b.dataset.f===S.flip));$$('#segSnd button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===S.sound));$('#volR').value=S.vol??30;$('#volN').textContent=(S.vol??30)+'%';$$('#segSk button').forEach(b=>b.classList.toggle('on',+b.dataset.k===(+S.snd||3)));
