@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219130845';
+(function(){const APP_VER='20261219131140';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -37,6 +37,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hero{position:relative;height:min(75vw,68vh);min-height:260px;overflow:hidden;background:linear-gradient(#5fb0e6,#a8daf2 40%,#93cf6a 64%,#4c9a3a);transition:height 1.2s ease}
 body.intro #hero{height:100vh;height:100svh}
 body.intro main{display:none}
+#dayb{margin:0 0 4px;font-family:"Gowun Batang",serif;font-weight:800;font-size:clamp(17px,4.2vw,24px);letter-spacing:.04em;filter:drop-shadow(0 0 3px rgba(255,210,100,.7));animation:dbPulse 2.6s ease-in-out infinite}
+#dayb span{background:linear-gradient(100deg,#a86a00 0%,#c88a10 38%,#f3c650 48%,#ffe9a0 50%,#f3c650 52%,#c88a10 62%,#a86a00 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:vowGlow 2.8s ease-in-out infinite}
+@keyframes dbPulse{50%{filter:drop-shadow(0 0 5px rgba(255,205,90,.95)) drop-shadow(0 0 14px rgba(255,200,80,.6))}}
 #vow{position:absolute;inset:auto 0 0 0;padding:12px 12px clamp(12px,2.4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;background:linear-gradient(transparent,rgba(15,30,20,.55));color:#fff;font-family:"Gowun Batang",serif;font-size:clamp(16px,3.5vw,27px);font-weight:700;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .9s}
 #vow.on{opacity:1}
 #vow span{display:inline-block;transition:opacity .6s;animation:vowGlow 2.8s ease-in-out infinite;background:linear-gradient(100deg,#fff 0%,#fff 40%,#fff6c8 48%,#fffbe8 50%,#fff6c8 52%,#fff 60%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -139,7 +142,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 .link{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;min-height:32px}
 </style>
 <main>
-<div class="top" style="text-align:center"><h1>말씀의 동산<span id="myname" style="font-weight:600"></span></h1><p style="text-align:center;word-break:keep-all">한 권을 다 읽을 때마다 동산의 빈 자리에 열매와 생명이 하나씩 깃듭니다.<br>흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</p></div>
+<div class="top" style="text-align:center"><div id="dayb" style="display:none"><span></span></div><h1>말씀의 동산<span id="myname" style="font-weight:600"></span></h1><p style="text-align:center;word-break:keep-all">한 권을 다 읽을 때마다 동산의 빈 자리에 열매와 생명이 하나씩 깃듭니다.<br>흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</p></div>
 <section class="today">
 <button class="vnav l" id="vprev" aria-label="지난 읽기">‹</button><button class="vnav r" id="vnext" aria-label="다음 읽기">›</button><div class="lbl" id="tlbl">오늘의 읽기</div>
 <div class="plan" id="plan"></div>
@@ -1527,8 +1530,11 @@ p.classList.remove('on');void p.offsetWidth;p.classList.add('on');clearTimeout(p
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const daysSince=t=>{if(!t)return 0;const [y,m,d]=t.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();return Math.max(0,Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-a)/864e5))};
 function vowLines(){const d=daysSince(S.resolvedAt),k=doneList().length;
-return d===0?['오늘 성경 읽기를 결심했습니다','결심한 첫날, 동산에 빛이 들었습니다',`결심한 첫날 · 동산의 빈 자리 ${66-k}곳이 기다리고 있습니다`]
-:[`성경 읽기로 결심한 지 ${d}일이 지나고 있습니다`,`오늘은 결심한 지 ${d+1}일째 되는 날입니다`,`${d}일 전의 결심이 오늘도 이어지고 있습니다`,`결심한 지 ${d+1}일째 · 스티커 ${k}개가 동산을 채웠습니다`,`${d+1}일째 말씀의 동산을 가꾸고 있습니다`]}
+return d===0?['오늘 성경 읽기를 결심했습니다','동산에 빛이 들었습니다',`빈 자리 ${66-k}곳이 기다립니다`]
+:[`결심한 지 ${d}일이 지났습니다`,`${d}일 전의 결심이 이어집니다`,`스티커 ${k}개가 동산을 채웠습니다`,'오늘도 말씀의 동산을 가꿉니다']}
+function ordDay(n){if(n===1)return '첫날';if(n>99)return n+'일째';const o=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'],t=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'],a=Math.floor(n/10),b=n%10;
+ let w=t[a]+o[b];if(n===2)w='둘';else if(n===3)w='셋';else if(n===4)w='넷';else if(n===20)w='스무';else if(b===0)w=t[a];return w+'째 날'}
+function dayBadge(){const e=document.getElementById('dayb');if(!e)return;if(!S.resolved){e.style.display='none';return}let n=1;try{n=Math.min(PLAN.length,(U.n!=null?U.n:nextDay())+1)}catch(x){}e.style.display='';e.querySelector('span').textContent='✨ 말씀 읽기 '+ordDay(n)+' ✨'}
 let vowT;function startVow(){clearInterval(vowT);const sp=$('#vow span'),L=vowLines();let i=(S.vi||0)%L.length;sp.textContent=L[i];
 vowT=setInterval(()=>{sp.style.opacity=0;setTimeout(()=>{const L2=vowLines();i=(i+1)%L2.length;sp.textContent=L2[i];sp.style.opacity=1},600)},7000)}
 function cherry(x,y,pop){
@@ -1545,7 +1551,7 @@ document.body.classList.toggle('intro',!S.resolved);$('#gsvg').setAttribute('pre
 $('#vow').classList.toggle('on',S.resolved);if(S.resolved)startVow();else clearInterval(vowT);
 $('#veil').classList.toggle('off',S.resolved);
 $('#count').classList.toggle('on',S.resolved);
-$('#count').textContent=`스티커 ${doneList().length} / 66`;
+$('#count').textContent=`스티커 ${doneList().length} / 66`;dayBadge();
 renderStickers(pop);
 }
 const CN=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
