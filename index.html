@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219164206';
+(function(){const APP_VER='20261219164321';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1610,13 +1610,15 @@ function openMyBook(bi){const ord=k=>{const o=verseOf(k);return o.i*1e6+o.c*1000
  const gold=new Set(S.gold||[]);let h='',lb=-1,lc=-1;
  ks.forEach(k=>{const o=verseOf(k);if(o.i!==lb){if(lb>=0)h+='</p>';if(bi==null)h+=`<h3>${esc(o.b)}</h3>`;lb=o.i;lc=-1}if(o.c!==lc){if(lc>=0)h+='</p>';h+=`<h4>${o.c}${unit(o.i)}</h4><p>`;lc=o.c}h+=`<span class="${gold.has(k)?'g':''}"><sup>${o.v}</sup>${esc(o.t)} </span>`});h+='</p>';
  let d=document.getElementById('mybook');if(!d){d=document.createElement('div');d.id='mybook';d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-mbx]')){d.classList.remove('on');document.body.style.overflow=''}});document.body.appendChild(d)}
- d.innerHTML=`<div class="mbk"><button class="mbx" data-mbx aria-label="닫기">✕</button><div class="mbpage"><div class="mbview"><div class="mbflow"><div class="mbhead"><small>나의 구절</small><b>${bi==null?'마음에 새긴 말씀':esc(NB[bi])}</b><i>❦</i></div><div class="mbtext">${h}</div><div class="mbfoot">— ${ks.length}구절 · 말씀의 동산 —</div></div></div><div class="mbnav"><button data-mbp="-1" aria-label="앞 쪽">‹</button><span class="mbn"></span><button data-mbp="1" aria-label="다음 쪽">›</button></div></div></div>`;
- document.body.style.overflow='hidden';requestAnimationFrame(()=>d.classList.add('on'));mbLay()}
+ d.innerHTML=`<div class="mbk"><button class="mbx" data-mbx aria-label="닫기">✕</button><div class="mbpage"><div class="mbview"><div class="mbflow"><div class="mbhead"><small>나의 구절</small><b>${bi==null?'마음에 새긴 말씀':esc(NB[bi])}</b><i>❦</i></div><div class="mbtext">${h}</div><div class="mbfoot">— ${ks.length}구절 · 말씀의 동산 —</div></div></div><div class="mbnav"><button data-mbp="-1" aria-label="앞 쪽">‹</button><span class="mbn"></span><button data-mbp="1" aria-label="다음 쪽">›</button><button class="mbs" data-mbs aria-label="소리 설정">🔊</button></div><div class="mbsnd" hidden><b>책장 넘기는 소리</b><div>${[['0','끄기'],['1','스르륵'],['2','펄럭'],['3','휙'],['4','톡'],['5','은은']].map(([k,t])=>`<button data-mk="${k}">${t}</button>`).join('')}</div></div></div></div>`;
+ document.body.style.overflow='hidden';requestAnimationFrame(()=>d.classList.add('on'));const mk=MBK();if(mk)skLoad(mk);mbLay()}
+function MBK(){return S.mbSnd!=null?+S.mbSnd:(S.sound?(+S.snd||3):0)}
+function mbSndUI(){const d=document.getElementById('mybook');if(!d)return;const k=MBK();d.querySelectorAll('[data-mk]').forEach(b=>b.classList.toggle('on',+b.dataset.mk===k));d.querySelector('.mbs').textContent=k?'🔊':'🔇'}
 let mbP=0,mbN=1;
 function mbLay(){const d=document.getElementById('mybook');if(!d)return;const v=d.querySelector('.mbview'),f=d.querySelector('.mbflow');if(!v)return;const W=v.clientWidth,G=40;f.style.height=v.clientHeight+'px';f.style.columnWidth=W+'px';f.style.columnGap=G+'px';f.style.transition='none';mbP=0;mbN=Math.max(1,Math.round((f.scrollWidth+G)/(W+G)));mbGo(0,1)}
-function mbGo(n,q){const d=document.getElementById('mybook');if(!d)return;const v=d.querySelector('.mbview'),f=d.querySelector('.mbflow');const t=Math.max(0,Math.min(mbN-1,n));if(!q&&t===mbP)return;if(!q&&S.flip!=='none'&&S.sound)rustle();mbP=t;if(!q)f.style.transition='';f.style.transform=`translateX(${-t*(v.clientWidth+40)}px)`;d.querySelector('.mbn').textContent=`${t+1} / ${mbN}`;d.querySelectorAll('[data-mbp]').forEach(b=>b.disabled=(+b.dataset.mbp<0?t===0:t===mbN-1));d.querySelector('.mbnav').style.visibility=mbN>1?'':'hidden'}
+function mbGo(n,q){const d=document.getElementById('mybook');if(!d)return;const v=d.querySelector('.mbview'),f=d.querySelector('.mbflow');const t=Math.max(0,Math.min(mbN-1,n));if(!q&&t===mbP)return;if(!q&&MBK())rustle(MBK());mbP=t;if(!q)f.style.transition='';f.style.transform=`translateX(${-t*(v.clientWidth+40)}px)`;d.querySelector('.mbn').textContent=`${t+1} / ${mbN}`;d.querySelectorAll('[data-mbp]').forEach(b=>b.disabled=(+b.dataset.mbp<0?t===0:t===mbN-1));mbSndUI()}
 addEventListener('resize',()=>{const d=document.getElementById('mybook');if(d&&d.classList.contains('on'))mbLay()});
-document.addEventListener('click',e=>{const b=e.target.closest('#mybook [data-mbp]');if(b)mbGo(mbP+ +b.dataset.mbp)});
+document.addEventListener('click',e=>{const b=e.target.closest('#mybook [data-mbp]');if(b)mbGo(mbP+ +b.dataset.mbp);if(e.target.closest('#mybook [data-mbs]')){const p=document.querySelector('#mybook .mbsnd');p.hidden=!p.hidden}const m=e.target.closest('#mybook [data-mk]');if(m){S.mbSnd=+m.dataset.mk;save();mbSndUI();if(S.mbSnd){skLoad(S.mbSnd);rustle(S.mbSnd)}}});
 {let sx=null,sy=0;document.addEventListener('touchstart',e=>{if(!e.target.closest('#mybook .mbview'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))mbGo(mbP+(dx<0?1:-1))},{passive:true})}
 let myF=null,myP=0,myTouch=0;setInterval(()=>{if(document.hidden||$('#reader').classList.contains('on')||Date.now()-myTouch<6000)return;const nx=document.querySelector('#myList [data-mp="1"]');if(!nx)return;const r=$('#myList').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;myP=nx.disabled?0:myP+1;renderMy()},3000);
 function renderMy(){
@@ -1830,7 +1832,7 @@ const ovDone=new Set();function ovPage(){requestAnimationFrame(()=>{const p=page
 function jump(i){const b=$('#book');b.classList.add('none');go(i,true);void b.offsetWidth;applyFlip()}
 const pageOf=v=>Math.max(0,pages.findIndex(p=>p.v.includes(v)));
 const VOL=()=>Math.max(0,Math.min(100,S.vol??30))/100;const SKF=[,,'snd/flip1.mp3','snd/flip2.mp3','snd/flip3.mp3','snd/flip1s.mp3'],SKB=[];
-function rustle(){const k=+S.snd||3;if(k===1)return rustleSyn();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const b=SKB[k];
+function rustle(kk){const k=kk||+S.snd||3;if(k===1)return rustleSyn();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const b=SKB[k];
 if(b&&b.getChannelData){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=.96+Math.random()*.08;g.gain.value=.3*VOL();s.connect(g).connect(ac.destination);s.start();return}
 if(!b){skLoad(k)}rustleSyn()}catch(e){}}
 function skLoad(k,cb){if(SKB[k]||!SKF[k])return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}SKB[k]=1;fetch(SKF[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(x=>{SKB[k]=x;cb&&cb()}).catch(()=>{SKB[k]=0})}
@@ -2120,6 +2122,12 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#mybook .mbnav{position:relative}#mybook .mbnav button.mbs{position:absolute;right:0;font-size:16px;width:38px}
+#mybook .mbsnd{position:absolute;left:14px;right:14px;bottom:58px;background:#fbf6e8;border:1.5px solid #d9c69c;border-radius:12px;padding:10px;box-shadow:0 6px 18px rgba(60,40,10,.25);font-family:"Gowun Batang",serif;color:#6b4a22;z-index:3}
+#mybook .mbsnd[hidden]{display:none}#mybook .mbsnd b{display:block;font-size:13px;margin-bottom:8px;text-align:center}
+#mybook .mbsnd div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#mybook .mbsnd button{border:1px solid #d9c69c;background:#f4ead2;color:#6b4a22;border-radius:999px;padding:6px 11px;font-size:13px;font-family:inherit}
+#mybook .mbsnd button.on{background:#6b4a22;color:#fff;border-color:#6b4a22}
 .nxb.lpb{display:block;background:#d9eed8;color:#1f4d2b;border:1.5px solid #9fcf9d;box-shadow:0 2px 6px rgba(42,122,64,.15);margin:4px 0 8px}
 #myList .mybk{width:64px;padding-left:6px}#myList .mybk button{display:block;white-space:nowrap;font-size:12px;padding:7px 1px;letter-spacing:-.02em}#myList .mybk button small{font-size:11px;margin-left:0}
 #mybook .mbpage{overflow:hidden;display:flex;flex-direction:column;padding:26px 22px 12px 32px}
