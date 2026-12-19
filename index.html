@@ -1917,6 +1917,7 @@ function login(msg){
 async function enter(h,n){me=h;show('<h2>🌿 말씀의 동산</h2><p>확인하고 있습니다…</p>');
  try{if(!auth.currentUser)await signInAnonymously(auth);
  const rq=doc(fs,'requests/'+h);if(!(await getDoc(rq)).exists())await setDoc(rq,{name:n,at:ymd(new Date())});
+ try{const ma=await getDoc(doc(fs,'meta/admin'));if(ma.exists()&&ma.data().uid===auth.currentUser.uid){const a=await getDoc(doc(fs,'approved/'+h));if(!a.exists()||!a.data().ok)await setDoc(doc(fs,'approved/'+h),{ok:true})}}catch(e){}
  const fin=async()=>{if(ok)return;ok=true;hide();st('· ☁ 연결됨 ('+esc(n)+')');await pull(true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false).catch(()=>{})})};
  if(un)un();un=onSnapshot(doc(fs,'approved/'+h),s=>{if(s.exists()&&s.data().ok)fin();else{if(ok){ok=false}show('<h2>🌿 승인을 기다리고 있습니다</h2><p>'+esc(n)+' 님, 관리자가 승인하면 바로 시작됩니다.<br>이 화면은 승인되면 저절로 넘어갑니다.</p><button class="fx" id="fout">다른 이름으로 들어가기</button>');$('#fout').onclick=()=>{localStorage.removeItem('eden-who');un&&un();login()}}},()=>login('연결에 실패했습니다. 다시 시도해 주세요.'))
  }catch(e){login('연결에 실패했습니다. 인터넷을 확인하고 다시 시도해 주세요.')}}
