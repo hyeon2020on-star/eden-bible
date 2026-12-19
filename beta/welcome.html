@@ -88,7 +88,7 @@ function render(t){
  $('#sky').style.filter=$('#stars').style.filter=`brightness(${1+lit*.6})`;
  // 사람
  const wp=seg(t,T.walk0,T.walk1),z=1+wp*(ZMAX-1),s=1/z,fy=L.hz+(L.y0-L.hz)/z;
- const ph=(t-T.walk0)/STEP*Math.PI, sw=Math.sin(ph), bob=Math.abs(Math.cos(ph));
+ const ph=(t-T.walk0)/STEP*Math.PI, sw=Math.sin(ph), bob=Math.abs(Math.sin(ph));
  const mh=L.manH*s,mw=mh*100/240;
  const vis=seg(t,T.walk0-.25,T.walk0+.2)*(1-seg(t,T.vanish,T.vanish+.45));
  const man=$('#man');man.style.opacity=vis;
@@ -122,12 +122,13 @@ function rumble(at,d){const n=noise(d),f=A.createBiquadFilter();f.type='lowpass'
 function pad(at,up,hold,down){const f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(300,at);f.frequency.linearRampToValueAtTime(3200,at+up);const g=A.createGain();g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.22,at+up);g.gain.setValueAtTime(.22,at+up+hold);g.gain.exponentialRampToValueAtTime(.001,at+up+hold+down);f.connect(g);out(g,.8);
  [146.83,220,293.66,369.99,440,587.33].forEach((fr,i)=>{for(const dt of[-3,3]){const o=A.createOscillator();o.type=i<2?'sawtooth':'triangle';o.frequency.value=fr;o.detune.value=dt;const og=A.createGain();og.gain.value=i<2?.05:.09;o.connect(og);og.connect(f);o.start(at);o.stop(at+up+hold+down+.1)}})}
 function chime(at){[1174.7,1568,2349.3,2960].forEach((fr,i)=>{const o=A.createOscillator();o.type='sine';o.frequency.value=fr;const g=A.createGain();const a=at+i*.07;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.09,a+.01);g.gain.exponentialRampToValueAtTime(.001,a+2.2);o.connect(g);o.start(a);o.stop(a+2.3);out(g,1)})}
-function sounds(){const t0=A.currentTime+.05;
- for(let k=0;;k++){const st=T.walk0+.06+k*STEP;if(st>T.walk1-.1)break;const z=1+seg(st,T.walk0,T.walk1)*(ZMAX-1);step(t0+st,.55/Math.pow(z,.75))}
+function sounds(){const t0=A.currentTime+.08;
+ for(let k=0;;k++){const st=T.walk0+k*STEP;if(st>T.walk1-.1)break;const z=1+seg(st,T.walk0,T.walk1)*(ZMAX-1);step(t0+st,.55/Math.pow(z,.75))}
  rumble(t0+T.door0,T.door1-T.door0+.3);pad(t0+T.door0+.1,2.2,1.3,2.4);chime(t0+T.vanish);return t0}
 // ---- 재생 ----
-function play(){$('#ui').style.display='none';try{if(!A)audio();A.resume()}catch(e){}let t0=performance.now();try{sounds()}catch(e){}
- const loop=()=>{cur=(performance.now()-t0)/1000;render(cur);if(cur<T.end)requestAnimationFrame(loop);else{const u=$('#ui');u.style.display='flex';u.style.background='rgba(5,12,8,.35)';$('#play').textContent='↻ 다시 보기';u.querySelector('small').style.display='none'}};requestAnimationFrame(loop)}
+async function play(){$('#ui').style.display='none';let ta=null;try{if(!A)audio();await Promise.race([A.resume(),new Promise(r=>setTimeout(r,400))]);if(A.state==='running')ta=sounds()}catch(e){}
+ const lat=A?(A.outputLatency||A.baseLatency||0):0,tp=performance.now(),clk=()=>ta!=null?A.currentTime-ta-lat:(performance.now()-tp)/1000;
+ const loop=()=>{cur=Math.max(0,clk());render(cur);if(cur<T.end)requestAnimationFrame(loop);else{const u=$('#ui');u.style.display='flex';u.style.background='rgba(5,12,8,.35)';$('#play').textContent='↻ 다시 보기';u.querySelector('small').style.display='none'}};requestAnimationFrame(loop)}
 $('#play').onclick=()=>{render(0);play()};
 window.render=render;
 </script></body></html>
