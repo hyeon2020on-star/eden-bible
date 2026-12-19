@@ -25,7 +25,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219131847';
+(function(){const APP_VER='20261219132131';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -304,7 +304,12 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 .x{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;font-size:22px;line-height:1}
 .sbook{perspective:1400px;position:relative;border-radius:8px 16px 16px 8px;background:#fbf7ec;color:#2a2418;min-height:300px;padding:26px 22px;box-shadow:inset 12px 0 16px -12px rgba(0,0,0,.4)}
 .cover{position:absolute;inset:0;border-radius:inherit;background:#6b3f26;color:#f8e6c2;display:grid;place-items:center;text-align:center;transform-origin:left center;transition:transform 1.4s cubic-bezier(.4,.1,.2,1) .2s;backface-visibility:hidden;font-family:"Gowun Batang",serif;font-size:26px;box-shadow:inset 0 0 0 6px #5a331e,inset 0 0 0 8px #c9a25e}
-.cover small{display:block;font-size:14px;opacity:.8;margin-top:8px}
+.cover{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:34px 22px}
+.cover small{display:block;font-size:13px;opacity:.75;letter-spacing:.12em;position:absolute;bottom:22px;left:0;right:0}
+.cover .ct{font-size:28px;letter-spacing:.08em}
+.cover .cmsg{display:none;font-size:15px;line-height:1.75;word-break:keep-all;color:#f3dfb6;max-width:300px}
+.cover .cmsg:before,.cover .cmsg:after{content:"❦";display:block;font-size:16px;color:#c9a25e;margin:4px 0}
+.cover.empty .cmsg{display:block}
 .modal.on .cover.open{transform:rotateY(-170deg)}
 .chap{display:grid;gap:10px}
 .sr{display:grid;grid-template-columns:46px 1fr;column-gap:14px}.sr .rail{order:-1}
@@ -328,7 +333,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <div class="modal" id="pmodal"><div class="sheet"><div class="row"><h2 id="ptitle">성경 목록</h2><button class="x" data-close aria-label="닫기">×</button></div><div id="pbody"></div></div></div>
 <div class="modal" id="smodal"><div class="sheet">
 <div class="row"><h2>동산 이야기</h2><button class="x" data-close aria-label="닫기">×</button></div>
-<div class="sbook"><div id="sbody"></div><div class="cover" id="cover">동산 이야기<small>66장</small></div></div>
+<div class="sbook"><div id="sbody"></div><div class="cover" id="cover"><div class="ct">동산 이야기</div><div class="cmsg" id="cmsg"></div><small>하나님 나라 출판사</small></div></div>
 </div></div>
 <div class="modal" id="cmodal"><div class="sheet">
 <div class="row"><h2>말씀 카드</h2><button class="x" data-close aria-label="닫기">×</button></div>
@@ -1893,7 +1898,7 @@ const od=p=>S.bd.indexOf(p)+1,md=p=>{const d=(S.bat||{})[p];if(!d)return '';cons
 $('#sbody').innerHTML=n?list.map((p,k)=>{const st=STORIES[p],o=od(p),dt=md(p);return `<div class="sr${k?'':' new'}${k===list.length-1?' last':''}"><div class="chap"><svg class="cst" aria-hidden="true"><g filter="url(#stkf)">${ART[BOOKS[p][1]]?ART[BOOKS[p][1]]():''}</g></svg><span class="no">제${o}장 · ${esc(NB[p])}를 마치고</span><h3>${esc(st[0])}</h3><p>${esc(st[1])}</p><p>${esc(st[2])}</p></div><div class="rail" aria-label="읽은 순서 ${o}번째">${k?'':'<em>최신</em>'}<b>${o}</b>${dt?`<small>${dt}</small>`:''}</div></div>`}).join('')+`<div class="lock">덮여 있는 장 ${66-n}개 · 다음 책을 다 읽으면 새 장이 열립니다</div>`
 :`<div class="chap"><span class="no">아직 열린 장이 없습니다</span><p>읽기표를 따라 한 권을 끝까지 읽으면 첫 장이 열립니다.</p><div class="lock">덮여 있는 장 66개</div></div>`;
 const cv=$('#cover');cv.classList.remove('open');$('#smodal').classList.add('on');$$('#sbody .cst').forEach(v=>{const b=v.firstChild.getBBox(),m=Math.max(b.width,b.height)/2+1.5,cx=b.x+b.width/2,cy=b.y+b.height/2;v.setAttribute('viewBox',`${cx-m} ${cy-m} ${2*m} ${2*m}`)});
-if(n)setTimeout(()=>cv.classList.add('open'),anim?350:60)}
+cv.classList.toggle('empty',!n);cv.parentNode.style.minHeight=n?'':'430px';if(!n)$('#cmsg').innerHTML='아직 한 장도 쓰이지 않은 책입니다.<br>말씀 한 권을 끝까지 읽을 때마다<br>이 책에 동산 이야기가 한 장씩 새겨집니다.<br><b style="color:#ffe6a6">첫 장의 이야기를 지금 시작해 보세요 🌱</b>';if(n)setTimeout(()=>cv.classList.add('open'),anim?350:60)}
 $('#openStory').addEventListener('click',()=>openStory(true));
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.remove('on')));
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
