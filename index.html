@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219162330';
+(function(){const APP_VER='20261219162524';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1588,7 +1588,7 @@ if(VD==null||VD===T||!ok){$('#tlbl').textContent=U.n==null?'지금 읽는 중':'
 const pu=unitOf('d'+VD),prev=VD<T,dn=dayDone(VD);sec.classList.add(prev?'tpast':'tlock');
 $('#tlbl').innerHTML=prev?`지난 읽기${dn?'<b>✓ 읽음</b>':''}`:'다음 읽기 · 🔒 잠김';
 $('#tname').innerHTML=`${esc(pu.title)} <small>${esc(pu.sub)}</small><span class="tp">${pu.parts.map(esc).join('<i>·</i>')}</span>`;{const vt=pu.segs.reduce((a,x)=>a+(x[3]-x[2]+1),0);$('#tstats').innerHTML=statsHTML(S.dd.length,PLAN.length,prev&&dn?vt:0,vt).replace('오늘의 전체 절수','이날의 전체 절수')}
-$('#plan').innerHTML=`<button class="on" data-vtoday>↩ 오늘 · ${T+1}일차</button>`;
+$('#plan').innerHTML=`<button class="on" data-vtoday>↩ 오늘 ${T+1}일차</button>`;
 const pv=prev&&dn?100:0;$('#pdn').setAttribute('stroke-dasharray',`${pv} 100`);$('#ppct').textContent=prev?(dn?'✓':'0%'):'🔒';
 $('#ptext').textContent=prev?(dn?'읽기 완료 · 다시 읽으며 필기를 고칠 수 있습니다':'아직 읽지 않은 날'):'앞의 읽기를 마치면 열립니다';
 const go=$('#go');go.disabled=!prev;go.textContent=prev?'다시 읽기':'🔒 잠김';
@@ -2107,7 +2107,7 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 #tstats .srow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;opacity:.92}#tstats .srow b{font-weight:600;font-variant-numeric:tabular-nums}
 #tstats .sbar{display:block;height:7px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-bottom:6px}#tstats .sbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e9b23a,#f6cf5e);transition:width .6s}
 .today.tlock #tstats .sbar{background:rgba(0,0,0,.12)}.today.tpast #tstats .sbar{background:rgba(31,74,42,.15)}.today.tpast #tstats .sbar i{background:#2f7d4a}
-.today #plan{margin-right:118px}.today #plan button{white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 16px;font-size:14px;line-height:1}.today .plan button[data-pick]{box-shadow:0 4px 0 #c98f4e,0 6px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65);background:linear-gradient(#fbd6a6,#f4bd7e)!important;transform:translateY(-2px);transition:transform .1s,box-shadow .1s}.today .plan button[data-pick]:active{transform:translateY(2px);box-shadow:0 1px 0 #c98f4e,0 2px 5px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}@media (max-width:480px){.today #plan{margin-right:92px}}
+.today #plan{margin-right:118px}.today #plan button{white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:24px;height:24px;padding:0 10px;font-size:11px;line-height:1}.today .plan button[data-pick]{box-shadow:0 2px 0 #c98f4e,0 3px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65);background:linear-gradient(#fbd6a6,#f4bd7e)!important;transform:translateY(-1px);transition:transform .1s,box-shadow .1s}.today .plan button[data-pick]:active{transform:translateY(1px);box-shadow:0 0 0 #c98f4e,0 1px 3px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}@media (max-width:480px){.today #plan{margin-right:92px}}
 #book{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #book .v.gold{background:linear-gradient(180deg,rgba(255,226,130,.38),rgba(255,206,90,.3));box-shadow:inset 0 0 0 2px #d9a93a,inset 0 0 10px rgba(230,180,60,.35);border-radius:8px}
 #book .v.gpop{animation:gpop .7s ease-out}@keyframes gpop{0%{transform:scale(1)}35%{transform:scale(1.025)}100%{transform:scale(1)}}
