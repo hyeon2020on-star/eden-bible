@@ -20,10 +20,12 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;margin:0}
 .mini{min-height:38px;padding:0 14px;font-size:14px}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);animation:trGlow 3.6s ease-in-out infinite}
+@keyframes trGlow{0%,100%{box-shadow:0 0 0 rgba(255,205,90,0),0 0 0 rgba(255,205,90,0)}18%{box-shadow:0 0 14px rgba(255,205,90,.85),0 0 34px rgba(255,215,120,.5)}32%{box-shadow:0 0 4px rgba(255,205,90,.3),0 0 10px rgba(255,215,120,.15)}46%{box-shadow:0 0 18px rgba(255,205,90,.95),0 0 42px rgba(255,215,120,.6)}70%{box-shadow:0 0 0 rgba(255,205,90,0),0 0 0 rgba(255,205,90,0)}}
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219131601';
+(function(){const APP_VER='20261219131650';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -153,7 +155,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <button class="howbtn" id="howto2">📘 말씀의 동산 사용법</button>
 <div class="duo">
 <section class="card"><h3>나의 구절</h3><p class="mute" id="myEmpty">본문에 형광펜을 그으면 그 절이 여기에 모입니다.</p><div id="myList"></div></section>
-<section class="card"><h3>이야기 책</h3><p class="mute" id="storyMeta">한 권을 다 읽을 때마다 동산 이야기가 한 장씩 열립니다.</p><div><button class="btn mini ystory" id="openStory">이야기 책 펼치기</button></div></section>
+<section class="card treasure"><h3>이야기 책</h3><p class="mute" id="storyMeta">한 권을 다 읽을 때마다 동산 이야기가 한 장씩 열립니다.</p><div><button class="btn mini ystory" id="openStory">이야기 책 펼치기</button></div></section>
 <section class="card pcard"><h3>읽기 진행도</h3><div class="dbox big"><svg class="dn lg" viewBox="0 0 36 36" aria-hidden="true"><circle class="dt" cx="18" cy="18" r="15.915"/><circle class="dv" id="adn" cx="18" cy="18" r="15.915" stroke-dasharray="0 100"/></svg><b id="apct">0%</b></div><p class="mute" id="ameta" style="margin:0;text-align:center"></p></section>
 </div>
 <section class="wall" id="wall"><h3>성경 66권</h3><p class="wm" id="wallMeta">다 읽은 책은 벽돌이 칠해지고, 읽는 중인 책은 읽은 장만큼 옅게 차오릅니다.</p><div id="wallBody"></div></section>
