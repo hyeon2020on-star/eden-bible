@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:#07120c;overflow:hidden;font-family:-a
 #white{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,#fffaf0 50%,#fdf1cf 100%);opacity:0}
 #main{position:absolute;inset:0;background:#2f6b45 url(../og.jpg) center/contain no-repeat;opacity:0}
 #txt{position:absolute;left:0;right:0;top:50%;text-align:center;color:#3c2f12;opacity:0;text-shadow:0 0 18px #fff,0 0 36px #fff3c4}
-#txt b{display:block;font-size:clamp(28px,7vw,52px);font-weight:800;letter-spacing:.04em}#txt span{display:block;margin-top:10px;font-size:clamp(15px,3.4vw,21px);font-weight:600}
+#txt b{display:block;font-size:clamp(28px,7vw,52px);font-weight:800;letter-spacing:.04em}#txt span{display:block;margin-top:10px;white-space:pre-line;line-height:1.5;padding:0 16px;word-break:keep-all;font-size:clamp(15px,3.4vw,21px);font-weight:600}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,12,8,.78);color:#f3e6bf;text-align:center;z-index:5}
 #ui button{font:700 19px inherit;font-family:inherit;padding:15px 28px;border:0;border-radius:999px;background:#e9c46a;color:#3a2a08;box-shadow:0 0 24px rgba(233,196,106,.6)}
 #ui small{opacity:.75;line-height:1.6}
@@ -62,8 +62,8 @@ html,body{margin:0;height:100%;background:#07120c;overflow:hidden;font-family:-a
 <script>
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
 const NAME=Q.get('n')||'홍길동';
-const hr=new Date().getHours(),GW=hr<11?'복된 아침 되세요':hr<18?'평안한 하루 되세요':'고요한 저녁 되세요';
-$('#txt b').textContent=NAME+' 님, 환영합니다';$('#txt span').textContent='🌿 오늘도 말씀의 동산에서 · '+GW;
+const hr=new Date().getHours(),GW=hr<4?'편안한 밤 되세요':hr<6?'맑은 새벽 되세요':hr<11?'복된 아침 되세요':hr<14?'평안한 점심 되세요':hr<18?'은혜로운 오후 되세요':hr<21?'고요한 저녁 되세요':'편안한 밤 되세요';
+$('#txt b').textContent=NAME+' 님, 환영합니다';$('#txt span').textContent='🌿 오늘도 말씀의 동산에서\n'+GW;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eo=x=>1-Math.pow(1-x,3);
 // 시간표(초)
 const T={walk0:.5,walk1:3.3,door0:1.0,door1:2.7,vanish:3.15,push0:3.25,push1:3.85,txt0:3.7,txt1:5.1,out0:5.0,out1:5.55,end:5.65};
