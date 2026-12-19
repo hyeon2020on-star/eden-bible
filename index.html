@@ -5,6 +5,7 @@
 <style>html.bk,html.bk body{background:#06100a}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>말씀의 동산</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="manifest" href="manifest.json?v=3"><meta name="apple-mobile-web-app-title" content="말씀의 동산"><meta name="theme-color" content="#1f4d2b">
 <meta name="claude:search" content="성경 읽기 앱 (가족용). 흑백 에덴동산이 결심 버튼으로 채색되고, 한 권을 다 읽을 때마다 동산의 66개 점선 자리에 열매와 동물, 새, 꽃 스티커가 붙고 이야기 책이 한 장씩 열리며, 결심한 지 며칠째인지 알려 줍니다. 글꼴과 글자 크기, 필기 굵기를 고를 수 있습니다. 책장 넘김 애니메이션이 있는 고정 페이지 본문에 절마다 체크 버튼이 있고, 펜과 형광펜으로 글자 위에 직접 필기할 수 있습니다. 이야기 책과 말씀 카드 만들기 기능이 들어 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219144757';
+(function(){const APP_VER='20261219145808';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2115,6 +2116,15 @@ window.TREASURE=function(btn){ensure();sound();const r=btn.getBoundingClientRect
  fx.innerHTML=h;document.body.appendChild(fx);setTimeout(()=>fx.remove(),3400)};
 })();
 </script>
+<script>/* 홈 화면 아이콘이 바뀐 것을 한 번 알려 줌 */
+(function(){const K='eden-icon',V='3';if(localStorage.getItem(K)===V)return;let n=0;
+const ready=()=>{const f=document.getElementById('fam');return !document.getElementById('bootc')&&!document.getElementById('wst')&&!(f&&getComputedStyle(f).display!=='none'&&f.offsetParent!==null)&&window.EDEN&&EDEN.S&&EDEN.S.resolved&&EDEN.S.guided&&!document.querySelector('#reader.on')};
+const t=setInterval(()=>{if(++n>90){clearInterval(t);return}if(!ready())return;clearInterval(t);setTimeout(show,2500)},2000);
+function show(){if(localStorage.getItem(K)===V)return;localStorage.setItem(K,V);const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
+ const d=document.createElement('div');d.id='icontip';d.style.cssText='position:fixed;inset:0;z-index:160;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:20px;opacity:0;transition:opacity .4s';
+ d.innerHTML='<div style="max-width:340px;background:#fffaf0;color:#2c2a22;border-radius:22px;padding:24px 22px 18px;text-align:center;box-shadow:0 12px 40px #0006;font-family:inherit"><img src="apple-touch-icon.png?v=3" alt="" style="width:76px;height:76px;border-radius:18px;box-shadow:0 4px 12px #0003"><h3 style="margin:14px 0 8px;font-size:19px">홈 화면 아이콘이 새로 생겼어요</h3><p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#5b5444">홈 화면에 말씀의 동산을 추가해 두셨다면<br>예전 아이콘을 지우고 다시 추가해 주세요.<br><b>'+(ios?'Safari 아래 공유 버튼(□↑)<br>→ 홈 화면에 추가':'브라우저 메뉴(⋮)<br>→ 홈 화면에 추가')+'</b></p><button style="width:100%;border:0;border-radius:14px;background:#1f4d2b;color:#fff;font-size:16px;padding:12px;font-family:inherit">알겠습니다</button></div>';
+ document.body.appendChild(d);requestAnimationFrame(()=>d.style.opacity=1);d.querySelector('button').onclick=()=>{d.style.opacity=0;setTimeout(()=>d.remove(),400)}}
+})();</script>
 <style id="welcss">
 #wst{position:fixed;inset:0;overflow:hidden;z-index:95;pointer-events:none}
 #wst *{box-sizing:content-box}#wcam{position:absolute;inset:0;transform-origin:50% 50%}
