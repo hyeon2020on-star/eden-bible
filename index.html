@@ -26,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219133101';
+(function(){const APP_VER='20261219133510';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -46,9 +46,9 @@ body.intro main{display:none}
 #dayb{margin:0 0 4px;font-family:"Gowun Batang",serif;font-weight:800;font-size:clamp(17px,4.2vw,24px);letter-spacing:.04em;filter:drop-shadow(0 0 3px rgba(255,210,100,.7));animation:dbPulse 2.6s ease-in-out infinite}
 #dayb span{background:linear-gradient(100deg,#a86a00 0%,#c88a10 38%,#f3c650 48%,#ffe9a0 50%,#f3c650 52%,#c88a10 62%,#a86a00 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:vowGlow 2.8s ease-in-out infinite}
 @keyframes dbPulse{50%{filter:drop-shadow(0 0 5px rgba(255,205,90,.95)) drop-shadow(0 0 14px rgba(255,200,80,.6))}}
-#vow{position:absolute;inset:auto 0 0 0;padding:12px 12px clamp(12px,2.4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;background:linear-gradient(transparent,rgba(15,30,20,.55));color:#fff;font-family:"Gowun Batang",serif;font-size:clamp(16px,3.5vw,27px);font-weight:700;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .9s}
+#vow{position:absolute;inset:auto 0 0 0;padding:12px 12px clamp(12px,2.4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;background:none;color:#fff;font-family:"Gowun Batang",serif;font-size:clamp(16px,3.5vw,27px);font-weight:700;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .9s}
 #vow.on{opacity:1}
-#vow span{display:inline-block;transition:opacity .6s;animation:vowGlow 2.8s ease-in-out infinite;background:linear-gradient(100deg,#fff 0%,#fff 40%,#fff6c8 48%,#fffbe8 50%,#fff6c8 52%,#fff 60%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#vow span{display:inline-block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(0,0,0,.45));transition:opacity .6s;animation:vowGlow 2.8s ease-in-out infinite;background:linear-gradient(100deg,#fff 0%,#fff 40%,#fff6c8 48%,#fffbe8 50%,#fff6c8 52%,#fff 60%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @keyframes vowGlow{0%,100%{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 0 rgba(255,226,122,0));background-position:100% 0}50%{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(255,226,122,.95)) drop-shadow(0 0 18px rgba(255,240,180,.6));background-position:0 0}}
 @media (prefers-reduced-motion:reduce){#vow span{animation-duration:6s}}
 #veil h1{font-size:clamp(44px,9vw,68px);margin:0 0 12px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
