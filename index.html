@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219161339';
+(function(){const APP_VER='20261219161929';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -153,7 +153,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <section class="today">
 <button class="vnav l" id="vprev" aria-label="지난 읽기">‹</button><button class="vnav r" id="vnext" aria-label="다음 읽기">›</button><div class="lbl" id="tlbl">오늘의 읽기</div>
 <div class="plan" id="plan"></div>
-<h2 id="tname">요한이서 1장 <small>1–13절</small></h2>
+<h2 id="tname">요한이서 1장 <small>1–13절</small></h2><div id="tstats"></div>
 <div class="row"><div class="dwrap"><div class="dbox tdn"><svg class="dn sm" viewBox="0 0 36 36" aria-hidden="true"><circle class="dt" cx="18" cy="18" r="15.915"/><circle class="dv" id="pdn" cx="18" cy="18" r="15.915" stroke-dasharray="0 100"/></svg><b id="ppct">0%</b></div><span id="ptext">0 / 13절</span></div><button class="btn" id="go" disabled>결심 후 시작</button></div>
 <div class="vdots" id="vdots"></div><div class="vhint2" id="vhint">← 밀면 지난 읽기 · 다음 읽기 →</div>
 </section>
@@ -1580,13 +1580,14 @@ const dn=(f,t)=>S.bd.filter(i=>i>=f&&i<t).length;
 $('#wallBody').innerHTML=`<div class="gwl"><span><i style="background:#2f7d4a"></i>구약 ${dn(0,39)} / 39</span><span><i style="background:#b4762a"></i>신약 ${dn(39,66)} / 27</span></div><div class="bw" style="grid-template-columns:repeat(13,1fr)">${h}</div>`;
 $('#wallMeta').textContent=S.bd.length?`다 읽은 책 ${S.bd.length} / 66권 · 칠해진 벽돌이 다 읽은 책입니다.`:'다 읽은 책은 벽돌이 칠해지고, 읽는 중인 책은 읽은 장만큼 옅게 차오릅니다.'}
 let VD=null,RET=null;
+function statsHTML(dd,tot,vn,vt){const bar=(a,b)=>`<span class="sbar"><i style="width:${b?Math.min(100,a/b*100).toFixed(1):0}%"></i></span>`;return `<div class="srow"><span>읽은 날</span><b>${dd}일 / ${tot}일</b></div>${bar(dd,tot)}<div class="srow"><span>오늘의 전체 절수</span><b>${vn} / ${vt}</b></div>${bar(vn,vt)}`}
 function renderToday(){const T=U.n!=null?U.n:nextDay(),sec=$('.today');sec.classList.remove('tpast','tlock');sec.querySelector('.lock')?.remove();
 const ok=S.resolved;$('#vprev').disabled=!ok||(VD??T)<=0;$('#vnext').disabled=!ok||(VD??T)>=PLAN.length-1;$('#vhint').style.display=ok?'':'none';
 const c=VD??T,lo=Math.max(0,Math.min(c-3,PLAN.length-7)),hi=Math.min(PLAN.length-1,lo+6);let d='';for(let i=lo;i<=hi;i++)d+=`<i class="${i===c?'t':i<T?'p':i>T?'lk':''}"></i>`;$('#vdots').innerHTML=ok?d:'';
 if(VD==null||VD===T||!ok){$('#tlbl').textContent=U.n==null?'지금 읽는 중':'오늘의 읽기';return false}
 const pu=unitOf('d'+VD),prev=VD<T,dn=dayDone(VD);sec.classList.add(prev?'tpast':'tlock');
 $('#tlbl').innerHTML=prev?`지난 읽기${dn?'<b>✓ 읽음</b>':''}`:'다음 읽기 · 🔒 잠김';
-$('#tname').innerHTML=`${esc(pu.title)} <small>${esc(pu.sub)}</small><span class="tp">${pu.parts.map(esc).join('<i>·</i>')}</span>`;
+$('#tname').innerHTML=`${esc(pu.title)} <small>${esc(pu.sub)}</small><span class="tp">${pu.parts.map(esc).join('<i>·</i>')}</span>`;{const vt=pu.segs.reduce((a,x)=>a+(x[3]-x[2]+1),0);$('#tstats').innerHTML=statsHTML(S.dd.length,PLAN.length,prev&&dn?vt:0,vt).replace('오늘의 전체 절수','이날의 전체 절수')}
 $('#plan').innerHTML=`<button class="on" data-vtoday>↩ 오늘 · ${T+1}일차</button>`;
 const pv=prev&&dn?100:0;$('#pdn').setAttribute('stroke-dasharray',`${pv} 100`);$('#ppct').textContent=prev?(dn?'✓':'0%'):'🔒';
 $('#ptext').textContent=prev?(dn?'읽기 완료 · 다시 읽으며 필기를 고칠 수 있습니다':'아직 읽지 않은 날'):'앞의 읽기를 마치면 열립니다';
@@ -1594,11 +1595,11 @@ const go=$('#go');go.disabled=!prev;go.textContent=prev?'다시 읽기':'🔒 �
 if(!prev)sec.insertAdjacentHTML('beforeend','<div class="lock">🔒</div>');return true}
 function renderHome(){
 const n=S.last,fin=U.n!=null?dayDone(U.n):n===V.length;
-$('#tname').innerHTML=`${esc(U.title)} <small>${esc(U.sub)}${U.n!=null?` · 읽은 날 ${S.dd.length} / ${PLAN.length}`:''}</small><span class="tp">${U.parts.map(esc).join('<i>·</i>')}</span>`;
+$('#tname').innerHTML=`${esc(U.title)} <small>${esc(U.sub)}</small><span class="tp">${U.parts.map(esc).join('<i>·</i>')}</span>`;$('#tstats').innerHTML=U.n!=null?statsHTML(S.dd.length,PLAN.length,n,V.length):statsHTML(S.dd.length,PLAN.length,n,V.length).replace('오늘의 전체 절수','이 장의 절수');
 $('#plan').innerHTML=`<button data-pick>읽기표 · 성경 목록</button>`+(U.n==null?`<button class="on" data-today>읽기표로 돌아가기 · ${nextDay()+1}일차</button>`:'');
 const pc=V.length?n/V.length*100:0;$('#pdn').setAttribute('stroke-dasharray',`${pc.toFixed(2)} 100`);$('#ppct').textContent=Math.round(pc)+'%';
 const ch=Object.values(S.cd).reduce((a,x)=>a+x.length,0),ap=ch/1189*100;$('#adn').setAttribute('stroke-dasharray',`${ap.toFixed(2)} 100`);$('#apct').textContent=ap.toFixed(1)+'%';$('#ameta').innerHTML=`성경 전체 1,189장 중 <b>${ch}장</b><br>읽은 날 ${S.dd.length} / ${PLAN.length}일 · 다 읽은 책 ${S.bd.length} / 66권`;
-$('#ptext').textContent=fin&&n===V.length?'읽기 완료':`${n} / ${V.length}절`;
+$('#ptext').textContent=fin&&n===V.length?'읽기 완료':'';
 const go=$('#go');go.disabled=!S.resolved;
 go.textContent=!S.resolved?'결심 후 시작':fin&&n===V.length?'다시 펼쳐 보기':n?'이어 읽기':'읽기 시작';
 const nd=doneList().length;$('#storyMeta').textContent=nd?`열린 장 ${nd} / 66 · 다 읽은 책마다 한 장씩 열렸습니다.`:'한 권을 다 읽을 때마다 동산 이야기가 한 장씩 열립니다.';
@@ -2100,6 +2101,11 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+.today #tname{margin-right:0}.today #tname small{white-space:nowrap}
+#tstats{margin:10px 0 6px;display:grid;gap:4px;max-width:420px}
+#tstats .srow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;opacity:.92}#tstats .srow b{font-weight:600;font-variant-numeric:tabular-nums}
+#tstats .sbar{display:block;height:7px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-bottom:6px}#tstats .sbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e9b23a,#f6cf5e);transition:width .6s}
+.today.tlock #tstats .sbar{background:rgba(0,0,0,.12)}.today.tpast #tstats .sbar{background:rgba(31,74,42,.15)}.today.tpast #tstats .sbar i{background:#2f7d4a}
 .today #plan{margin-right:118px}.today #plan button{white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 16px;font-size:14px;line-height:1}.today .plan button[data-pick]{box-shadow:0 4px 0 #c98f4e,0 6px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65);background:linear-gradient(#fbd6a6,#f4bd7e)!important;transform:translateY(-2px);transition:transform .1s,box-shadow .1s}.today .plan button[data-pick]:active{transform:translateY(2px);box-shadow:0 1px 0 #c98f4e,0 2px 5px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}@media (max-width:480px){.today #plan{margin-right:92px}}
 #book{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #book .v.gold{background:linear-gradient(180deg,rgba(255,226,130,.38),rgba(255,206,90,.3));box-shadow:inset 0 0 0 2px #d9a93a,inset 0 0 10px rgba(230,180,60,.35);border-radius:8px}
