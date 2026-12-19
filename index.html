@@ -26,7 +26,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219140055';
+(function(){const APP_VER='20261219140301';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -265,7 +265,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <section id="reader" aria-label="본문 읽기">
 <div class="rbar">
 <button class="ib" id="back" aria-label="동산으로" title="동산으로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-<div class="t" id="rtitle">요한이서 1장</div><span id="pno"></span>
+<div class="t" id="rtitle" role="button" title="눌러서 다른 성경으로 가기" style="cursor:pointer">요한이서 1장</div><span id="pno"></span>
 </div>
 <div class="tools" id="tools">
 <button class="ib on" data-tool="hand" aria-label="넘기기" title="넘기기 (손가락)"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7c0 4-2.5 7-6 7-3 0-4.6-1.8-6-4.2L3.3 12.6a1.5 1.5 0 012.5-1.6L8 14"/></svg></button>
@@ -1628,10 +1628,10 @@ const MAN=[
 ['tools','✏️','쓰기 도구','읽기 화면 위쪽 도구줄',['<b>동산으로</b> · 메인 화면으로 돌아갑니다.','<b>넘기기(손)</b> · 켜 두면 손가락으로 책장을 옆으로 밀어 넘깁니다.','<b>볼펜</b> · 또렷한 선으로 밑줄과 메모를 씁니다.','<b>연필</b> · 색연필처럼 부드러운 질감으로 씁니다.','<b>형광펜</b> · 그은 절이 <b>나의 구절</b>에 저절로 모이고, 지우면 함께 빠집니다.','<b>지우개</b> · 문지른 필기를 지웁니다.','<b>색</b> · 펜 색을 고릅니다.','<b>굵기</b> · 다섯 단계로 굵기를 고릅니다.','<b>되돌리기</b> · 방금 쓴 획을 하나씩 지웁니다.','<b>모두 지우기</b> · 이 쪽 필기를 한꺼번에 지웁니다. 한 번 더 눌러야 지워집니다.']],
 ['verse','⭕','본문 체크와 형광펜','본문',['절 앞의 <b>동그라미</b>를 누르면 그 절까지 체크됩니다. 앞 절까지 한꺼번에 체크되고, 다시 누르면 취소됩니다.','<b>형광펜</b>으로 그은 절은 메인 화면 <b>나의 구절</b>에 모입니다.']],
 ['nav','가','글자와 쪽 넘기기','읽기 화면 아래 막대',['<b>이전 쪽</b>으로 넘깁니다.','<b>글자 크기</b> 막대를 밀어 키우거나 줄입니다. 쪽이 다시 짜입니다.','<b>글자 설정</b> · 숫자로 크기를 정하고, 글꼴 4가지와 줄 간격을 고릅니다.','<b>효과</b> · 책장 넘김 효과와 소리를 고릅니다.','<b>다음 쪽</b>으로 넘깁니다.']],
-['gest','👆','손가락과 펜슬 동작',null,null,`<ul class="gest"><li><i>👆👆</i><span>화면을 <b>두 번 톡톡</b> → 지우개로 바뀝니다. 다시 두 번 톡톡 하면 돌아옵니다.</span></li><li><i>✌️</i><span><b>두 손가락으로 톡</b> → 방금 쓴 것을 되돌립니다.</span></li><li><i>🤏</i><span><b>두 손가락으로 벌리거나 오므리면</b> → 글자 크기가 바뀝니다.</span></li><li><i>✍️</i><span>애플펜슬로 한 번 쓰면, 그다음부터 <b>손가락은 넘기기 전용</b>이 됩니다.</span></li><li><i>✋</i><span>펜이나 지우개 모드에서 넘기려고 밀면 넘어가지 않고 <b>화면 가운데에 안내</b>가 뜹니다. 넘길 때는 손 모양 버튼을 누르세요.</span></li></ul>`],
+['gest','👆','손가락과 펜슬 동작',null,null,`<ul class="gest"><li><i>👆👆</i><span>화면을 <b>두 번 톡톡</b> → 지우개로 바뀝니다. 다시 두 번 톡톡 하면 돌아옵니다.</span></li><li><i>✌️</i><span><b>두 손가락으로 톡</b> → 방금 쓴 것을 되돌립니다.</span></li><li><i>🤏</i><span><b>두 손가락으로 벌리거나 오므리면</b> → 글자 크기가 바뀝니다.</span></li><li><i>✍️</i><span>애플/갤럭시 펜 등으로 한 번 쓰면, 그다음부터 <b>손가락은 넘기기 전용</b>이 됩니다.</span></li><li><i>✋</i><span>펜이나 지우개 모드에서 넘기려고 밀면 넘어가지 않고 <b>화면 가운데에 안내</b>가 뜹니다. 넘길 때는 손 모양 버튼을 누르세요.</span></li></ul>`],
 ['end','🌳','오늘 분량 마치기','오늘 분량의 마지막 쪽',['마지막 절까지 체크하면 오늘 읽기가 끝납니다. <b>동산으로 가기</b>를 누르면 메인 화면으로 돌아옵니다.']],
 ['cards','💛','나의 구절 · 이야기 책 · 진행도','메인 화면 카드',['<b>카드 만들기</b> · 나의 구절을 그림 카드로 만들어 간직하고 나눕니다.','<b>빼기</b> · 나의 구절에서 지웁니다.','<b>이야기 책 펼치기</b> · 다 읽은 책마다 열린 동산 이야기를 읽습니다. 왼쪽 숫자가 읽은 순서입니다.','<b>읽기 진행도</b> · 성경 전체 1,189장 가운데 읽은 비율입니다.']],
-['garden','🍎','동산 가꾸기','동산',['성경 <b>한 권을 다 읽으면</b> 그 책의 스티커가 붙습니다. 스티커를 누르면 어느 책인지 보입니다.','<b>점선 빈 자리</b>는 아직 읽지 않은 책의 자리입니다.','지금까지 모은 <b>스티커 수</b>입니다.','결심한 날부터 며칠째인지 알려 주는 문구입니다.']],
+['garden','🍎','동산 가꾸기','동산',['성경 <b>한 권을 다 읽으면</b> 그 책의 스티커가 붙습니다. 스티커를 누르면 어느 책인지 보입니다.','<b>흐린 흑백 그림자</b>는 아직 읽지 않은 책의 자리입니다. 누르면 어느 책의 자리인지 보입니다.','지금까지 모은 <b>스티커 수</b>입니다.','결심한 날부터 며칠째인지 알려 주는 문구입니다.']],
 ['wall','🧱','성경 66권 벽돌','메인 화면 맨 아래',['<b>다 읽은 책</b>은 벽돌이 진하게 칠해집니다. 구약은 초록, 신약은 황토색입니다.','<b>읽는 중인 책</b>은 읽은 장만큼 옅게 차오릅니다.']]];
 let mBuilt=false;function buildManual(){if(mBuilt)return;mBuilt=true;
 $('#mtoc').innerHTML=MAN.map(m=>`<button data-mt="${m[0]}">${m[1]} ${m[2]}</button>`).join('');
@@ -1838,9 +1838,9 @@ else{const a=S.cd[pkB]||[];$('#ptitle').textContent=NB[pkB];el.innerHTML=tabs+`<
 $('#pmodal').classList.add('on')}
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-bk]'),c=e.target.closest('[data-ch]'),d=e.target.closest('[data-day]'),t=e.target.closest('[data-tab]');
 if(t)return openPick(null,t.dataset.tab);if(e.target.closest('[data-back]'))return openPick();if(b)return openPick(+b.dataset.bk);
-const go=k=>{save();useUnit(k);save();$('#pmodal').classList.remove('on');renderHome();toast(`${U.title} · ${U.parts.join(' · ')}`)};
+const go=k=>{if($('#reader').classList.contains('on')){$('#pmodal').classList.remove('on');toUnit(k);renderHome();return}save();useUnit(k);save();$('#pmodal').classList.remove('on');renderHome();toast(`${U.title} · ${U.parts.join(' · ')}`)};
 if(c)go(`c${pkB}_${c.dataset.ch}`);if(d)go('d'+d.dataset.day)});
-$('#back').addEventListener('click',closeReader);
+$('#back').addEventListener('click',closeReader);$('#rtitle').addEventListener('click',()=>openPick(null,'bible'));
 $('#toGarden').addEventListener('click',closeReader);
 $('#stay').addEventListener('click',()=>$('#done').classList.remove('on'));
 $('#prev').addEventListener('click',()=>go(cur-1));
