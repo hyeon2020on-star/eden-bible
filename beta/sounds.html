@@ -6,7 +6,7 @@ button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;borde
 button b{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#1f4d2b;color:#fff;font-size:18px}
 button span{font-size:16px;font-weight:700}button small{display:block;font-weight:400;font-size:13px;color:#6b5d44;margin-top:3px}
 button.on{outline:3px solid #e9c46a}</style></head><body>
-<h1>📖 책장 소리 고르기</h1><p>눌러서 들어 보세요. 여러 번 눌러도 됩니다. ⭐ 7~9번은 "살짝 펄럭이는" 느낌으로 새로 만든 소리입니다. 마음에 드는 번호를 알려 주시면 앱에 넣겠습니다.<br>아이폰은 옆면 무음 스위치를 꺼 주세요.</p>
+<h1>📖 책장 소리 고르기</h1><p>눌러서 들어 보세요. 여러 번 눌러도 됩니다. 🍃 10~12번은 "한 번 펄럭" 하는 소리입니다. 마음에 드는 번호를 알려 주시면 앱에 넣겠습니다.<br>아이폰은 옆면 무음 스위치를 꺼 주세요.</p>
 <div id="list"></div>
 <script>
 const S=[
@@ -16,20 +16,23 @@ const S=[
 ['4. 부드러운 바람결','바스락 없이 바람처럼 스치는 소리만',{d:.6,f0:500,f1:1600,f2:900,q:.5,sw:1,cr:0,crg:0,th:0,thf:0,g:.15}],
 ['5. 손끝으로 휘릭','짧고 경쾌하게 손끝으로 넘기는 소리',{d:.24,f0:1200,f1:3400,f2:2000,q:1,sw:.9,cr:.003,crg:.45,th:.25,thf:170,g:.15,fast:1}],
 ['6. 오래된 책장','바스락거림이 많은 오래된 종이',{d:.55,f0:900,f1:2600,f2:1400,q:.8,sw:.6,cr:.004,crg:.7,th:.35,thf:130,g:.14}],
-['7. 살짝 펄럭 ⭐','종이가 가볍게 몇 번 펄럭이며 넘어감',{d:.55,f0:600,f1:1900,f2:1000,q:.6,sw:1,cr:.0004,crg:.2,th:.3,thf:140,g:.17,fl:[16,8,.75]}],
-['8. 펄럭 + 내려앉음 ⭐','펄럭인 뒤 맞은편에 살포시 닿는 소리',{d:.62,f0:500,f1:1700,f2:850,q:.6,sw:1,cr:.0003,crg:.2,th:.7,thf:120,g:.17,fl:[14,7,.85]}],
-['9. 공기처럼 가벼운 펄럭 ⭐','더 높고 가볍게, 바람 섞인 펄럭임',{d:.5,f0:900,f1:2600,f2:1500,q:.55,sw:1,cr:.0006,crg:.25,th:.15,thf:180,g:.16,fl:[20,10,.6]}]];
+['7. 살짝 펄럭','종이가 가볍게 몇 번 펄럭이며 넘어감',{d:.55,f0:600,f1:1900,f2:1000,q:.6,sw:1,cr:.0004,crg:.2,th:.3,thf:140,g:.17,fl:[16,8,.75]}],
+['8. 펄럭 + 내려앉음','펄럭인 뒤 맞은편에 살포시 닿는 소리',{d:.62,f0:500,f1:1700,f2:850,q:.6,sw:1,cr:.0003,crg:.2,th:.7,thf:120,g:.17,fl:[14,7,.85]}],
+['9. 공기처럼 가벼운 펄럭','더 높고 가볍게, 바람 섞인 펄럭임',{d:.5,f0:900,f1:2600,f2:1500,q:.55,sw:1,cr:.0006,crg:.25,th:.15,thf:180,g:.16,fl:[20,10,.6]}],
+['10. 한 번 펄럭 🍃','부드럽게 한 번 "펄럭"',{d:.42,f0:450,f1:1300,f2:700,q:.55,sw:1,cr:.0002,crg:.15,th:.35,thf:110,g:.2,one:[.09,.5]}],
+['11. 또렷한 한 번 펄럭 🍃','조금 더 힘 있게 "펄럭" 하고 닿음',{d:.38,f0:550,f1:1600,f2:800,q:.65,sw:1,cr:.0003,crg:.2,th:.6,thf:120,g:.2,one:[.07,.4]}],
+['12. 가벼운 한 번 펄럭 🍃','얇은 종이가 가볍게 "팔락"',{d:.34,f0:800,f1:2300,f2:1200,q:.6,sw:1,cr:.0005,crg:.25,th:.2,thf:160,g:.19,one:[.06,.38]}]];
 let ac;
 function flip(P){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
 const sr=ac.sampleRate,t0=ac.currentTime+.02,v=.9+Math.random()*.2,D=P.d*v,out=ac.createGain();out.gain.value=P.g;out.connect(ac.destination);
 const buf=(d,fn)=>{const n=Math.floor(sr*d),b=ac.createBuffer(1,n,sr),c=b.getChannelData(0);for(let k=0;k<n;k++)c[k]=fn(k/n);const s=ac.createBufferSource();s.buffer=b;return s};
 const pk=P.fast?.25:.55;
-let ph=0;const F=P.fl;const sw=buf(D,t=>{let m=1;if(F){const f=F[0]+(F[1]-F[0])*t;ph+=f*D/(sr*D);m=(1-F[2])+F[2]*Math.pow(Math.abs(Math.sin(Math.PI*ph)),1.6)}return (Math.random()*2-1)*m*Math.pow(Math.sin(Math.PI*Math.min(1,t/pk)*.5),2)*Math.pow(1-Math.max(0,(t-pk)/(1-pk)),2)});
+let ph=0;const F=P.fl;const sw=buf(D,t=>{let m=1;if(F){const f=F[0]+(F[1]-F[0])*t;ph+=f*D/(sr*D);m=(1-F[2])+F[2]*Math.pow(Math.abs(Math.sin(Math.PI*ph)),1.6)}if(P.one){const T=t*D,A=P.one[0];const env=T<A?Math.pow(T/A,2):Math.exp(-(T-A)/(P.one[1]*D*.35));return (Math.random()*2-1)*env}return (Math.random()*2-1)*m*Math.pow(Math.sin(Math.PI*Math.min(1,t/pk)*.5),2)*Math.pow(1-Math.max(0,(t-pk)/(1-pk)),2)});
 const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=P.q;bp.frequency.setValueAtTime(P.f0,t0);bp.frequency.linearRampToValueAtTime(P.f1,t0+D*.5);bp.frequency.linearRampToValueAtTime(P.f2,t0+D);
 const sg=ac.createGain();sg.gain.value=P.sw;sw.connect(bp).connect(sg).connect(out);sw.start(t0);
 if(P.cr){let e=0;const cr=buf(D,t=>{const env=Math.sin(Math.PI*Math.min(1,t*1.1));if(Math.random()<P.cr*env)e=.9+Math.random()*.6;e*=.93;return (Math.random()*2-1)*e*env});
 const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2400;const cg=ac.createGain();cg.gain.value=P.crg;cr.connect(hp).connect(cg).connect(out);cr.start(t0)}
-if(P.th){const la=t0+D*.86,th=buf(.09,t=>(Math.random()*2-1)*Math.pow(1-t,4));const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1000;const tg=ac.createGain();tg.gain.value=P.th;th.connect(lp).connect(tg).connect(out);th.start(la);
+if(P.th){const la=t0+(P.one?P.one[0]*1.6:D*.86),th=buf(.09,t=>(Math.random()*2-1)*Math.pow(1-t,4));const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1000;const tg=ac.createGain();tg.gain.value=P.th;th.connect(lp).connect(tg).connect(out);th.start(la);
 const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(P.thf,la);o.frequency.exponentialRampToValueAtTime(P.thf*.6,la+.06);og.gain.setValueAtTime(.18*P.th/.5,la);og.gain.exponentialRampToValueAtTime(.001,la+.08);o.connect(og).connect(out);o.start(la);o.stop(la+.1)}}
 const L=document.getElementById('list');S.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<b>▶</b><div><span>${s[0]}</span><small>${s[1]}</small></div>`;b.onclick=()=>{document.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');flip(s[2])};L.appendChild(b)});
 </script></body></html>
