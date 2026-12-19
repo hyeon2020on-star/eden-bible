@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>책장 소리 고르기</title>
+<style>body{font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;background:#f6f1e4;color:#2c2a22;margin:0;padding:24px 18px;max-width:560px;margin:auto}
+h1{font-size:22px;margin:0 0 6px}p{color:#6b6350;font-size:14px;line-height:1.6;margin:0 0 18px}
+button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 8px #0001;padding:16px 18px;margin:0 0 12px;font-size:17px;color:inherit;cursor:pointer}
+button b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#2f6b45;color:#fff;font-size:17px;flex:none}
+button small{display:block;color:#8a816b;font-size:13px;margin-top:3px}button.on{outline:3px solid #e0b64a}
+.f{font-size:12px;color:#9a917c;margin-top:20px}</style></head><body>
+<h1>📖 책장 넘기는 소리 고르기</h1><p>번호를 눌러 들어 보세요. 휴대폰 무음 스위치가 켜져 있으면 소리가 안 납니다.<br>마음에 드는 번호를 알려 주시면 앱에 넣겠습니다.</p>
+<button data-k="0"><b>1</b><span>지금 앱 소리<small>합성한 스르륵 소리</small></span></button>
+<button data-k="1"><b>2</b><span>실제 종이 · 한 장 넘김<small>실제 녹음 · 또렷하게 펄럭</small></span></button>
+<button data-k="2"><b>3</b><span>실제 종이 · 짧게 휙<small>실제 녹음 · 가볍고 짧게</small></span></button>
+<button data-k="3"><b>4</b><span>실제 종이 · 살짝 톡<small>실제 녹음 · 가장 짧게</small></span></button>
+<button data-k="4"><b>5</b><span>실제 종이 · 부드럽고 은은하게<small>2번을 낮고 부드럽게 다듬은 소리</small></span></button>
+<div class="f">2~5번 소리: Kenney RPG Audio (CC0, 자유 이용)</div>
+<script>
+let ac;function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+const sr=ac.sampleRate,t0=ac.currentTime+.01,v=.85+Math.random()*.3,D=.5*v,out=ac.createGain();out.gain.value=.16;out.connect(ac.destination);
+const buf=(d,fn)=>{const n=Math.floor(sr*d),b=ac.createBuffer(1,n,sr),c=b.getChannelData(0);for(let k=0;k<n;k++)c[k]=fn(k/n,k);const s=ac.createBufferSource();s.buffer=b;return s};
+/* 1 종이가 공기를 가르는 스르륵 */
+const sw=buf(D,t=>(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t/.55)*.5),2)*Math.pow(1-Math.max(0,(t-.55)/.45),2));
+const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;bp.frequency.setValueAtTime(700,t0);bp.frequency.linearRampToValueAtTime(2300,t0+D*.5);bp.frequency.linearRampToValueAtTime(1100,t0+D);
+const sg=ac.createGain();sg.gain.value=.9;sw.connect(bp).connect(sg).connect(out);sw.start(t0);
+/* 2 종이 결의 바스락 (드문드문 작은 소리) */
+let e=0;const cr=buf(D,(t)=>{const env=Math.sin(Math.PI*Math.min(1,t*1.1));if(Math.random()<.0009*env)e=.9+Math.random()*.6;e*=.93;return (Math.random()*2-1)*e*env});
+const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2400;const cg=ac.createGain();cg.gain.value=.35;cr.connect(hp).connect(cg).connect(out);cr.start(t0);
+/* 3 넘어간 장이 살며시 내려앉는 소리 */
+const la=t0+D*.86,th=buf(.09,t=>(Math.random()*2-1)*Math.pow(1-t,4));const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1000;const tg=ac.createGain();tg.gain.value=.5;th.connect(lp).connect(tg).connect(out);th.start(la);
+const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(150,la);o.frequency.exponentialRampToValueAtTime(90,la+.06);og.gain.setValueAtTime(.18,la);og.gain.exponentialRampToValueAtTime(.001,la+.08);o.connect(og).connect(out);o.start(la);o.stop(la+.1)}catch(e){}}
+const F=['snd/flip1.mp3','snd/flip2.mp3','snd/flip3.mp3','snd/flip1s.mp3'],B=[];
+async function real(i){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')await ac.resume();
+ if(!B[i]){const r=await fetch(F[i]);const a=await r.arrayBuffer();B[i]=await new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))}
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=B[i];s.playbackRate.value=.96+Math.random()*.08;g.gain.value=.22;s.connect(g).connect(ac.destination);s.start()}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const k=+b.dataset.k;k?real(k-1):rustle()});
+</script></body></html>
