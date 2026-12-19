@@ -66,7 +66,7 @@ const hr=new Date().getHours(),GW=hr<4?'편안한 밤 되세요':hr<6?'맑은 �
 $('#txt b').textContent=NAME+' 님, 환영합니다';$('#txt span').textContent='🌿 오늘도 말씀의 동산에서\n'+GW;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eo=x=>1-Math.pow(1-x,3);
 // 시간표(초)
-const T={walk0:.5,walk1:3.3,door0:1.0,door1:2.7,vanish:3.15,push0:3.25,push1:3.85,txt0:3.7,txt1:5.1,out0:5.0,out1:5.55,end:5.65};
+const T={walk0:.5,walk1:3.3,door0:1.0,door1:2.7,vanish:3.15,push0:3.25,push1:3.85,txt0:3.7,txt1:5.1,out0:5.0,out1:6.6,end:6.7};
 const STEP=.56,ZMAX=2.8;
 let L={};
 function layout(){const W=innerWidth,H=innerHeight,gw=W,gh=H*.9,gb=H*.8;
@@ -101,8 +101,8 @@ function render(t){
  const sh=$('#shadow'),shl=mh*(.25+lit*1.3);Object.assign(sh.style,{left:L.gx-mw*.22+'px',top:fy-mh*.06+'px',width:mw*.44+'px',height:shl+'px',opacity:vis*(.5+lit*.5)});
  // 다가가기 + 흰 빛
  const pp=ease(seg(t,T.push0,T.push1));$('#cam').style.transform=`scale(${1+pp*pp*5})`;
- $('#white').style.opacity=seg(t,T.push0+.2,T.push1)*(1-seg(t,T.out0,T.out1));
- $('#main').style.opacity=seg(t,T.out0,T.out1);
+ $('#white').style.opacity=seg(t,T.push0+.2,T.push1)*(1-ease(seg(t,T.out0,T.out1)));
+ $('#main').style.opacity=ease(seg(t,T.out0,T.out1));
  const ti=seg(t,T.txt0,T.txt0+.3),to=seg(t,T.txt1-.3,T.txt1);$('#txt').style.opacity=ti*(1-to);
  $('#txt').style.transform=`translateY(${-50-8*(1-ti)-4*to}%) scale(${.92+.08*ti+.03*to})`;
 }
