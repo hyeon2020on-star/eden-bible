@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261220045605';
+(function(){const APP_VER='20261220050501';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1547,14 +1547,17 @@ p.innerHTML=dn?`<b></b><span>${a[1]} · 이야기 책에 새 장이 열렸습니
 p.classList.remove('on');void p.offsetWidth;p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('on'),2600)});
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const daysSince=t=>{if(!t)return 0;const [y,m,d]=t.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();return Math.max(0,Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-a)/864e5))};
-function vowLines(){const d=daysSince(S.resolvedAt),k=doneList().length;
-return d===0?['오늘 성경 읽기를 결심했습니다','동산에 빛이 들었습니다',`빈 자리 ${66-k}곳이 기다립니다`]
-:[`결심한 지 ${d}일이 지났습니다`,`${d}일 전의 결심이 이어집니다`,(k?`스티커 ${k}개가 동산을 채웠습니다`:'첫 스티커가 기다리고 있습니다'),'오늘도 말씀의 동산을 가꿉니다']}
+function vowLines(){const d=daysSince(S.resolvedAt),n=d+1,k=doneList().length,a=[`${n}일째 말씀의 동산을 가꾸고 있습니다`,`오늘은 결심한 지 ${n}일째 되는 날입니다`,`말씀 동산의 빈 자리 ${66-k}곳이 기다리고 있습니다`];
+ if(d>0)a.push(`성경 읽기로 결심한 지 ${d}일이 지나고 있습니다`,`${d}일 전의 결심이 오늘도 이어지고 있습니다`);else a.push('오늘 성경 읽기를 결심했습니다');
+ if(k>0)a.push(`결심한 지 ${n}일째, 스티커 ${k}개가 동산을 채웠습니다`);return a}
+let vowLast=-1;function vowPick(){const a=vowLines();let j;do{j=Math.floor(Math.random()*a.length)}while(a.length>1&&j===vowLast);vowLast=j;return a[j]}
 function ordDay(n){if(n===1)return '첫날';if(n>99)return n+'일째';const o=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'],t=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'],a=Math.floor(n/10),b=n%10;
  let w=t[a]+o[b];if(n===2)w='둘';else if(n===3)w='셋';else if(n===4)w='넷';else if(n===20)w='스무';else if(b===0)w=t[a];return w+'째 날'}
 function dayBadge(){const e=document.getElementById('dayb');if(!e)return;if(!S.resolved){e.style.display='none';return}let n=1;try{n=Math.min(PLAN.length,(U.n!=null?U.n:nextDay())+1)}catch(x){}e.style.display='';e.querySelector('span').textContent='✨ 말씀 읽기 '+ordDay(n)+' ✨'}
-let vowT;function startVow(){clearInterval(vowT);const sp=$('#vow span'),L=vowLines();let i=(S.vi||0)%L.length;sp.textContent=L[i];
-vowT=setInterval(()=>{sp.style.opacity=0;setTimeout(()=>{const L2=vowLines();i=(i+1)%L2.length;sp.textContent=L2[i];sp.style.opacity=1},600)},7000)}
+let vowT,vowA,vowI=null;function startVow(){clearTimeout(vowT);clearInterval(vowT);vowA&&vowA.cancel();const box=$('#vow'),sp=$('#vow span');if(vowI==null)vowI=(S.vi||0);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||!sp.animate){box.classList.remove('vmq');sp.textContent=vowPick();vowT=setInterval(()=>{sp.textContent=vowPick()},7000);return}
+box.classList.add('vmq');const run=()=>{sp.textContent=vowPick();const W=box.clientWidth||300,w=sp.offsetWidth;const dur=Math.max(6000,(W+w)/65*1000);
+vowA=sp.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w}px)`}],{duration:dur,easing:'linear'});vowA.onfinish=()=>{vowI++;vowT=setTimeout(run,400)}};run()}
 function cherry(x,y,pop){
 return `<g transform="translate(${x} ${y}) scale(1.15)"><g class="stk${pop?' pop':''}" filter="url(#sh)">
 <path d="M-3.5 3C-3 -2-.5-5 1-8.5M3.5 3.5C3-1.5 2-5 1-8.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
@@ -2160,6 +2163,7 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#vow.vmq{text-align:left;padding-left:0;padding-right:0;text-overflow:clip}#vow.vmq span{transform:translateX(100vw);will-change:transform}
 html,body{overscroll-behavior-y:none}
 #ptr{position:fixed;left:50%;top:8px;z-index:400;transform:translate(-50%,-60px);padding:7px 14px;border-radius:999px;background:rgba(20,40,28,.88);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #ptr.on{opacity:1}#ptr.ready{background:#2f7d4a}
