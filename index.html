@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261220020224';
+(function(){const APP_VER='20261220035716';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1595,7 +1595,7 @@ $('#ptext').textContent=prev?(dn?'읽기 완료 · 다시 읽으며 필기를 �
 const go=$('#go');go.disabled=!prev;go.textContent=prev?'다시 읽기':'🔒 잠김';
 if(!prev)sec.insertAdjacentHTML('beforeend','<div class="lock">🔒</div>');return true}
 function renderHome(){
-if(!RET&&U&&U.n!=null&&dayDone(U.n)&&!$('#reader').classList.contains('on')){const nd=nextDay();if(nd!==U.n&&!dayDone(nd)){useUnit('d'+nd);save()}}
+if(!RET&&U&&U.n!=null&&dayDone(U.n)&&!$('#reader').classList.contains('on')){const nd=nextDay();if(nd!==U.n&&!dayDone(nd)){useUnit('d'+nd);saveNow()}}
 const n=ckN(),fin=U.n!=null?dayDone(U.n):S.last===V.length;
 $('#tname').innerHTML=`${esc(U.title)} <small>${esc(U.sub)}</small><span class="tp">${U.parts.map(esc).join('<i>·</i>')}</span>`;$('#tstats').innerHTML=U.n!=null?statsHTML(S.dd.length,PLAN.length,n,V.length):statsHTML(S.dd.length,PLAN.length,n,V.length).replace('오늘의 전체 절수','이 장의 절수');
 $('#plan').innerHTML=`<button data-pick>읽기표 · 성경 목록</button>`+(U.n==null?`<button class="on" data-today>읽기표로 돌아가기 · ${nextDay()+1}일차</button>`:'');
@@ -2013,7 +2013,7 @@ $('#copyV').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 
 /* 시작 */
 const hot=window.claude?.hot;
-function start(d){S=Object.assign(def(),load(),d&&d.S?d.S:{});if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;save()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];useUnit(S.unit||'d0');renderGarden();renderHome();setTool('hand')}
+function start(d){S=Object.assign(def(),load(),d&&d.S?d.S:{});if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;saveNow()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];useUnit(S.unit||'d0');renderGarden();renderHome();setTool('hand')}
 hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 const AB8='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');function whereAt(X){X=X||S;const k=X.unit||'d0';let u;try{u=unitOf(k)}catch(e){return{}}const last=(X.pos||{})[k]||0;let acc=0;for(const [b,c,f,t] of u.segs){const n=t-f+1;if(last<acc+n)return{day:k[0]==='d'?+k.slice(1)+1:null,at:AB8[b]+' '+c+(b===18?'편':'장')};acc+=n}return{day:k[0]==='d'?+k.slice(1)+1:null,at:'완료'}}
@@ -2040,8 +2040,24 @@ const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new 
 let G='main',AG='main';const P=(g,c)=>g==='main'?c:'groups/'+g+'/'+c;const qg=(new URLSearchParams(location.search).get('g')||'').replace(/[^\w-]/g,'')||null;
 const U=()=>P(G,'users/'+me);
 const strip=()=>{const o=Object.assign({},EDEN.S);delete o.strokes;return o};
+const SBK=()=>'eden-sb-'+me;const getB=()=>+localStorage.getItem(SBK())||0;const setB=t=>{try{localStorage.setItem(SBK(),String(t))}catch(e){}};
+const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+function mergeS(L,R){const nw=(R.ts||0)>(L.ts||0)?R:L,n=JSON.parse(JSON.stringify(Object.assign({},L,nw,{strokes:undefined})));
+ for(const k of ['dd','bd','my','gold'])n[k]=uni(L[k],R[k]);
+ n.cd={};for(const b of uni(Object.keys(L.cd||{}),Object.keys(R.cd||{})))n.cd[b]=uni((L.cd||{})[b],(R.cd||{})[b]).sort((x,y)=>x-y);
+ n.pos={};for(const k of uni(Object.keys(L.pos||{}),Object.keys(R.pos||{})))n.pos[k]=Math.max((L.pos||{})[k]||0,(R.pos||{})[k]||0);
+ n.xm={};for(const k of uni(Object.keys(L.xm||{}),Object.keys(R.xm||{}))){const v=uni((L.xm||{})[k],(R.xm||{})[k]).filter(x=>x>(n.pos[k]||0));if(v.length)n.xm[k]=v}
+ n.bat=Object.assign({},R.bat||{},L.bat||{});n.resolved=!!(L.resolved||R.resolved);n.vi=Math.max(L.vi||0,R.vi||0);n.fresh=L.fresh;
+ const dn=u=>u&&u[0]==='d'?+u.slice(1):-1;if(dn(L.unit)>=0&&dn(R.unit)>=0)n.unit=dn(L.unit)>=dn(R.unit)?L.unit:R.unit;
+ delete n.strokes;n.ts=Date.now();return n}
+async function absorb(d,q,mg){const sv=JSON.parse(d.s),m=mg?mergeS(EDEN.S,sv):Object.assign(sv,{ts:d.ts}),S=EDEN.S,rd=$('#reader').classList.contains('on');
+ const sk=mg?Object.assign({},S.strokes||{}):{};if(q)q.docs.forEach(x=>{const v=x.data();if(!mg||!(v.k in sk)||(d.ts||0)>(S.ts||0))sk[v.k]=JSON.parse(v.v);lastSk[v.k]=v.v});if(!mg)for(const k in lastSk)if(!(k in sk))delete lastSk[k];
+ for(const k in m){if(k==='last'||(rd&&k==='unit'))continue;S[k]=m[k]}S.strokes=sk;if(rd&&S.pos)S.pos[S.unit]=Math.max(S.pos[S.unit]||0,S.last||0);
+ setB(d.ts||0);EDEN.hold();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(!rd){try{EDEN.apply(JSON.parse(JSON.stringify(S)))}catch(e){}}}
 async function push(){if(!ok)return;if(pushing){again=true;return}pushing=true;st('· 저장 중…');
- try{await setDoc(doc(fs,U()),{s:JSON.stringify(strip()),ts:EDEN.S.ts||Date.now()});
+ try{const r=await getDoc(doc(fs,U()));if(r.exists()&&(r.data().ts||0)>getB())await absorb(r.data(),await getDocs(collection(fs,U()+'/sk')),true);
+  const ts=Math.max(EDEN.S.ts||0,Date.now());EDEN.S.ts=ts;await setDoc(doc(fs,U()),{s:JSON.stringify(strip()),ts});setB(ts);
   await sumPush();
   for(const k in EDEN.S.strokes){const v=JSON.stringify(EDEN.S.strokes[k]);if(lastSk[k]!==v){await setDoc(doc(fs,U()+'/sk/'+enc(k)),{k,v});lastSk[k]=v}}
   for(const k in lastSk)if(!(k in EDEN.S.strokes)){await deleteDoc(doc(fs,U()+'/sk/'+enc(k)));delete lastSk[k]}
@@ -2054,14 +2070,18 @@ async function sumPush(){const S0=EDEN.S,ch=Object.values(S0.cd||{}).reduce((a,x
  const t=($('#tname')||{}).textContent||'';const dn=S0.unit&&S0.unit[0]==='d'?+S0.unit.slice(1)+1:null;
  await setDoc(doc(fs,P(G,'progress/'+me)),{name:myName,ch,dd:(S0.dd||[]).length,pl:EDEN.PL,bd:(S0.bd||[]).length,day:dn,pos:t.replace(/\s+/g,' ').trim().slice(0,60),at:(EDEN.whereAt().at||''),day2:EDEN.whereAt().day||null,lr:lastLr,ts:Date.now()})}
 window.famPush=()=>{if(!ok)return;clearTimeout(tm);tm=setTimeout(push,1500)};
-async function pull(first){
- const r=await getDoc(doc(fs,U()));const q=await getDocs(collection(fs,U()+'/sk'));
+let pulling=false;
+async function pull(first){if(pulling)return;pulling=true;try{
+ const r=await getDoc(doc(fs,U()));
  if(!r.exists()){if(first)push();return}
- const d=r.data();if((d.ts||0)<=(EDEN.S.ts||0)){q.docs.forEach(x=>{const v=x.data();lastSk[v.k]=v.v});return}
+ const d=r.data(),b=getB();
+ if((d.ts||0)<=b){if(first){const q=await getDocs(collection(fs,U()+'/sk'));q.docs.forEach(x=>{const v=x.data();lastSk[v.k]=v.v})}if((EDEN.S.ts||0)>b)window.famPush();return}
  if(!first&&$('#reader').classList.contains('on'))return;
- const n=JSON.parse(d.s);n.strokes={};q.docs.forEach(x=>{const v=x.data();n.strokes[v.k]=JSON.parse(v.v);lastSk[v.k]=v.v});
- EDEN.hold();try{localStorage.setItem(KEY,JSON.stringify(n))}catch(e){}
- try{EDEN.apply(n)}catch(e){if(sessionStorage.getItem('famR')!==String(d.ts)){sessionStorage.setItem('famR',String(d.ts));location.reload()}}}
+ const q=await getDocs(collection(fs,U()+'/sk'));const hadLocal=(EDEN.S.ts||0)>b&&b>0;
+ if(!b&&first){const n=JSON.parse(d.s);n.strokes={};q.docs.forEach(x=>{const v=x.data();n.strokes[v.k]=JSON.parse(v.v);lastSk[v.k]=v.v});if(!EDEN.S.resolved||(d.ts||0)>(EDEN.S.ts||0)){setB(d.ts||0);EDEN.hold();try{localStorage.setItem(KEY,JSON.stringify(n))}catch(e){}try{EDEN.apply(n)}catch(e){}return}}
+ await absorb(d,q,hadLocal||!b);if(hadLocal||!b)window.famPush()}finally{pulling=false}}
+const rePull=()=>{if(ok&&!document.hidden)pull(false).catch(()=>{})};
+document.addEventListener('visibilitychange',rePull);addEventListener('focus',rePull);addEventListener('pageshow',rePull);setInterval(rePull,60000);
 function login(msg){
  show('<h2>🌿 말씀의 동산</h2>'+(G!=='main'?'<p style="color:#2f6b45;font-weight:700">💌 초대받은 가족 모임으로 들어갑니다</p>':'')+'<p>'+(msg||'가족 이름과 비밀번호를 넣어 주세요.')+'</p><p style="text-align:left;font-size:14px;background:#f3efe2;border-radius:12px;padding:10px 12px">• 이름은 <b>한글 실명</b>으로 적어 주세요 (최대 10자)<br>• 비밀번호는 <b>숫자 4~6자리</b>입니다<br>• 이어서 읽기가 가능합니다. 다양한 기기로 로그인해 보세요 (핸드폰, 패드, 컴퓨터 등)<br>• 한 번 들어오면 이 기기에서는 자동으로 들어옵니다</p><p><input id="fnm" placeholder="한글 실명 (예: 김은혜)" maxlength="10" autocomplete="name" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0"><input id="fpin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="숫자 4~6자리" type="password" autocomplete="current-password" style="width:100%;padding:12px;font:inherit;border:1px solid #cfc7b0;border-radius:12px;margin:4px 0;letter-spacing:.4em;text-align:center"></p><button class="fb" id="fgo" style="width:100%;padding:12px">들어가기</button><button class="fb off" id="fadm" style="width:100%;padding:11px;margin-top:10px">🔑 관리자 로그인 (구글)</button>');
  $('#fgo').onclick=async()=>{const n=$('#fnm').value.replace(/\s+/g,''),p=$('#fpin').value.trim();if(!/^[가-힣]{2,10}$/.test(n)){login('<b style="color:#b33">이름은 한글 실명 2~10자로 적어 주세요 (띄어쓰기·영문·숫자 없이)</b>');return}if(!/^\d{4,6}$/.test(p)){login('<b style="color:#b33">비밀번호는 숫자 4~6자리로 넣어 주세요</b>');return}
