@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261220043843';
+(function(){const APP_VER='20261220044103';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2153,6 +2153,7 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+html body #myList .mybk{width:46px;gap:4px;padding-left:5px}html body #myList .mybk button{font-size:10px;padding:3px 1px;border-radius:7px;border-width:1px;line-height:1.2}html body #myList .mybk button small{font-size:9px}
 body #myList .mypg{gap:8px;font-size:13px;white-space:nowrap;margin-top:auto}body #myList .mypg span{white-space:nowrap;min-width:3.2em;text-align:center}body #myList .mypg .btn{min-width:34px;width:34px;height:30px;min-height:0;padding:0;font-size:14px;line-height:1}
 #myList .mv .row{flex-wrap:nowrap}#myList .mv .row .btn{white-space:nowrap;flex:none}
 @media (min-width:900px){body #myList .mv .row{gap:4px}body #myList .mv .row .btn{font-size:11px;padding:3px 7px}body #myList .mybk{width:54px;padding-left:5px}body #myList .mybk button{font-size:11px}body #myList.myw{gap:8px}}
