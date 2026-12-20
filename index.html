@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261220120819';
+(function(){const APP_VER='20261220121212';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1649,7 +1649,7 @@ let gi=0;function gRender(dir){const [ic,t,b]=GUIDE[gi];$('#gbody').innerHTML=`<
 $('#gstep').textContent=`${gi+1} / ${GUIDE.length}`;$('#gdots').innerHTML=GUIDE.map((_,i)=>`<i class="${i===gi?'on':''}"></i>`).join('');
 $('#gprev').disabled=gi===0;const n=$('#gnext');n.textContent=gi===GUIDE.length-1?'동산으로 들어가기 🌳':'다음';n.classList.toggle('last',gi===GUIDE.length-1);$('#gskip').style.visibility=gi===GUIDE.length-1?'hidden':''}
 function openGuide(){gi=0;gRender(1);$('#guide').classList.add('on');document.body.style.overflow='hidden'}
-function gate(w){if(w&&window.WELCOME){try{return WELCOME(w)}catch(e){}}const g=document.createElement('div');g.id='gate';g.innerHTML='<div class="dr dl"></div><div class="dr dR"></div><div class="bm"></div><div class="gl"></div><div class="sp"></div>'+(w?'<div class="vl"></div><div class="gwl"><b></b><span></span></div>':'');if(w){g.querySelector('.gwl b').textContent=w[0];g.querySelector('.gwl span').textContent=w[1]}document.body.appendChild(g);scrollTo(0,0);setTimeout(()=>g.remove(),w?4300:3100)}
+function gate(w){if(w&&window.WELCOME){try{return WELCOME(w)}catch(e){}}const g=document.createElement('div');g.id='gate';g.innerHTML='<div class="dr dl"></div><div class="dr dR"></div><div class="bm"></div><div class="gl"></div><div class="sp"></div>'+(w?'<div class="vl"></div><div class="gwl"><b></b><span></span></div>':'');if(w){g.querySelector('.gwl b').textContent=w[0];g.querySelector('.gwl span').textContent=w[1]}document.body.appendChild(g);scrollTo(0,0);setTimeout(()=>{const b=document.body;if(b.classList.contains('wrev'))return;b.classList.add('wrev');setTimeout(()=>b.classList.remove('wrev'),3300)},w?2900:1900);setTimeout(()=>g.remove(),w?4300:3100)}
 function closeGuide(){if($('#guide').classList.contains('on'))gate();$('#guide').classList.remove('on');document.body.style.overflow='';if(!S.guided){S.guided=1;save()}}
 $('#gnext').addEventListener('click',()=>{if(gi<GUIDE.length-1){gi++;gRender(1)}else{closeGuide();toast('오늘 분량부터 시작해 보세요')}});
 $('#gprev').addEventListener('click',()=>{if(gi>0){gi--;gRender(-1)}});
