@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>베타 · 결심 문구 자막 흐름</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1a13;color:#e8efe6;font-family:system-ui,sans-serif}
+h1{font-size:18px;margin:18px 16px 4px}p.d{margin:0 16px 14px;font-size:14px;opacity:.8;line-height:1.6}
+.g{position:relative;height:300px;margin:0 0 20px;background:linear-gradient(#bfe3f5 0%,#d8f0f7 35%,#8fd07a 36%,#6fbf5c 70%,#5aa94a 100%);overflow:hidden}
+.g .tree{position:absolute;left:50%;top:30px;transform:translateX(-50%);width:170px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#7cc46a,#3f8f3c)}
+.g .trunk{position:absolute;left:50%;top:160px;transform:translateX(-50%);width:22px;height:70px;background:#7a5230;border-radius:6px}
+.vow{position:absolute;inset:auto 0 0 0;padding:12px 0 18px;white-space:nowrap;overflow:hidden;text-align:left;color:#fff;font-family:"Gowun Batang",serif;font-size:clamp(16px,3.5vw,27px);font-weight:700;letter-spacing:.02em}
+.vow span{display:inline-block;transform:translateX(100vw);will-change:transform;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(0,0,0,.45));animation:vowGlow 2.8s ease-in-out infinite;background:linear-gradient(100deg,#fff 0%,#fff 40%,#fff6c8 48%,#fffbe8 50%,#fff6c8 52%,#fff 60%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes vowGlow{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.sp{display:flex;gap:8px;margin:0 16px 30px;flex-wrap:wrap;align-items:center;font-size:14px}
+.sp button{border:1px solid #3d6b4c;background:#1b2f23;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px}
+.sp button.on{background:#2f7d4a}
+</style></head><body>
+<h1>베타 · 결심 문구 자막 흐름</h1>
+<p class="d">동산 그림 아래 문구가 한 문장씩 오른쪽에서 들어와 왼쪽으로 흘러갑니다. 한 문장이 다 지나가면 다음 문장이 이어서 들어와요. 금빛 반짝임은 지금 앱과 같습니다.</p>
+<div class="g"><div class="tree"></div><div class="trunk"></div><div class="vow" id="vow"><span></span></div></div>
+<div class="sp">속도: <button data-v="45">천천히</button><button data-v="65" class="on">보통</button><button data-v="90">빠르게</button></div>
+<script>
+const L=['오늘 성경 읽기를 결심했습니다','동산에 빛이 들었습니다','빈 자리 61곳이 기다립니다'];
+let i=0,A=null,T=null,V=65;const box=document.getElementById('vow'),sp=box.querySelector('span');
+function run(){clearTimeout(T);A&&A.cancel();sp.textContent=L[i%L.length];const W=box.clientWidth,w=sp.offsetWidth,dur=Math.max(4000,(W+w)/V*1000);
+A=sp.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w}px)`}],{duration:dur,easing:'linear'});A.onfinish=()=>{i++;T=setTimeout(run,400)}}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{V=+b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));run()});
+document.fonts.ready.then(run);
+</script></body></html>
