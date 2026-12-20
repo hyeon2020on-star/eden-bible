@@ -16,14 +16,20 @@ h1{font-size:18px;margin:18px 16px 4px}p.d{margin:0 16px 14px;font-size:14px;opa
 .sp button.on{background:#2f7d4a}
 </style></head><body>
 <h1>베타 · 결심 문구 자막 흐름</h1>
-<p class="d">동산 그림 아래 문구가 한 문장씩 오른쪽에서 들어와 왼쪽으로 흘러갑니다. 한 문장이 다 지나가면 다음 문장이 이어서 들어와요. 금빛 반짝임은 지금 앱과 같습니다.</p>
+<p class="d">응원 문구가 무작위 순서로 한 문장씩 오른쪽에서 들어와 왼쪽으로 흘러갑니다. 한 문장이 다 지나가면 다음 문장이 이어서 들어와요. 금빛 반짝임은 지금 앱과 같습니다.</p>
 <div class="g"><div class="tree"></div><div class="trunk"></div><div class="vow" id="vow"><span></span></div></div>
+<div class="sp">결심한 지 <input id="dD" type="number" value="12" min="0" style="width:56px"> 일 지남 · 스티커 <input id="dK" type="number" value="5" min="0" max="66" style="width:50px"> 개</div>
 <div class="sp">속도: <button data-v="45">천천히</button><button data-v="65" class="on">보통</button><button data-v="90">빠르게</button></div>
 <script>
-const L=['오늘 성경 읽기를 결심했습니다','동산에 빛이 들었습니다','빈 자리 61곳이 기다립니다'];
+let D=12,K=5;
+function lines(){const d=D,n=d+1,k=K,a=[`${n}일째 말씀의 동산을 가꾸고 있습니다`,`오늘은 결심한 지 ${n}일째 되는 날입니다`,`말씀 동산의 빈 자리 ${66-k}곳이 기다리고 있습니다`];
+ if(d>0){a.push(`성경 읽기로 결심한 지 ${d}일이 지나고 있습니다`,`${d}일 전의 결심이 오늘도 이어지고 있습니다`)}else a.push('오늘 성경 읽기를 결심했습니다');
+ if(k>0)a.push(`결심한 지 ${n}일째, 스티커 ${k}개가 동산을 채웠습니다`);return a}
+let last=-1;function pick(){const a=lines();let j;do{j=Math.floor(Math.random()*a.length)}while(a.length>1&&j===last);last=j;return a[j]}
 let i=0,A=null,T=null,V=65;const box=document.getElementById('vow'),sp=box.querySelector('span');
-function run(){clearTimeout(T);A&&A.cancel();sp.textContent=L[i%L.length];const W=box.clientWidth,w=sp.offsetWidth,dur=Math.max(4000,(W+w)/V*1000);
+function run(){clearTimeout(T);A&&A.cancel();sp.textContent=pick();const W=box.clientWidth,w=sp.offsetWidth,dur=Math.max(4000,(W+w)/V*1000);
 A=sp.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w}px)`}],{duration:dur,easing:'linear'});A.onfinish=()=>{i++;T=setTimeout(run,400)}}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{V=+b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));run()});
+document.getElementById('dD').oninput=e=>{D=Math.max(0,+e.target.value||0)};document.getElementById('dK').oninput=e=>{K=Math.min(66,Math.max(0,+e.target.value||0))};
 document.fonts.ready.then(run);
 </script></body></html>
