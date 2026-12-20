@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261219181440';
+(function(){const APP_VER='20261220020047';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -163,7 +163,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <section class="card treasure"><h3>이야기 책</h3><p class="mute" id="storyMeta">한 권을 다 읽을 때마다 동산 이야기가 한 장씩 열립니다.</p><div><button class="btn mini ystory" id="openStory">이야기 책 펼치기</button></div></section>
 <section class="card pcard"><h3>읽기 진행도</h3><div class="dbox big"><svg class="dn lg" viewBox="0 0 36 36" aria-hidden="true"><circle class="dt" cx="18" cy="18" r="15.915"/><circle class="dv" id="adn" cx="18" cy="18" r="15.915" stroke-dasharray="0 100"/></svg><b id="apct">0%</b></div><p class="mute" id="ameta" style="margin:0;text-align:center"></p></section>
 </div>
-<section class="wall" id="wall"><h3>성경 66권</h3><p class="wm" id="wallMeta">다 읽은 책은 벽돌이 칠해지고, 읽는 중인 책은 읽은 장만큼 옅게 차오릅니다.</p><div id="wallBody"></div></section>
+<section class="wall" id="wall"><h3>말씀 성벽</h3><p class="wsub">말씀의 성벽을 성경 66권으로 쌓아보세요</p><p class="wm" id="wallMeta">다 읽은 책은 벽돌이 칠해지고, 읽는 중인 책은 읽은 장만큼 옅게 차오릅니다.</p><div id="wallBody"></div></section>
 <p class="note">가족용 · 성경 1년 1독 읽기표 147일 · 본문 개역개정 · 기록은 가족 서버에 저장되어 폰·패드·컴퓨터에서 이어집니다 <span id="syncst"></span><br><button class="link" id="famBtn" hidden>👪 가족 관리</button> <br><button class="link" id="howto">시작 안내 다시 보기</button> · <button class="link" id="reset">처음부터 다시</button></p>
 </main>
 
@@ -278,7 +278,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <button class="ib" id="undo" aria-label="되돌리기" title="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/></svg></button>
 <button class="ib" id="clear" aria-label="이 쪽 필기 지우기" title="이 쪽 필기 모두 지우기"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
 </div>
-<div id="stage"><div id="book"></div><div id="zbadge"></div><button id="zoomOut" class="ib" style="display:none;position:absolute;right:12px;top:10px;z-index:8;background:rgba(20,40,28,.75)" aria-label="원래 크기로" title="원래 크기로"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M16 16l4 4"/></svg></button></div>
+<div id="stage"><div id="book"></div><button id="pgPrev" aria-label="이전 페이지">‹ 이전 페이지</button><button id="pgNext" aria-label="다음 페이지">다음 페이지 ›</button><div id="zbadge"></div><button id="zoomOut" class="ib" style="display:none;position:absolute;right:12px;top:10px;z-index:8;background:rgba(20,40,28,.75)" aria-label="원래 크기로" title="원래 크기로"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M16 16l4 4"/></svg></button></div>
 <div class="nav">
 <button class="ib" id="prev" aria-label="이전 쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <div class="navc"><div class="nl"><div class="quick" id="fsSamp"><button class="qs" data-fs="12" aria-label="작은 글자 12" title="작게 12"><i style="font-size:13px">가</i></button><input type="range" id="fsRange" min="10" max="30" step="1" aria-label="글자 크기"><button class="qs" data-fs="24" aria-label="큰 글자 24" title="크게 24"><i style="font-size:21px">가</i></button><button class="qs mid" data-fs="19" title="보통 19">보통</button></div></div><span id="prog">0 / 13절</span><div class="nr"><button class="pill" id="aa" aria-label="글자 크기와 글꼴"><b style="font-family:'Gowun Batang',serif;font-size:17px">가</b><span>글자 설정</span></button><button class="pill" id="gear" aria-label="넘김 효과와 소리"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>효과</span></button></div></div>
@@ -1827,10 +1827,14 @@ $('#nextCh').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)retur
 function applyFlip(){$('#book').className=S.flip==='slide'?'slide':S.flip==='none'?'none':'';
 $$('#segFlip button').forEach(b=>b.classList.toggle('on',b.dataset.f===S.flip));$$('#segSnd button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===S.sound));$('#volR').value=S.vol??30;$('#volN').textContent=(S.vol??30)+'%';$$('#segSk button').forEach(b=>b.classList.toggle('on',+b.dataset.k===(+S.snd||3)));
 [['#segFont','font'],['#segLh','lh']].forEach(([id,k])=>$$(id+' button').forEach(b=>b.classList.toggle('on',b.dataset.o===String(S[k]))));$$('#segDbl button').forEach(b=>b.classList.toggle('on',(b.dataset.o==='1')===S.dbl))}
+function navPos(){const st=$('#stage'),bk=$('#book'),a=$('#pgPrev'),z=$('#pgNext');if(!st||!a)return;const s=st.getBoundingClientRect(),r=bk.getBoundingClientRect();if(!r.width)return;a.style.left=(r.left-s.left+14)+'px';z.style.right=(s.right-r.right+14)+'px';a.style.top=z.style.top=(r.bottom-s.top-40)+'px';a.disabled=cur<=0;z.disabled=cur>=pages.length-1}
+addEventListener('resize',()=>setTimeout(navPos,200));
+['#pgPrev','#pgNext'].forEach((q,k)=>{const b=$(q);b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();go(cur+(k?1:-1))})});
+{let px=0,py=0;$('#book').addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY},true);$('#book').addEventListener('click',e=>{if(tool!=='hand'||Math.hypot(e.clientX-px,e.clientY-py)>10)return;if(e.target.closest('.chk,button,a,input,.nxb'))return;const r=$('#book').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.1)go(cur-1);else if(x>.9)go(cur+1)})}
 function go(i,quiet){i=Math.max(0,Math.min(pages.length-1,i));if(i===cur&&!quiet)return;if(zm.z>1)resetZoom();
 pages.forEach((p,k)=>p.el.classList.toggle('turned',k<i));
 if(!quiet&&S.flip!=='none'&&S.sound)rustle();
-cur=i;win();ovPage();$('#pno').textContent=`${i+1} / ${pages.length}`;$('#prev').disabled=i===0;$('#next').disabled=i===pages.length-1}
+cur=i;win();ovPage();navPos();$('#pno').textContent=`${i+1} / ${pages.length}`;$('#prev').disabled=i===0;$('#next').disabled=i===pages.length-1}
 const ovDone=new Set();function ovPage(){requestAnimationFrame(()=>{const p=pages.slice(Math.max(0,cur-2),cur+3).find(p=>p.vs&&p.v.length>1&&p.vs.scrollHeight>p.vs.clientHeight+1);if(!p)return;const k=p.key+'|'+p.vs.scrollHeight;if(ovDone.has(k))return;ovDone.add(k);relayout()})}
 function jump(i){const b=$('#book');b.classList.add('none');go(i,true);void b.offsetWidth;applyFlip()}
 const pageOf=v=>Math.max(0,pages.findIndex(p=>p.v.includes(v)));
@@ -1938,7 +1942,7 @@ st.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY
 st.addEventListener('pointerup',lpOff,true);st.addEventListener('pointercancel',lpOff,true);st.addEventListener('contextmenu',e=>{if($('#reader').classList.contains('on'))e.preventDefault()})}
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.pointerType!=='touch')return;setTimeout(()=>{tf.ids.delete(e.pointerId);if(tf.now&&tf.now.delete(e.pointerId))pinchEnd()},0)},true));
 
-function setTool(t){tool=t;if(t==='pen'||t==='hl'||t==='pc')lastDraw=t;
+function setTool(t){tool=t;$('#reader').dataset.tool=t;navPos();if(t==='pen'||t==='hl'||t==='pc')lastDraw=t;
 $$('#tools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
 const k=['pen','hl','pc'].includes(t)?t:lastDraw;
 $('#sws').style.visibility=$('#wds').style.visibility=$('#wsep').style.visibility=t==='erase'?'hidden':'';
@@ -2125,6 +2129,13 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#myList .myv{height:12.5em;min-height:0;overflow:hidden}
+#myList .myv .mv p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#myList .mybk{max-height:calc(12.5em + 64px)}
+.wsub{margin:-2px 0 6px;font-size:12.5px;color:var(--mute)}
+#pgPrev,#pgNext{position:absolute;z-index:6;display:none;background:none;border:0;padding:6px 4px;font-family:inherit;font-size:13px;color:#7a6440;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#pgPrev:disabled,#pgNext:disabled{opacity:.3;text-decoration:none}
+#reader[data-tool="pen"] #pgPrev,#reader[data-tool="pen"] #pgNext,#reader[data-tool="pc"] #pgPrev,#reader[data-tool="pc"] #pgNext,#reader[data-tool="hl"] #pgPrev,#reader[data-tool="hl"] #pgNext{display:block}
 .wtop{display:flex;align-items:center;gap:16px;margin:6px 0 12px}.wdn{width:64px;height:64px}.wdn b{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.05}.wdn b small{font-size:9px;font-weight:400;opacity:.7;margin-top:2px}
 .wall .gwl{display:flex;flex-direction:column;gap:6px;font-size:14px}.wall .gwl span{display:flex;align-items:center;gap:6px}.wall .gwl i{width:12px;height:12px;border-radius:3px;display:inline-block}
 #book .nxday{display:block;text-align:right;align-self:flex-end;margin-left:auto;width:max-content;margin-top:12px;font-size:calc(var(--fs)*.7);color:#7a6440;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
