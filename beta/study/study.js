@@ -60,7 +60,7 @@ addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => document.hidden && flush());
 
 let meta = {
-  cats: ['인물', '교리', '낱말', '배경과 역사', '설교 준비', '묵상과 적용'],
+  v: 2, cats: [],
   mode: 'study',
   read: {done: {}, part: {}, times: {}, rounds: []},
   ui: {split: .46, view: 'both', color: {pen: 0, hl: 0, pc: 0}, width: {pen: 1, hl: 1, pc: 1}}
@@ -71,7 +71,7 @@ const saveStudy = s => { s.at = Date.now(); save('s:' + s.id); };
 function sample() {
   const mk = (b, c1, c2, v1, v2, text = '') => ({...newItem({b, c1, c2, v1, v2}), text});
   return {
-    id: uid(), title: '거듭남이란 무엇인가 (예시)', cat: '교리', at: Date.now(), cur: 0, text: '니고데모의 질문에서 시작해 에스겔의 약속으로 거슬러 올라가 본다.', ink: [],
+    id: uid(), title: '거듭남이란 무엇인가 (예시)', cat: '', at: Date.now(), cur: 0, text: '니고데모의 질문에서 시작해 에스겔의 약속으로 거슬러 올라가 본다.', ink: [],
     items: [
       mk(42, 3, 3, 1, 21, '요 3:3 "거듭나다"의 "거듭"(헬라어 아노텐)은 "다시"와 "위로부터" 두 뜻이 있다.\n\n니고데모는 "다시"로 들었고, 예수님은 5절에서 물과 성령으로 설명하신다.\n\n질문: 5절의 "물"은 에스겔 36장 25절과 어떻게 이어지는가?'),
       mk(25, 36, 36, 22, 31), mk(55, 3, 3, 1, 8)
@@ -134,7 +134,7 @@ function goMode(i, quick) {
   i = Math.max(0, Math.min(MODES.length - 1, i));
   deck.scrollTo({left: i * deck.clientWidth, behavior: quick || calm.matches ? 'instant' : 'smooth'});
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goMode(MODES.findIndex(m => m[0] === b.dataset.go)); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goMode(MODES.findIndex(m => m[0] === b.dataset.go)); });
 new ResizeObserver(() => { if (modeNow >= 0) goMode(modeNow, true); cube(); }).observe(deck);
 /* 마우스로 끌어 넘기기 (터치는 브라우저 스크롤이 맡는다) */
 {
@@ -166,13 +166,13 @@ function renderList() {
   const cnt = c => studies.filter(s => s.cat === c).length;
   $('#cats').innerHTML = `<button data-cat="" class="${catNow ? '' : 'on'}">전체 ${studies.length}</button>` +
     meta.cats.map(c => `<button data-cat="${esc(c)}" class="${c === catNow ? 'on' : ''}">${esc(c)}${cnt(c) ? ' ' + cnt(c) : ''}</button>`).join('') +
-    '<button class="edit" id="editCats">주제 고치기</button>';
+    `<button class="edit" id="editCats">${meta.cats.length ? '카테고리 고치기' : '＋ 카테고리 만들기'}</button>`;
   const list = studies.filter(s => !catNow || s.cat === catNow).sort((a, b) => b.at - a.at);
   $('#studies').innerHTML = list.map(s => {
     const memo = s.text || s.items.map(i => i.text).find(Boolean) || '';
     const refs = s.items.map((_, i) => labelOf(s, i));
-    return `<button class="study" data-id="${s.id}"><small>${esc(s.cat)} · ${new Date(s.at).toLocaleDateString('ko-KR', {month: 'long', day: 'numeric'})}</small><h3>${esc(s.title)}</h3><small>${refs.length ? esc(refs.slice(0, 4).join(', ') + (refs.length > 4 ? ` 외 ${refs.length - 4}곳` : '')) : '아직 불러온 본문이 없습니다'}</small><p>${esc(memo)}</p></button>`;
-  }).join('') || '<p class="empty">이 주제에는 아직 연구가 없습니다. 위의 "새 연구 시작"을 눌러 만들어 보세요.</p>';
+    return `<button class="study" data-id="${s.id}"><small>${s.cat ? esc(s.cat) + ' · ' : ''}${new Date(s.at).toLocaleDateString('ko-KR', {month: 'long', day: 'numeric'})}</small><h3>${esc(s.title)}</h3><small>${refs.length ? esc(refs.slice(0, 4).join(', ') + (refs.length > 4 ? ` 외 ${refs.length - 4}곳` : '')) : '아직 불러온 본문이 없습니다'}</small><p>${esc(memo)}</p></button>`;
+  }).join('') || '<p class="empty">아직 연구가 없습니다. 위의 "새 연구 시작"을 눌러 만들어 보세요.</p>';
 }
 $('#cats').addEventListener('click', e => {
   if (e.target.closest('#editCats')) return editCats();
@@ -196,35 +196,56 @@ function confirmSheet(title, text, yes, fn) {
   sheet(title, `<p style="margin:0">${esc(text)}</p>`, `<button class="btn ghost" data-x>그대로 두기</button><button class="btn danger" id="yes">${esc(yes)}</button>`);
   $('#yes').onclick = () => { dlg.close(); fn(); };
 }
-const catOpts = sel => meta.cats.map(c => `<option${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('');
-
+/* 카테고리: 직접 만들고, 만든 것은 계속 고를 수 있다 */
+function addCat(v) {
+  v = v.trim();
+  if (v && !meta.cats.includes(v)) { meta.cats.push(v); save('meta'); }
+  return v;
+}
+const catField = sel => `<div class="field"><span>카테고리</span>${meta.cats.length ? `<div class="chips" id="cpick">${meta.cats.map(c => `<button type="button" data-pick="${esc(c)}" class="${c === sel ? 'on' : ''}" aria-pressed="${c === sel}">${esc(c)}</button>`).join('')}</div>` : ''}<input id="cnew" maxlength="14" autocomplete="off" aria-label="새 카테고리 이름" placeholder="${meta.cats.length ? '새 카테고리 만들기' : '카테고리 이름을 적어 만드세요 (비워 두어도 됩니다)'}"></div>`;
+/* 창 안의 카테고리 고르기. 반환한 함수가 고른 이름을 준다 */
+function bindCats(sel) {
+  const paint = () => $$('#cpick button').forEach(b => { const on = b.dataset.pick === sel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  if ($('#cpick')) $('#cpick').onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; sel = sel === b.dataset.pick ? '' : b.dataset.pick; $('#cnew').value = ''; paint(); };
+  $('#cnew').oninput = e => { if (e.target.value.trim()) { sel = ''; paint(); } };
+  return () => $('#cnew').value.trim() ? addCat($('#cnew').value) : sel;
+}
 function newStudy() {
-  sheet('새 연구', `<label class="field">연구 제목<input id="nsT" maxlength="60" placeholder="예: 다윗의 회개"></label><label class="field">주제<select id="nsC">${catOpts(catNow)}</select></label>`,
+  sheet('새 연구', `<label class="field">연구 제목<input id="nsT" maxlength="60" placeholder="예: 다윗의 회개"></label>${catField(catNow)}`,
     '<button class="btn" id="nsGo">본문 고르기</button>');
+  const cat = bindCats(catNow);
   const go = () => {
-    const s = {id: uid(), title: $('#nsT').value.trim() || '제목 없는 연구', cat: $('#nsC').value, at: Date.now(), cur: 0, text: '', ink: [], items: []};
+    const s = {id: uid(), title: $('#nsT').value.trim() || '제목 없는 연구', cat: cat(), at: Date.now(), cur: 0, text: '', ink: [], items: []};
     studies.push(s); saveStudy(s); dlg.close(); openStudy(s.id); picker();
   };
   $('#nsGo').onclick = go;
-  $('#nsT').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
+  $('#nsT').onkeydown = $('#cnew').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
 }
+/* 연구 화면에서 카테고리 바꾸기 */
+function studyCat() {
+  sheet('카테고리', catField(ST.cat), '<button class="btn" id="scGo">확인</button>');
+  const cat = bindCats(ST.cat);
+  const go = () => { ST.cat = cat(); saveStudy(ST); paintCat(); dlg.close(); };
+  $('#scGo').onclick = go;
+  $('#cnew').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
+}
+const paintCat = () => { $('#wsCat').textContent = ST.cat || '＋ 카테고리'; };
 function editCats() {
-  sheet('연구 주제', `<div class="menu">${meta.cats.map((c, i) => `<div class="catrow field"><input data-i="${i}" value="${esc(c)}" maxlength="14" aria-label="주제 이름"><button class="btn ghost" data-del="${i}" ${meta.cats.length < 2 ? 'disabled' : ''}>지우기</button></div>`).join('')}</div>
-    <div class="quick"><input id="ncat" maxlength="14" placeholder="새 주제 이름" aria-label="새 주제 이름"><button class="btn" id="ncatGo">더하기</button></div>`);
+  sheet('카테고리', `${meta.cats.length ? `<div class="menu">${meta.cats.map((c, i) => `<div class="catrow field"><input data-i="${i}" value="${esc(c)}" maxlength="14" aria-label="카테고리 이름"><button class="btn ghost" data-del="${i}">지우기</button></div>`).join('')}</div>` : ''}
+    <form class="quick" id="ncatF"><input id="ncat" maxlength="14" autocomplete="off" placeholder="새 카테고리 이름" aria-label="새 카테고리 이름"><button class="btn">만들기</button></form>`);
   onClose = renderList;
   dlg.onclick = e => {
-    const d = e.target.closest('[data-del]');
-    if (d) {
-      const [c] = meta.cats.splice(+d.dataset.del, 1), moved = studies.filter(s => s.cat === c);
-      moved.forEach(s => { s.cat = meta.cats[0]; save('s:' + s.id); });
-      save('meta'); editCats();
-      if (moved.length) toast(`연구 ${moved.length}개를 "${meta.cats[0]}" 주제로 옮겼습니다`);
-    }
-    if (e.target.closest('#ncatGo')) {
-      const v = $('#ncat').value.trim();
-      if (!v || meta.cats.includes(v)) return toast(v ? '이미 있는 주제입니다' : '주제 이름을 적어 주세요');
-      meta.cats.push(v); save('meta'); editCats();
-    }
+    const d = e.target.closest('[data-del]'); if (!d) return;
+    const [c] = meta.cats.splice(+d.dataset.del, 1), own = studies.filter(s => s.cat === c);
+    own.forEach(s => { s.cat = ''; save('s:' + s.id); });
+    save('meta'); editCats();
+    if (own.length) toast(`카테고리만 지웠습니다. 연구 ${own.length}개는 "전체"에 그대로 있습니다`);
+  };
+  $('#ncatF').onsubmit = e => {
+    e.preventDefault();
+    const v = $('#ncat').value.trim();
+    if (!v || meta.cats.includes(v)) return toast(v ? '이미 있는 카테고리입니다' : '카테고리 이름을 적어 주세요');
+    addCat(v); editCats(); $('#ncat').focus();
   };
   $$('#dlg [data-i]').forEach(el => el.onchange = () => {
     const old = meta.cats[+el.dataset.i], v = el.value.trim();
@@ -309,7 +330,7 @@ function openStudy(id) {
   ST = studies.find(s => s.id === id); if (!ST) return;
   scope = 'item';
   $('#wsTitle').value = ST.title;
-  $('#wsCat').innerHTML = catOpts(ST.cat);
+  paintCat();
   $('#ws').hidden = false;
   setView(meta.ui.view); setTool('hand');
   showItem(ST.cur);
@@ -320,7 +341,7 @@ function closeStudy() {
 }
 $('#wsBack').onclick = closeStudy;
 $('#wsTitle').oninput = e => { ST.title = e.target.value.trim() || '제목 없는 연구'; saveStudy(ST); };
-$('#wsCat').onchange = e => { ST.cat = e.target.value; saveStudy(ST); };
+$('#wsCat').onclick = studyCat;
 $('#addPass').onclick = picker;
 
 function paintTabs() {
@@ -712,9 +733,15 @@ const loadBible = src => new Promise((ok, no) => { const s = document.createElem
     store.open().then(store.all),
     loadBible('bible.js').catch(() => loadBible('../../bible.js'))
   ]);
-  if (data.meta) meta = {...meta, ...data.meta};
+  if (data.meta) meta = {...meta, v: 1, ...data.meta};
   studies = Object.entries(data).filter(([k]) => k.startsWith('s:')).map(([, v]) => v);
   if (!data.meta) { const s = sample(); studies.push(s); save('meta', 's:' + s.id); }
+  if (meta.v < 2) {   // 1차 샘플의 기본 카테고리를 치운다. 직접 만든 연구에 고른 것은 남긴다
+    studies.filter(s => s.title.endsWith('(예시)')).forEach(s => { s.cat = ''; save('s:' + s.id); });
+    const old = ['인물', '교리', '낱말', '배경과 역사', '설교 준비', '묵상과 적용'];
+    meta.cats = meta.cats.filter(c => !old.includes(c) || studies.some(s => s.cat === c));
+    meta.v = 2; save('meta');
+  }
   setSplit(meta.ui.split);
   $('#newStudy').disabled = false;
   renderList();

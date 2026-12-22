@@ -24,12 +24,13 @@
       <img class="garden" src="garden.jpg" alt="스티커가 가득 붙은 말씀의 동산">
       <div class="life" data-life></div>
     </div>
+    <div class="cover"><h2>권별통독 모드</h2><p>준비 중입니다</p><button class="btn light" data-go="study">연구 모드로 가기</button></div>
   </div></section>
 
   <section class="panel" data-mode="study"><div class="face">
     <div class="band"><h1>연구</h1><p data-lifeline></p><button class="btn light" id="newStudy">새 연구 시작</button></div>
     <div class="body">
-      <div class="chips" id="cats" aria-label="연구 주제"></div>
+      <div class="chips" id="cats" aria-label="카테고리"></div>
       <div id="studies"></div>
     </div>
   </div></section>
@@ -43,6 +44,7 @@
       <li><b>권별 성경통독</b><span>지금 쓰는 147일 읽기표</span></li>
       <li><b>개인 큐티</b><span>본문과 분량을 직접 정하기</span></li>
     </ul></div>
+    <div class="cover"><h2>통독 모드</h2><p>준비 중입니다</p><button class="btn light" data-go="study">연구 모드로 가기</button></div>
   </div></section>
 
   <section class="panel" data-mode="table"><div class="face">
@@ -51,6 +53,7 @@
       <li><b>종이 성경으로 읽기</b><span>읽은 장을 표에서 체크</span></li>
       <li><b>통독 횟수 합산</b><span>모든 모드의 읽은 장을 한곳에</span></li>
     </ul></div>
+    <div class="cover"><h2>읽기표 모드</h2><p>준비 중입니다</p><button class="btn light" data-go="study">연구 모드로 가기</button></div>
   </div></section>
 </main>
 
@@ -58,7 +61,7 @@
   <div class="wtop">
     <button class="ib" id="wsBack" aria-label="연구 목록으로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <input id="wsTitle" aria-label="연구 제목" maxlength="60">
-    <select id="wsCat" aria-label="연구 주제"></select>
+    <button id="wsCat" aria-label="카테고리 고르기"></button>
     <div class="seg" id="viewSeg" role="group" aria-label="화면 나누기">
       <button data-view="text">본문</button><button data-view="both">나란히</button><button data-view="memo">메모</button>
     </div>
