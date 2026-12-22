@@ -61,7 +61,6 @@ document.addEventListener('visibilitychange', () => document.hidden && flush());
 
 let meta = {
   v: 5, cats: [], untitled: 0,
-  mode: 'study',
   read: {done: {}, part: {}, times: {}, rounds: []},
   ui: {split: null, fs: 'auto', view: 'both', viewS: 'text', color: {pen: 0, hl: 0, pc: 0}, width: {pen: 1, hl: 2, pc: 1}, font: 'batang', lh: 'mid', flip: 'curl', snd: 3, vol: 30}
 };
@@ -123,11 +122,9 @@ function cube() {
     $$('#tabs button').forEach((b, i) => { b.classList.toggle('on', i === m); b.setAttribute('aria-pressed', i === m); });
   }
 }
-let cubeF = 0, modeT;
+let cubeF = 0;
 deck.addEventListener('scroll', () => {
   if (!cubeF) cubeF = requestAnimationFrame(() => { cubeF = 0; cube(); });
-  clearTimeout(modeT);
-  modeT = setTimeout(() => { if (meta.mode !== MODES[modeNow][0]) { meta.mode = MODES[modeNow][0]; save('meta'); } }, 400);
 });
 function goMode(i, quick) {
   i = Math.max(0, Math.min(MODES.length - 1, i));
@@ -155,13 +152,16 @@ function dropDeck(dx) {
 
 /* ── 권별통독: 지금의 말씀의 동산을 가족 서버와 끊어 그대로 넣는다 (build.py가 garden.html을 만든다) ── */
 const garden = $('#garden');
-const loadGarden = () => { if (!garden.src) garden.src = 'garden.html'; };
+garden.src = 'garden.html';
 addEventListener('message', e => {
   const m = e.source === garden.contentWindow && e.data?.eden; if (!m) return;
+  if ('go' in m) goMode(1 + m.go);
   if ('drag' in m) dragDeck(m.drag);
   if ('drop' in m) dropDeck(m.drop);
   if ('full' in m) document.body.classList.toggle('full', m.full);
 });
+
+goMode(1, true); cube();   // 언제나 말씀의 동산에서 시작한다
 
 /* ── 읽기표·통독: 아직 만들지 않은 모드의 대략적 구성 (예시 그림) ── */
 function drafts() {
@@ -213,8 +213,9 @@ $('#newStudy').addEventListener('click', newStudy);
 /* ── 창 ── */
 const dlg = $('#dlg');
 let onClose = null;
-function sheet(title, body, foot) {
-  dlg.innerHTML = `<div class="dh"><h2>${esc(title)}</h2><button class="ib" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dc">${body}</div>${foot ? `<div class="df">${foot}</div>` : ''}`;
+function sheet(title, body, foot, {kind = '', back = '', extra = ''} = {}) {
+  dlg.className = kind;
+  dlg.innerHTML = `<div class="dh">${back ? `<button class="ib" data-back aria-label="${back}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}<h2>${esc(title)}</h2>${extra}<button class="ib" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dc">${body}</div>${foot ? `<div class="df">${foot}</div>` : ''}`;
   dlg.onclick = null; dlg.oninput = null; dlg.onkeydown = null;
   if (!dlg.open) dlg.showModal();
 }
@@ -296,7 +297,7 @@ function editCats() {
   });
 }
 
-/* ── 본문 고르기: 창을 닫지 않고 계속 더할 수 있다 ── */
+/* ── 본문 고르기 ── */
 const newItem = r => ({id: uid(), ...r, text: '', ink: [], marks: [], pos: '', kind: 'type', y: 0});
 function parseRef(q) {
   const m = q.trim().match(/^([가-힣]+)\s*(\d+)\s*[장편]?\s*(?:(?::\s*(\d+)\s*(?:[-–~]\s*(\d+))?)|(?:[-–~]\s*(\d+)))?\s*[장편절]?$/);
@@ -309,61 +310,105 @@ function parseRef(q) {
   if (v1 < 1 || v2 < v1 || v2 > verses(b, c2)) return null;
   return {b, c1, c2, v1, v2};
 }
-/* s에 본문을 더한다. 창이 닫히면 done을 부른다 */
+/* s에 본문을 더한다: 책 → 장 → 절. 오른쪽 위 +로 장을 더 고르고, 창이 닫히면 done을 부른다 */
 function picker(s, done) {
-  const live = s === ST;
-  let b = -1, sel = new Set(), v1 = 1, v2 = 1;
-  sheet('본문 불러오기', `<form class="quick" id="pq"><input id="pqi" placeholder="바로 적기: 요 3:1-21, 롬 8, 창 1-3" aria-label="본문 바로 적기" autocomplete="off"><button class="btn">담기</button></form><div id="pbooks"></div><div id="pch"></div>`,
-    '<span id="psum"></span><button class="btn ghost" id="padd" disabled>담기</button><button class="btn" id="pend">' + (live ? '연구하기' : '다음') + '</button>');
-  const books = (from, to) => `<div class="books">${AB.slice(from, to).map((a, i) => `<button data-b="${from + i}" title="${NB[from + i]}" class="${from + i === b ? 'on' : ''}">${a}</button>`).join('')}</div>`;
-  const list = [...Array(66).keys()];
-  const draw = () => {
-    $('#pbooks').innerHTML = `<h3>구약</h3>${books(0, 39)}<h3 style="margin-top:12px">신약</h3>${books(39, 66)}`;
-    if (b < 0) { $('#pch').innerHTML = ''; return sum(); }
-    const cs = [...sel], one = cs.length === 1;
-    const opts = (n, s) => [...Array(n).keys()].map(i => `<option${i + 1 === s ? ' selected' : ''}>${i + 1}</option>`).join('');
-    $('#pch').innerHTML = `<h3 style="margin-bottom:8px">${NB[b]} · ${unit(b)}을 여러 개 고를 수 있습니다</h3><div class="books"><button data-all class="${sel.size === chapters(b) ? 'on' : ''}">전체</button>${[...Array(chapters(b)).keys()].map(i => `<button data-c="${i + 1}" class="${sel.has(i + 1) ? 'on' : ''} ${Reading.isDone(b, i + 1) ? 'read' : ''}">${i + 1}</button>`).join('')}</div>` +
-      (one ? `<div class="rng" style="margin-top:12px"><select id="pv1" aria-label="시작 절">${opts(verses(b, cs[0]), v1)}</select>절부터 <select id="pv2" aria-label="끝 절">${opts(verses(b, cs[0]), v2)}</select>절까지</div>` : '');
-    sum();
+  const live = s === ST, picks = [];
+  let step = 'book', b = -1, c = 0, v1 = 1, v2 = 1, ending = false;
+  const whole = p => p.v1 === 1 && p.v2 === verses(p.b, p.c2);
+  const covers = (p, k) => p.b === b && p.c1 <= k && k <= p.c2;
+  const now = () => step === 'verse' ? {b, c1: c, c2: c, v1, v2} : null;
+  const name = () => NB[b] + (chapters(b) > 1 ? ` ${c}${unit(b)}` : '');
+  /* 지금 고른 절을 담는다. 같은 장을 이미 담았으면 바꾼다 */
+  const put = r => {
+    const at = picks.findIndex(p => covers(p, r.c1)), old = picks[at];
+    if (at < 0) return picks.push(r);
+    const rest = old.c1 === old.c2 ? [r] : [{...old, c2: r.c1 - 1, v2: verses(b, r.c1 - 1)}, r, {...old, c1: r.c1 + 1, v1: 1}].filter(p => p.c1 <= p.c2);
+    picks.splice(at, 1, ...rest);
   };
-  const groups = () => {
-    const cs = [...sel].sort((x, y) => x - y), out = [];
-    for (const c of cs) { const l = out.at(-1); l && l.c2 === c - 1 ? (l.c2 = c, l.v2 = verses(b, c)) : out.push({b, c1: c, c2: c, v1: 1, v2: verses(b, c)}); }
-    if (cs.length === 1) Object.assign(out[0], {v1, v2});
-    return out;
+  const button = (attr, n, cls) => `<button ${attr} class="${cls}">${n}</button>`;
+  const seq = n => [...Array(n).keys()].map(i => i + 1);
+  const VIEW = {
+    book: () => {
+      const books = (from, to) => `<div class="books">${AB.slice(from, to).map((a, i) => button(`data-b="${from + i}" title="${NB[from + i]}"`, a, picks.some(p => p.b === from + i) ? 'on' : '')).join('')}</div>`;
+      return ['본문 불러오기', `<form class="quick" id="pq"><input id="pqi" placeholder="바로 적기: 요 3:1-21, 롬 8, 창 1-3" aria-label="본문 바로 적기" autocomplete="off"><button class="btn">담기</button></form><h3>구약</h3>${books(0, 39)}<h3>신약</h3>${books(39, 66)}`];
+    },
+    chapter: () => [NB[b], `<p class="hint">${unit(b)}을 누르면 절을 고릅니다</p><div class="books">${button('data-all', '전체', picks.some(p => p.b === b && p.c1 === 1 && p.c2 === chapters(b)) ? 'on' : '')}${seq(chapters(b)).map(i => button(`data-c="${i}"`, i, (picks.some(p => covers(p, i)) ? 'on ' : '') + (Reading.isDone(b, i) ? 'read' : ''))).join('')}</div>`],
+    verse: () => [name(), `<p class="hint" id="phint"></p><div class="books" id="pvs">${button('data-vn="0"', '전체', '')}${seq(verses(b, c)).map(i => button(`data-vn="${i}"`, i, '')).join('')}</div>`]
   };
-  const sum = () => {
-    $('#padd').disabled = !sel.size;
-    $('#pend').disabled = !live && !sel.size && !s.items.length;
-    $('#psum').textContent = sel.size ? groups().map(refOf).join(', ') : s.items.length ? `담은 본문 ${s.items.length}곳` : '책을 고르고 장을 눌러 주세요';
+  const go = to => {
+    step = to;
+    const [title, body] = VIEW[step]();
+    sheet(title, body, `<span id="psum"></span><button class="btn" id="pend">${live ? '연구하기' : '다음'}</button>`, {
+      kind: 'pick',
+      back: step === 'book' ? '' : step === 'verse' && chapters(b) > 1 ? '장 고르기로 돌아가기' : '책 고르기로 돌아가기',
+      extra: step === 'verse' ? '<button class="ib plus" id="pplus" aria-label="이 본문을 담고 장 더 고르기"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>' : ''
+    });
+    dlg.onclick = click;
+    if ($('#pq')) $('#pq').onsubmit = quick;
+    paint();
   };
-  const add = gs => {
-    if (!gs.length) return;
-    s.items.push(...gs.map(newItem));
-    if (live) { s.cur = s.items.length - gs.length; saveStudy(s); paintTabs(); }
-    toast(`${gs.map(refOf).join(', ')} 담았습니다. 계속 고르셔도 됩니다`);
-    sel = new Set(); draw();
+  const paint = () => {
+    const cur = now();
+    if (cur) {
+      const all = whole(cur) && !ending;
+      $$('#pvs button').forEach(el => {
+        const v = +el.dataset.vn, on = v ? v >= v1 && v <= v2 : all;
+        el.className = !on ? '' : v && !all && (v === v1 || v === v2) ? 'on end' : v ? 'on mid' : 'on';
+        el.setAttribute('aria-pressed', on);
+      });
+      $('#phint').textContent = ending ? `${v1}절부터입니다. 끝 절을 눌러 주세요` : all ? '시작 절과 끝 절을 차례로 누르세요. 그대로 두면 전체입니다' : `${v1 === v2 ? v1 + '절' : `${v1}절부터 ${v2}절까지`} 골랐습니다. 다시 누르면 새로 고릅니다`;
+    }
+    const shown = cur ? picks.filter(p => !(p.c1 === p.c2 && covers(p, c))) : picks;
+    $('#psum').innerHTML = shown.map(p => `<button class="picked" data-rm="${picks.indexOf(p)}" aria-label="${refOf(p)} 빼기">${refOf(p)} <i>×</i></button>`).join('') + (cur ? `<b class="picked now">${refOf(cur)}</b>` : '') || '책을 고르고 장을 눌러 주세요';
+    $('#pend').disabled = !cur && !picks.length;
   };
-  onClose = done;
-  dlg.onclick = e => {
+  const finish = () => {
+    if (now()) put(now());
+    const out = [];
+    for (const p of picks) {   // 이어지는 장 전체끼리는 한 본문으로 묶는다
+      const l = out.at(-1);
+      if (l && l.b === p.b && l.c2 === p.c1 - 1 && whole(l) && whole(p)) Object.assign(l, {c2: p.c2, v2: p.v2}); else out.push({...p});
+    }
+    s.items.push(...out.map(newItem));
+    if (live) { s.cur = s.items.length - out.length; saveStudy(s); paintTabs(); }
+    dlg.close();
+  };
+  const openVerses = k => {
+    c = k; ending = false;
+    const old = picks.find(p => p.c1 === p.c2 && covers(p, c));
+    v1 = old ? old.v1 : 1; v2 = old ? old.v2 : verses(b, c);
+    go('verse');
+  };
+  const click = e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.b) { b = +t.dataset.b; sel = new Set(chapters(b) === 1 ? [1] : []); v1 = 1; v2 = verses(b, 1); draw(); $('#pch').scrollIntoView({block: 'nearest'}); }
-    if (t.dataset.c) { const c = +t.dataset.c; sel.has(c) ? sel.delete(c) : sel.add(c); if (sel.size === 1) { v1 = 1; v2 = verses(b, [...sel][0]); } draw(); }
-    if ('all' in t.dataset) { sel = new Set(sel.size === chapters(b) ? [] : [...Array(chapters(b)).keys()].map(i => i + 1)); v1 = 1; v2 = verses(b, 1); draw(); }
-    if (t.id === 'padd') add(groups());
-    if (t.id === 'pend') { if (sel.size) add(groups()); dlg.close(); }
+    if (t.dataset.b) { b = +t.dataset.b; chapters(b) === 1 ? openVerses(1) : go('chapter'); }
+    else if (t.dataset.c) openVerses(+t.dataset.c);
+    else if ('all' in t.dataset) {
+      const had = t.classList.contains('on');
+      for (let i = picks.length; i--;) if (picks[i].b === b) picks.splice(i, 1);
+      if (!had) picks.push({b, c1: 1, c2: chapters(b), v1: 1, v2: verses(b, chapters(b))});
+      go('chapter');
+    }
+    else if (t.dataset.vn) {
+      const v = +t.dataset.vn;
+      if (!v) { v1 = 1; v2 = verses(b, c); ending = false; }
+      else if (ending) { [v1, v2] = [Math.min(v1, v), Math.max(v1, v)]; ending = false; }
+      else { v1 = v2 = v; ending = true; }
+      paint();
+    }
+    else if (t.dataset.rm) { picks.splice(+t.dataset.rm, 1); step === 'verse' ? paint() : go(step); }
+    else if (t.id === 'pplus') { put(now()); go(chapters(b) > 1 ? 'chapter' : 'book'); }
+    else if ('back' in t.dataset) go(step === 'verse' && chapters(b) > 1 ? 'chapter' : 'book');
+    else if (t.id === 'pend') finish();
   };
-  dlg.onchange = e => {
-    if (e.target.id === 'pv1') { v1 = +e.target.value; if (v2 < v1) v2 = v1; draw(); }
-    if (e.target.id === 'pv2') { v2 = +e.target.value; if (v1 > v2) v1 = v2; draw(); }
-  };
-  $('#pq').onsubmit = e => {
+  const quick = e => {
     e.preventDefault();
     const r = parseRef($('#pqi').value);
     if (!r) return toast('본문을 찾지 못했습니다. "요 3:1-21"처럼 적어 주세요');
-    $('#pqi').value = ''; add([r]);
+    picks.push(r); go('book'); $('#pqi').focus();
   };
-  draw();
+  onClose = done;
+  go('book');
 }
 
 /* ── 연구 화면 ── */
@@ -974,7 +1019,5 @@ const loadBible = src => new Promise((ok, no) => { const s = document.createElem
   if (meta.v < 5) { meta.ui.color = {pen: 0, hl: 0, pc: 0}; meta.ui.width = {pen: 1, hl: 2, pc: 1}; meta.v = 5; save('meta'); }
   $('#newStudy').disabled = false;
   renderList(); drafts();
-  goMode(Math.max(0, MODES.findIndex(m => m[0] === meta.mode)), true); cube();
-  setTimeout(loadGarden, meta.mode === 'book' ? 0 : 1200);
   if (!store.db) toast('이 브라우저에서는 저장이 되지 않습니다. 창을 닫으면 내용이 사라집니다');
 })().catch(() => { $('[data-lifeline]').textContent = '성경 본문을 불러오지 못했습니다. 새로 고침해 주세요'; });

@@ -188,8 +188,17 @@ dialog .ib{background:none}
 dialog{width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(5,14,9,.6)}
-.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 12px 8px 20px}
-.dh h2{font-size:22px}
+.dh{display:flex;align-items:center;gap:6px;padding:16px 12px 8px 20px}
+.dh h2{font-size:22px;flex:1}
+.dh [data-back]{margin-left:-12px}
+.dh .plus{background:var(--gold);color:#2a1c00;border-radius:50%}
+.pick{height:min(760px,calc(100% - 24px))}
+.pick .dc{flex:1;align-content:start}
+.hint{margin:0;font-size:15px;color:var(--mute);min-height:1.5em}
+.pick .df span{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow-y:auto}
+.picked{min-height:40px;padding:0 12px;border:0;border-radius:999px;background:#27405e;color:#fff;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.picked i{font-style:normal;opacity:.75}
+.picked.now{background:none;color:inherit;border:1.5px solid #3d73b0}
 .dc{padding:4px 20px 16px;overflow-y:auto;display:grid;gap:14px}
 .df{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding:12px 20px 16px;border-top:1px solid var(--line)}
 .df span{flex:1 1 160px;font-size:15px}
@@ -201,9 +210,9 @@ dialog::backdrop{background:rgba(5,14,9,.6)}
 .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 .books button{min-height:44px;border:0;border-radius:10px;background:var(--card);padding:0 2px;font-size:15px}
 .books button.on{background:#27405e;color:#fff;font-weight:700}
+.books button.mid{background:light-dark(#cbdaec,#2b4668);color:var(--ink);font-weight:400}
+.books button.end{background:#3d73b0}
 .books button.read::after{content:"";display:block;width:14px;height:3px;border-radius:2px;background:var(--gold);margin:1px auto 0}
-.rng{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.rng select{min-height:44px;font-size:16px;padding:0 8px}
 .catrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .menu{display:grid;gap:8px}
 .menu button{min-height:50px;border:0;border-radius:12px;background:var(--card);text-align:left;padding:0 16px}

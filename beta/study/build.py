@@ -29,7 +29,8 @@ bootOff();
 (() => {
   const say = m => parent.postMessage({eden: m}, '*'), own = '.today,#myList,#reader,.modal,#guide,#manual,#mybook,input';
   let d = null;
-  addEventListener('pointerdown', e => { d = e.isPrimary && !e.button && !e.target.closest(own) ? {x: e.clientX, y: e.clientY} : null; }, true);
+  /* 마우스: 끄는 만큼 따라 움직인다 */
+  addEventListener('pointerdown', e => { d = e.pointerType === 'mouse' && !e.button && !e.target.closest(own) ? {x: e.clientX, y: e.clientY} : null; }, true);
   addEventListener('pointermove', e => {
     if (!d || !e.isPrimary) return;
     const dx = e.screenX - (d.sx ??= e.screenX), dy = e.clientY - d.y;
@@ -39,6 +40,22 @@ bootOff();
   const end = e => { if (d?.on) { say({drop: e.type === 'pointercancel' ? 0 : e.screenX - d.sx}); addEventListener('click', stop, {capture: true, once: true}); setTimeout(() => removeEventListener('click', stop, true), 50); } d = null; };
   const stop = e => { e.stopPropagation(); e.preventDefault(); };
   addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+  /* 손가락·펜슬: 끄는 동안 이 화면이 움직이면 아이패드에서 좌표가 흔들리고 브라우저 스크롤에 손길을 빼앗긴다.
+     그래서 옆으로 미는 것이 분명해지면 스크롤을 막고, 방향만 한 번 알려 넘긴다. */
+  let t = null;
+  addEventListener('touchstart', e => { const p = e.touches[0]; t = e.touches.length === 1 && !e.target.closest(own) ? {x: p.clientX, y: p.clientY} : null; }, {capture: true, passive: true});
+  addEventListener('touchmove', e => {
+    if (!t || e.touches.length > 1) { t = null; return; }
+    const dx = e.touches[0].clientX - t.x, dy = e.touches[0].clientY - t.y;
+    if (!t.side) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
+      if (Math.abs(dx) <= Math.abs(dy)) { t = null; return; }
+      t.side = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (!t.sent && Math.abs(dx) > 32) { t.sent = true; say({go: dx < 0 ? 1 : -1}); }
+  }, {capture: true, passive: false});
+  for (const k of ['touchend', 'touchcancel']) addEventListener(k, () => { t = null; }, true);
   const r = document.getElementById('reader');
   new MutationObserver(() => say({full: r.classList.contains('on')})).observe(r, {attributes: true, attributeFilter: ['class']});
 })();
