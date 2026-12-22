@@ -193,8 +193,11 @@ dialog::backdrop{background:rgba(5,14,9,.6)}
 .dh [data-back]{margin-left:-12px}
 .dh .plus{background:var(--gold);color:#2a1c00;border-radius:50%}
 .pick{height:min(760px,calc(100% - 24px))}
-.pick .dc{flex:1;align-content:start}
-.hint{margin:0;font-size:15px;color:var(--mute);min-height:1.5em}
+/* 아이폰은 격자 안에서 글이 두 줄로 늘 때 칸 높이를 다시 재지 않아 겹친다 → 블록으로 쌓는다 */
+.pick .dc{flex:1;display:block}
+.pick .dc>*+*{margin-top:12px}
+.hint{margin:0;font-size:15px;color:var(--mute);line-height:1.5;min-height:1.5em}
+.hint.two{min-height:3em}
 .pick .df span{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow-y:auto}
 .picked{min-height:40px;padding:0 12px;border:0;border-radius:999px;background:#27405e;color:#fff;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .picked i{font-style:normal;opacity:.75}
