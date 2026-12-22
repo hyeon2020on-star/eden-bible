@@ -1,0 +1,723 @@
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+const NB = '창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
+const AB = '창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
+const unit = b => b === 18 ? '편' : '장';
+const chapters = b => BIBLE[b].length;
+const verses = (b, c) => BIBLE[b][c - 1].length;
+const TOTAL = 1189;
+
+let toastT;
+function toast(m) {
+  const t = $('#toast');
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+/* ── 저장: 이 기기의 IndexedDB. 연구 하나가 레코드 하나 ── */
+const store = {
+  db: null,
+  open() {
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open('eden-study-beta', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { store.db = r.result; res(); };
+        r.onerror = () => res();
+      } catch (e) { res(); }
+    });
+  },
+  all() {
+    return new Promise(res => {
+      if (!store.db) return res({});
+      const out = {}, r = store.db.transaction('kv').objectStore('kv').openCursor();
+      r.onsuccess = () => { const c = r.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+      r.onerror = () => res(out);
+    });
+  },
+  put(k, v) {
+    if (!store.db) return;
+    const s = store.db.transaction('kv', 'readwrite').objectStore('kv');
+    v === null ? s.delete(k) : s.put(v, k);
+  }
+};
+const dirty = new Set();
+let saveT;
+function save(...keys) {
+  keys.forEach(k => dirty.add(k));
+  clearTimeout(saveT); saveT = setTimeout(flush, 300);
+}
+function flush() {
+  clearTimeout(saveT);
+  for (const k of dirty) store.put(k, k === 'meta' ? meta : studies.find(s => 's:' + s.id === k) || null);
+  dirty.clear();
+}
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => document.hidden && flush());
+
+let meta = {
+  cats: ['인물', '교리', '낱말', '배경과 역사', '설교 준비', '묵상과 적용'],
+  mode: 'study',
+  read: {done: {}, part: {}, times: {}, rounds: []},
+  ui: {split: .46, view: 'both', color: {pen: 0, hl: 0, pc: 0}, width: {pen: 1, hl: 1, pc: 1}}
+};
+let studies = [];
+const saveStudy = s => { s.at = Date.now(); save('s:' + s.id); };
+
+function sample() {
+  const mk = (b, c1, c2, v1, v2, text = '') => ({...newItem({b, c1, c2, v1, v2}), text});
+  return {
+    id: uid(), title: '거듭남이란 무엇인가 (예시)', cat: '교리', at: Date.now(), cur: 0, text: '니고데모의 질문에서 시작해 에스겔의 약속으로 거슬러 올라가 본다.', ink: [],
+    items: [
+      mk(42, 3, 3, 1, 21, '요 3:3 "거듭나다"의 "거듭"(헬라어 아노텐)은 "다시"와 "위로부터" 두 뜻이 있다.\n\n니고데모는 "다시"로 들었고, 예수님은 5절에서 물과 성령으로 설명하신다.\n\n질문: 5절의 "물"은 에스겔 36장 25절과 어떻게 이어지는가?'),
+      mk(25, 36, 36, 22, 31), mk(55, 3, 3, 1, 8)
+    ]
+  };
+}
+
+/* ── 통독 연동: 모든 모드가 함께 쓰는 읽은 장 기록 ── */
+const Reading = {
+  key: (b, c) => b + '_' + c,
+  count: () => Object.keys(meta.read.done).length,
+  isDone: (b, c) => !!meta.read.done[Reading.key(b, c)],
+  times: (b, c) => meta.read.times[Reading.key(b, c)] || 0,
+  /* 읽은 절을 더하고, 장의 모든 절이 모이면 그 장을 읽은 것으로 센다. 반환: 'part' | 'chapter' | 'again' | 'round' */
+  add(b, c, v1, v2) {
+    const r = meta.read, k = Reading.key(b, c), n = verses(b, c), set = new Set(r.part[k]);
+    for (let v = v1; v <= v2; v++) set.add(v);
+    if (set.size < n) { r.part[k] = [...set]; save('meta'); return 'part'; }
+    delete r.part[k];
+    r.times[k] = (r.times[k] || 0) + 1;
+    const again = !!r.done[k];
+    r.done[k] = 1;
+    let out = again ? 'again' : 'chapter';
+    if (Reading.count() >= TOTAL) { r.rounds.push(Date.now()); r.done = {}; r.part = {}; out = 'round'; }
+    save('meta');
+    return out;
+  }
+};
+function paintLife() {
+  const n = Reading.count(), full = meta.read.rounds.length;
+  $('[data-lifeline]').textContent = `평생 완독 ${full}번 · 지금 ${full + 1}독째 ${n.toLocaleString()} / 1,189장`;
+  $('[data-life]').innerHTML = `<span>평생 완독 <b>${full}</b>번</span><span>지금 ${full + 1}독째 <b>${n}</b> / 1,189장</span><div class="bar"><i style="width:${n / TOTAL * 100}%"></i></div>`;
+}
+
+/* ── 모드 넘기기: 스크롤 위치에 맞춰 정육면체처럼 돌린다 ── */
+const MODES = [['book', '권별통독', '#1f4d2b'], ['study', '연구', '#27405e'], ['plan', '통독', '#86540f'], ['table', '읽기표', '#7c3a2d']];
+const deck = $('#deck');
+$('#tabs').innerHTML = MODES.map(([k, n, c]) => `<button data-go="${k}" style="--c:${c}">${n}</button>`).join('');
+let modeNow = -1;
+function cube() {
+  const W = deck.clientWidth, x = deck.scrollLeft / W;
+  $$('.panel').forEach((p, i) => {
+    const t = i - x, f = p.firstElementChild, flat = Math.abs(t) < .002 || Math.abs(t) >= 1 || calm.matches;
+    f.style.transform = flat ? '' : `translateX(${-t * W}px) perspective(${W * 1.6}px) translateZ(${-W / 2}px) rotateY(${t * 90}deg) translateZ(${W / 2}px)`;
+    f.style.setProperty('--shade', flat ? 0 : Math.min(.55, Math.abs(t) * .6));
+  });
+  const m = Math.max(0, Math.min(MODES.length - 1, Math.round(x)));
+  if (m !== modeNow) {
+    modeNow = m;
+    $$('#tabs button').forEach((b, i) => { b.classList.toggle('on', i === m); b.setAttribute('aria-pressed', i === m); });
+  }
+}
+let cubeF = 0, modeT;
+deck.addEventListener('scroll', () => {
+  if (!cubeF) cubeF = requestAnimationFrame(() => { cubeF = 0; cube(); });
+  clearTimeout(modeT);
+  modeT = setTimeout(() => { if (meta.mode !== MODES[modeNow][0]) { meta.mode = MODES[modeNow][0]; save('meta'); } }, 400);
+});
+function goMode(i, quick) {
+  i = Math.max(0, Math.min(MODES.length - 1, i));
+  deck.scrollTo({left: i * deck.clientWidth, behavior: quick || calm.matches ? 'instant' : 'smooth'});
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goMode(MODES.findIndex(m => m[0] === b.dataset.go)); });
+new ResizeObserver(() => { if (modeNow >= 0) goMode(modeNow, true); cube(); }).observe(deck);
+/* 마우스로 끌어 넘기기 (터치는 브라우저 스크롤이 맡는다) */
+{
+  let d = null;
+  deck.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button && !e.target.closest('button')) d = {x: e.clientX, s: deck.scrollLeft, m: modeNow}; });
+  addEventListener('pointermove', e => { if (!d) return; deck.style.scrollSnapType = 'none'; deck.scrollLeft = d.s - (e.clientX - d.x); });
+  addEventListener('pointerup', e => {
+    if (!d) return;
+    const dx = e.clientX - d.x, to = Math.abs(dx) > 60 ? d.m - Math.sign(dx) : d.m;
+    d = null; goMode(to); setTimeout(() => deck.style.scrollSnapType = '', 700);
+  });
+}
+
+/* ── 연구 목록 ── */
+let catNow = '';
+function refOf(it) {
+  const u = unit(it.b), one = it.c1 === it.c2;
+  if (one && (it.v1 > 1 || it.v2 < verses(it.b, it.c1))) return `${AB[it.b]} ${it.c1}:${it.v1}${it.v2 > it.v1 ? '-' + it.v2 : ''}`;
+  return `${AB[it.b]} ${one ? it.c1 : it.c1 + '-' + it.c2}${u}`;
+}
+function labelOf(s, i) {
+  const r = refOf(s.items[i]), same = s.items.map(refOf);
+  const n = same.slice(0, i + 1).filter(x => x === r).length;
+  return n > 1 ? `${r} (${n})` : r;
+}
+function renderList() {
+  paintLife();
+  if (catNow && !meta.cats.includes(catNow)) catNow = '';
+  const cnt = c => studies.filter(s => s.cat === c).length;
+  $('#cats').innerHTML = `<button data-cat="" class="${catNow ? '' : 'on'}">전체 ${studies.length}</button>` +
+    meta.cats.map(c => `<button data-cat="${esc(c)}" class="${c === catNow ? 'on' : ''}">${esc(c)}${cnt(c) ? ' ' + cnt(c) : ''}</button>`).join('') +
+    '<button class="edit" id="editCats">주제 고치기</button>';
+  const list = studies.filter(s => !catNow || s.cat === catNow).sort((a, b) => b.at - a.at);
+  $('#studies').innerHTML = list.map(s => {
+    const memo = s.text || s.items.map(i => i.text).find(Boolean) || '';
+    const refs = s.items.map((_, i) => labelOf(s, i));
+    return `<button class="study" data-id="${s.id}"><small>${esc(s.cat)} · ${new Date(s.at).toLocaleDateString('ko-KR', {month: 'long', day: 'numeric'})}</small><h3>${esc(s.title)}</h3><small>${refs.length ? esc(refs.slice(0, 4).join(', ') + (refs.length > 4 ? ` 외 ${refs.length - 4}곳` : '')) : '아직 불러온 본문이 없습니다'}</small><p>${esc(memo)}</p></button>`;
+  }).join('') || '<p class="empty">이 주제에는 아직 연구가 없습니다. 위의 "새 연구 시작"을 눌러 만들어 보세요.</p>';
+}
+$('#cats').addEventListener('click', e => {
+  if (e.target.closest('#editCats')) return editCats();
+  const b = e.target.closest('[data-cat]');
+  if (b) { catNow = b.dataset.cat; renderList(); }
+});
+$('#studies').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openStudy(b.dataset.id); });
+$('#newStudy').addEventListener('click', newStudy);
+
+/* ── 창 ── */
+const dlg = $('#dlg');
+let onClose = null;
+function sheet(title, body, foot) {
+  dlg.innerHTML = `<div class="dh"><h2>${esc(title)}</h2><button class="ib" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dc">${body}</div>${foot ? `<div class="df">${foot}</div>` : ''}`;
+  dlg.onclick = null; dlg.oninput = null; dlg.onkeydown = null;
+  if (!dlg.open) dlg.showModal();
+}
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close(); });
+dlg.addEventListener('close', () => { const f = onClose; onClose = null; f && f(); });
+function confirmSheet(title, text, yes, fn) {
+  sheet(title, `<p style="margin:0">${esc(text)}</p>`, `<button class="btn ghost" data-x>그대로 두기</button><button class="btn danger" id="yes">${esc(yes)}</button>`);
+  $('#yes').onclick = () => { dlg.close(); fn(); };
+}
+const catOpts = sel => meta.cats.map(c => `<option${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('');
+
+function newStudy() {
+  sheet('새 연구', `<label class="field">연구 제목<input id="nsT" maxlength="60" placeholder="예: 다윗의 회개"></label><label class="field">주제<select id="nsC">${catOpts(catNow)}</select></label>`,
+    '<button class="btn" id="nsGo">본문 고르기</button>');
+  const go = () => {
+    const s = {id: uid(), title: $('#nsT').value.trim() || '제목 없는 연구', cat: $('#nsC').value, at: Date.now(), cur: 0, text: '', ink: [], items: []};
+    studies.push(s); saveStudy(s); dlg.close(); openStudy(s.id); picker();
+  };
+  $('#nsGo').onclick = go;
+  $('#nsT').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
+}
+function editCats() {
+  sheet('연구 주제', `<div class="menu">${meta.cats.map((c, i) => `<div class="catrow field"><input data-i="${i}" value="${esc(c)}" maxlength="14" aria-label="주제 이름"><button class="btn ghost" data-del="${i}" ${meta.cats.length < 2 ? 'disabled' : ''}>지우기</button></div>`).join('')}</div>
+    <div class="quick"><input id="ncat" maxlength="14" placeholder="새 주제 이름" aria-label="새 주제 이름"><button class="btn" id="ncatGo">더하기</button></div>`);
+  onClose = renderList;
+  dlg.onclick = e => {
+    const d = e.target.closest('[data-del]');
+    if (d) {
+      const [c] = meta.cats.splice(+d.dataset.del, 1), moved = studies.filter(s => s.cat === c);
+      moved.forEach(s => { s.cat = meta.cats[0]; save('s:' + s.id); });
+      save('meta'); editCats();
+      if (moved.length) toast(`연구 ${moved.length}개를 "${meta.cats[0]}" 주제로 옮겼습니다`);
+    }
+    if (e.target.closest('#ncatGo')) {
+      const v = $('#ncat').value.trim();
+      if (!v || meta.cats.includes(v)) return toast(v ? '이미 있는 주제입니다' : '주제 이름을 적어 주세요');
+      meta.cats.push(v); save('meta'); editCats();
+    }
+  };
+  $$('#dlg [data-i]').forEach(el => el.onchange = () => {
+    const old = meta.cats[+el.dataset.i], v = el.value.trim();
+    if (!v || meta.cats.includes(v)) { el.value = old; return; }
+    meta.cats[+el.dataset.i] = v;
+    if (catNow === old) catNow = v;
+    studies.filter(s => s.cat === old).forEach(s => { s.cat = v; save('s:' + s.id); });
+    save('meta');
+  });
+}
+
+/* ── 본문 고르기: 창을 닫지 않고 계속 더할 수 있다 ── */
+const newItem = r => ({id: uid(), ...r, text: '', ink: [], marks: [], pos: '', kind: 'type', y: 0});
+function parseRef(q) {
+  const m = q.trim().match(/^([가-힣]+)\s*(\d+)\s*[장편]?\s*(?:(?::\s*(\d+)\s*(?:[-–~]\s*(\d+))?)|(?:[-–~]\s*(\d+)))?\s*[장편절]?$/);
+  if (!m) return null;
+  let b = AB.indexOf(m[1]); if (b < 0) b = NB.indexOf(m[1]);
+  if (b < 0) return null;
+  const c1 = +m[2], c2 = m[5] ? +m[5] : c1;
+  if (c1 < 1 || c2 < c1 || c2 > chapters(b)) return null;
+  const v1 = m[3] ? +m[3] : 1, v2 = m[4] ? +m[4] : m[3] ? v1 : verses(b, c2);
+  if (v1 < 1 || v2 < v1 || v2 > verses(b, c2)) return null;
+  return {b, c1, c2, v1, v2};
+}
+function picker() {
+  let b = -1, sel = new Set(), v1 = 1, v2 = 1;
+  sheet('본문 불러오기', `<form class="quick" id="pq"><input id="pqi" placeholder="바로 적기: 요 3:1-21, 롬 8, 창 1-3" aria-label="본문 바로 적기" autocomplete="off"><button class="btn">담기</button></form><div id="pbooks"></div><div id="pch"></div>`,
+    '<span id="psum"></span><button class="btn ghost" id="padd" disabled>담기</button><button class="btn" id="pend">연구하기</button>');
+  const books = (from, to) => `<div class="books">${AB.slice(from, to).map((a, i) => `<button data-b="${from + i}" title="${NB[from + i]}" class="${from + i === b ? 'on' : ''}">${a}</button>`).join('')}</div>`;
+  const list = [...Array(66).keys()];
+  const draw = () => {
+    $('#pbooks').innerHTML = `<h3>구약</h3>${books(0, 39)}<h3 style="margin-top:12px">신약</h3>${books(39, 66)}`;
+    if (b < 0) { $('#pch').innerHTML = ''; return sum(); }
+    const cs = [...sel], one = cs.length === 1;
+    const opts = (n, s) => [...Array(n).keys()].map(i => `<option${i + 1 === s ? ' selected' : ''}>${i + 1}</option>`).join('');
+    $('#pch').innerHTML = `<h3 style="margin-bottom:8px">${NB[b]} · ${unit(b)}을 여러 개 고를 수 있습니다</h3><div class="books"><button data-all class="${sel.size === chapters(b) ? 'on' : ''}">전체</button>${[...Array(chapters(b)).keys()].map(i => `<button data-c="${i + 1}" class="${sel.has(i + 1) ? 'on' : ''} ${Reading.isDone(b, i + 1) ? 'read' : ''}">${i + 1}</button>`).join('')}</div>` +
+      (one ? `<div class="rng" style="margin-top:12px"><select id="pv1" aria-label="시작 절">${opts(verses(b, cs[0]), v1)}</select>절부터 <select id="pv2" aria-label="끝 절">${opts(verses(b, cs[0]), v2)}</select>절까지</div>` : '');
+    sum();
+  };
+  const groups = () => {
+    const cs = [...sel].sort((x, y) => x - y), out = [];
+    for (const c of cs) { const l = out.at(-1); l && l.c2 === c - 1 ? (l.c2 = c, l.v2 = verses(b, c)) : out.push({b, c1: c, c2: c, v1: 1, v2: verses(b, c)}); }
+    if (cs.length === 1) Object.assign(out[0], {v1, v2});
+    return out;
+  };
+  const sum = () => {
+    $('#padd').disabled = !sel.size;
+    $('#psum').textContent = sel.size ? groups().map(refOf).join(', ') : ST.items.length ? `담은 본문 ${ST.items.length}곳` : '책을 고르고 장을 눌러 주세요';
+  };
+  const add = gs => {
+    if (!gs.length) return;
+    ST.items.push(...gs.map(newItem)); ST.cur = ST.items.length - gs.length; saveStudy(ST);
+    toast(`${gs.map(refOf).join(', ')} 담았습니다. 계속 고르셔도 됩니다`);
+    sel = new Set(); draw(); paintTabs();
+  };
+  onClose = () => showItem(ST.cur);
+  dlg.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.b) { b = +t.dataset.b; sel = new Set(chapters(b) === 1 ? [1] : []); v1 = 1; v2 = verses(b, 1); draw(); $('#pch').scrollIntoView({block: 'nearest'}); }
+    if (t.dataset.c) { const c = +t.dataset.c; sel.has(c) ? sel.delete(c) : sel.add(c); if (sel.size === 1) { v1 = 1; v2 = verses(b, [...sel][0]); } draw(); }
+    if ('all' in t.dataset) { sel = new Set(sel.size === chapters(b) ? [] : [...Array(chapters(b)).keys()].map(i => i + 1)); v1 = 1; v2 = verses(b, 1); draw(); }
+    if (t.id === 'padd') add(groups());
+    if (t.id === 'pend') { if (sel.size) add(groups()); dlg.close(); }
+  };
+  dlg.onchange = e => {
+    if (e.target.id === 'pv1') { v1 = +e.target.value; if (v2 < v1) v2 = v1; draw(); }
+    if (e.target.id === 'pv2') { v2 = +e.target.value; if (v1 > v2) v1 = v2; draw(); }
+  };
+  $('#pq').onsubmit = e => {
+    e.preventDefault();
+    const r = parseRef($('#pqi').value);
+    if (!r) return toast('본문을 찾지 못했습니다. "요 3:1-21"처럼 적어 주세요');
+    $('#pqi').value = ''; add([r]);
+  };
+  draw();
+}
+
+/* ── 연구 화면 ── */
+let ST = null, IT = null, scope = 'item';
+const split = $('#split');
+function openStudy(id) {
+  ST = studies.find(s => s.id === id); if (!ST) return;
+  scope = 'item';
+  $('#wsTitle').value = ST.title;
+  $('#wsCat').innerHTML = catOpts(ST.cat);
+  $('#ws').hidden = false;
+  setView(meta.ui.view); setTool('hand');
+  showItem(ST.cur);
+}
+function closeStudy() {
+  flush(); ST = IT = null; pages = []; $('#book').innerHTML = '';
+  $('#ws').hidden = true; renderList();
+}
+$('#wsBack').onclick = closeStudy;
+$('#wsTitle').oninput = e => { ST.title = e.target.value.trim() || '제목 없는 연구'; saveStudy(ST); };
+$('#wsCat').onchange = e => { ST.cat = e.target.value; saveStudy(ST); };
+$('#addPass').onclick = picker;
+
+function paintTabs() {
+  $('#passTabs').innerHTML = ST.items.map((_, i) => `<button data-i="${i}" class="${i === ST.cur ? 'on' : ''}">${labelOf(ST, i)}</button>` + (i === ST.cur ? '<button class="on more" data-more aria-label="이 본문 메뉴">⋯</button>' : '')).join('');
+  $('#passTabs .on')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+$('#passTabs').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if ('more' in t.dataset) return passMenu();
+  if (+t.dataset.i !== ST.cur) showItem(+t.dataset.i);
+});
+function passMenu() {
+  const i = ST.cur, it = ST.items[i];
+  sheet(labelOf(ST, i), `<div class="menu"><button data-m="again">새 종이로 한 번 더 불러오기</button>${i > 0 ? '<button data-m="left">앞으로 옮기기</button>' : ''}${i < ST.items.length - 1 ? '<button data-m="right">뒤로 옮기기</button>' : ''}<button data-m="del" class="danger">이 본문 빼기</button><button data-m="kill" class="danger">연구 전체 지우기</button></div>`);
+  dlg.onclick = e => {
+    const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
+    if (m === 'kill') return confirmSheet('연구를 지울까요?', `"${ST.title}"의 본문 ${ST.items.length}곳과 필기, 메모가 모두 지워지고 되돌릴 수 없습니다.`, '연구 지우기', () => {
+      const id = ST.id; studies = studies.filter(s => s.id !== id); save('s:' + id); closeStudy(); toast('연구를 지웠습니다');
+    });
+    const del = () => { ST.items.splice(i, 1); saveStudy(ST); showItem(Math.min(i, ST.items.length - 1)); };
+    if (m === 'del') {
+      if (it.text || it.ink.length || it.marks.length) return confirmSheet('이 본문을 뺄까요?', `${labelOf(ST, i)}에 쓴 필기와 메모도 함께 지워지고 되돌릴 수 없습니다.`, '본문 빼기', del);
+      dlg.close(); return del();
+    }
+    dlg.close();
+    if (m === 'again') { const {b, c1, c2, v1, v2} = it; ST.items.splice(i + 1, 0, newItem({b, c1, c2, v1, v2})); saveStudy(ST); showItem(i + 1); toast('같은 본문을 새 종이로 불러왔습니다'); }
+    if (m === 'left' || m === 'right') { const j = i + (m === 'left' ? -1 : 1); [ST.items[i], ST.items[j]] = [ST.items[j], ST.items[i]]; ST.cur = j; saveStudy(ST); paintTabs(); }
+  };
+}
+function showItem(i) {
+  if (!ST) return;
+  ST.cur = Math.max(0, i); IT = ST.items[ST.cur] || null; lastInk = null;
+  save('s:' + ST.id);
+  paintTabs(); pickVerse(null); layoutBook(true); paintMemo();
+}
+
+function setView(v) {
+  meta.ui.view = v; split.dataset.view = v; save('meta');
+  $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+}
+$('#viewSeg').onclick = e => { const v = e.target.dataset.view; if (v) setView(v); };
+const setSplit = r => { meta.ui.split = Math.max(.22, Math.min(.75, r)); split.style.setProperty('--memo', meta.ui.split * 100 + '%'); };
+{
+  const d = $('#divider'); let on = false;
+  d.onpointerdown = e => { on = true; d.setPointerCapture(e.pointerId); };
+  d.onpointermove = e => { if (!on) return; const r = split.getBoundingClientRect(); setSplit(split.dataset.dir === 'col' ? (r.bottom - e.clientY) / r.height : (r.right - e.clientX) / r.width); };
+  d.onpointerup = d.onpointercancel = () => { on = false; save('meta'); };
+  d.onkeydown = e => { const s = {ArrowLeft: .04, ArrowUp: .04, ArrowRight: -.04, ArrowDown: -.04}[e.key]; if (s) { e.preventDefault(); e.stopPropagation(); setSplit(meta.ui.split + s); save('meta'); } };
+}
+let roT;
+new ResizeObserver(() => {
+  if (!ST) return;
+  split.dataset.dir = split.clientWidth < 700 ? 'col' : 'row';
+  clearTimeout(roT); roT = setTimeout(() => { if (ST) { layoutBook(); sizeInk(); } }, 120);
+}).observe(split);
+new ResizeObserver(() => { clearTimeout(roT); roT = setTimeout(() => { if (ST) { layoutBook(); sizeInk(); } }, 120); }).observe($('#bookBox'));
+/* 화면 키보드가 올라오면 그만큼 줄인다 */
+if (window.visualViewport) {
+  const f = () => { const v = visualViewport, w = $('#ws'); if (v.scale > 1.01) return; const kb = innerHeight - v.height > 80; w.style.height = kb ? v.height + 'px' : ''; w.style.top = kb ? v.offsetTop + 'px' : ''; w.style.bottom = kb ? 'auto' : ''; };
+  visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f);
+}
+
+/* ── 본문 쪽: 글은 늘 폭 600으로 짜고 화면에 맞춰 확대·축소한다. 필기는 절에 붙는다 ── */
+const LW = 600, TOP = 18, BOTTOM = 18;
+let pages = [], cur = 0, K = 1, LH = 800, laid = '', blocks = [], blocksFor = '';
+function buildBlocks(it) {
+  const out = [];
+  for (let c = it.c1; c <= it.c2; c++) {
+    const a = c === it.c1 ? it.v1 : 1, z = c === it.c2 ? it.v2 : verses(it.b, c);
+    out.push({k: `${c}|h`, t: 'h', c});
+    for (let v = a; v <= z; v++) out.push({k: `${c}|${v}`, t: 'v', c, v});
+    out.push({k: `${c}|e`, t: 'e', c, a, z});
+  }
+  return out;
+}
+function blockHTML(b) {
+  if (b.t === 'h') return `<div class="blk h">${NB[IT.b]} ${b.c}${unit(IT.b)}</div>`;
+  if (b.t === 'v') return `<div class="blk v" data-k="${b.k}"><b>${b.v}</b>${esc(BIBLE[IT.b][b.c - 1][b.v - 1])}</div>`;
+  const u = unit(IT.b), got = IT.read?.[b.c], part = b.z - b.a + 1 < verses(IT.b, b.c), n = Reading.times(IT.b, b.c);
+  const note = got ? '통독 기록에 더했습니다' + (n > 1 ? ` · 지금까지 ${n}번 읽음` : '') : part ? `이 장의 나머지 절까지 읽으면 1${u}로 셉니다` : Reading.isDone(IT.b, b.c) ? '이번 통독에서 이미 읽은 장입니다. 읽은 횟수만 올라갑니다' : '누르면 1독 기록에 더해집니다';
+  return `<div class="blk e"><button data-read="${b.c}" class="${got ? 'done' : ''}">${got ? '✓ 읽었습니다' : part ? `${b.a}-${b.z}절 읽음` : `${b.c}${u} 읽음`}</button><span>${note}</span></div>`;
+}
+async function loadFonts() {
+  if (!document.fonts) return;
+  const c = new Set('0123456789'); blocks.forEach(b => { if (b.t === 'v') for (const ch of BIBLE[IT.b][b.c - 1][b.v - 1]) c.add(ch); });
+  const t = [...c].join('') + NB[IT.b] + '장편';
+  await Promise.race([Promise.all([document.fonts.load('21px "Gowun Batang"', t), document.fonts.load('bold 25px "Gowun Batang"', NB[IT.b])]), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
+}
+async function layoutBook(fresh) {
+  const box = $('#bookBox'), book = $('#book');
+  if (!IT) {
+    pages = []; laid = blocksFor = ''; book.innerHTML = ''; $('#pgInfo').textContent = '"＋ 본문"을 눌러 성경을 불러오세요';
+    $('#pgPrev').disabled = $('#pgNext').disabled = true; return;
+  }
+  const W = box.clientWidth, H = box.clientHeight;
+  if (W < 50 || H < 50) return;
+  const it = IT;
+  if (blocksFor !== it.id) {
+    blocks = buildBlocks(it); await loadFonts();
+    if (IT !== it) return;
+    const m = document.createElement('div'); m.className = 'measure'; m.innerHTML = blocks.map(blockHTML).join('');
+    document.body.append(m); [...m.children].forEach((e, i) => blocks[i].h = Math.ceil(e.offsetHeight)); m.remove();
+    blocksFor = it.id; laid = '';
+  }
+  const k = Math.min(1.4, W / LW), sig = `${it.id}|${W}|${H}`;
+  if (sig === laid && !fresh) return;
+  laid = sig; K = k;
+  const tallest = Math.max(...blocks.map(b => b.h));
+  LH = Math.max(H / K, tallest + 130);
+  if (LH * K > H + 1) K = H / LH;
+  pages = [{b: []}]; let y = TOP;
+  blocks.forEach((b, i) => {
+    const need = b.t === 'h' && blocks[i + 1] ? b.h + blocks[i + 1].h : b.h;
+    if (pages.at(-1).b.length && y + need > LH - BOTTOM) { pages.push({b: []}); y = TOP; }
+    pages.at(-1).b.push({...b, y}); y += b.h;
+  });
+  book.style.width = LW * K + 'px'; book.style.height = LH * K + 'px'; book.innerHTML = '';
+  const at = pages.findIndex(p => p.b.some(b => b.k === it.pos));
+  cur = Math.max(0, at); act = null; win(); footInfo();
+}
+function win() {
+  pages.forEach((p, i) => {
+    const near = Math.abs(i - cur) <= 1;
+    if (near && !p.el) makePage(p, i);
+    else if (!near && p.el) { p.el.remove(); p.c.width = 0; p.el = p.c = null; }
+    if (p.el) p.el.classList.toggle('turned', i < cur);
+  });
+}
+function makePage(p, i) {
+  const el = document.createElement('div'); el.className = 'page' + (i < cur ? ' turned' : ''); el.style.zIndex = pages.length - i;
+  el.innerHTML = `<div class="sheet" style="transform:scale(${K})">${p.b.map(b => b.t === 'e' ? '<div></div>' : blockHTML(b)).join('')}</div><canvas></canvas><div class="sheet over" style="transform:scale(${K})">${p.b.filter(b => b.t === 'e').map(blockHTML).join('')}</div>`;
+  p.el = el; p.c = el.querySelector('canvas'); p.kind = 'book';
+  [...el.firstChild.children].forEach((e, n) => { e.style.top = p.b[n].y + 'px'; if (p.b[n].k === selK) e.classList.add('sel'); });
+  p.b.filter(b => b.t === 'e').forEach((b, n) => { el.lastChild.children[n].style.top = b.y + 'px'; });
+  const R = Math.min(3, devicePixelRatio || 1);
+  p.R = K * R; p.c.width = Math.round(LW * K * R); p.c.height = Math.round(LH * K * R);
+  $('#book').append(el); paintPage(p);
+}
+function footInfo() {
+  const p = pages[cur], vs = p.b.filter(b => b.t === 'v'), a = vs[0], z = vs.at(-1);
+  const r = !a ? `${AB[IT.b]} ${p.b[0].c}${unit(IT.b)} 끝` : `${AB[IT.b]} ${a.c}:${a.v}${a === z ? '' : ' – ' + (z.c === a.c ? '' : z.c + ':') + z.v}`;
+  $('#pgInfo').textContent = `${r}  ·  ${cur + 1} / ${pages.length}쪽`;
+  $('#pgPrev').disabled = cur === 0; $('#pgNext').disabled = cur === pages.length - 1;
+}
+function goPage(i) {
+  if (!IT || i < 0 || i >= pages.length || i === cur) return;
+  cur = i; IT.pos = pages[i].b[0].k; save('s:' + ST.id); pickVerse(null); footInfo();
+  win();
+}
+$('#pgPrev').onclick = () => goPage(cur - 1);
+$('#pgNext').onclick = () => goPage(cur + 1);
+
+function toggleRead(c) {
+  const b = blocks.find(x => x.t === 'e' && x.c === c), u = unit(IT.b), name = `${NB[IT.b]} ${c}${u}`;
+  if (IT.read?.[c]) return toast('이미 기록했습니다. 다시 읽으실 때는 본문 이름 옆 ⋯에서 한 번 더 불러오세요');
+  (IT.read ??= {})[c] = Date.now();
+  const r = Reading.add(IT.b, c, b.a, b.z);
+  saveStudy(ST);
+  toast({
+    part: `${name} ${b.a}-${b.z}절을 읽었습니다. 나머지 절까지 읽으면 1${u}로 셉니다`,
+    chapter: `${name}을 통독 기록에 더했습니다 · ${Reading.count().toLocaleString()} / 1,189장`,
+    again: `${name}을 ${Reading.times(IT.b, c)}번째 읽었습니다`,
+    round: `성경을 완독하셨습니다! 평생 ${meta.read.rounds.length}번째입니다`
+  }[r]);
+  pages.forEach(p => { if (p.el) { p.el.remove(); p.el = null; } });
+  win();
+}
+
+/* 절 고르기 → 메모에 넣기 */
+let selK = null;
+function pickVerse(k) {
+  selK = k;
+  $$('#book .blk.v').forEach(e => e.classList.toggle('sel', e.dataset.k === k));
+  $('#verseBar').hidden = !k;
+  if (k) $('#verseBar b').textContent = verseText(k)[0];
+}
+function verseText(k) { const [c, v] = k.split('|').map(Number); return [`${AB[IT.b]} ${c}:${v}`, BIBLE[IT.b][c - 1][v - 1]]; }
+$('#verseBar').onclick = async e => {
+  const a = e.target.dataset.act; if (!a) return;
+  const line = verseText(selK).join(' ');
+  if (a === 'copy') { try { await navigator.clipboard.writeText(line); toast('구절을 복사했습니다'); } catch (_) { toast('여기서는 복사할 수 없습니다. "메모에 넣기"를 써 주세요'); } }
+  if (a === 'memo') {
+    const h = memoHost(); h.kind = 'type'; h.text = (h.text ? h.text.replace(/\s*$/, '\n\n') : '') + line + '\n';
+    saveStudy(ST); if (split.dataset.view === 'text') setView('both');
+    paintMemo(); const t = $('#memoText'); t.scrollTop = t.scrollHeight; toast('메모에 넣었습니다');
+  }
+  pickVerse(null);
+};
+
+/* ── 메모 ── */
+const memoHost = () => scope === 'all' || !IT ? ST : IT;
+function paintMemo() {
+  const h = memoHost(), kind = h.kind || 'type';
+  $$('#scopeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.scope === (h === ST ? 'all' : 'item')); if (b.dataset.scope === 'item') b.disabled = !IT; });
+  $$('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+  const t = $('#memoText'); t.hidden = kind !== 'type'; $('#memoInk').hidden = kind !== 'ink';
+  if (t.value !== h.text) t.value = h.text;
+  t.placeholder = h === ST ? '연구 전체를 정리하는 곳입니다. 본문을 바꿔도 그대로 보입니다.' : '이 본문에서 발견한 것, 질문, 적용을 적어 보세요.';
+  if (kind === 'ink') sizeInk();
+}
+$('#scopeSeg').onclick = e => { const v = e.target.dataset.scope; if (v) { scope = v; lastInk = null; paintMemo(); } };
+$('#kindSeg').onclick = e => {
+  const v = e.target.dataset.kind; if (!v) return;
+  memoHost().kind = v; save('s:' + ST.id); paintMemo();
+  if (v === 'ink' && tool === 'hand') setTool('pen');
+};
+$('#memoText').oninput = e => { memoHost().text = e.target.value; saveStudy(ST); };
+
+/* 손글씨 메모: 폭 600, 아래로 끝없이 이어지는 종이. 캔버스는 보이는 만큼만 */
+const ink = {kind: 'memo', c: $('#memoInk canvas'), R: 1, k: 1};
+function sizeInk() {
+  const w = ink.c.clientWidth, h = ink.c.clientHeight; if (!ST || !w || !h || (memoHost().kind !== 'ink')) return;
+  const R = Math.min(3, devicePixelRatio || 1);
+  ink.k = w / LW; ink.R = ink.k * R; ink.h = h / ink.k;
+  if (ink.c.width !== Math.round(w * R) || ink.c.height !== Math.round(h * R)) { ink.c.width = Math.round(w * R); ink.c.height = Math.round(h * R); }
+  paintPage(ink);
+}
+function scrollInk(dy) {
+  const h = memoHost(), end = h.ink.reduce((m, s) => Math.max(m, ...s.pts.map(p => p[1])), 0);
+  h.y = Math.max(0, Math.min(end + ink.h * .3, (h.y || 0) + dy)); paintPage(ink); save('s:' + ST.id);
+}
+$('#inkUp').onclick = () => scrollInk(-ink.h * .6);
+$('#inkDown').onclick = () => { const h = memoHost(); h.y = (h.y || 0) + ink.h * .6; paintPage(ink); save('s:' + ST.id); };
+ink.c.addEventListener('wheel', e => { e.preventDefault(); scrollInk(e.deltaY / ink.k); }, {passive: false});
+
+/* ── 필기 ── */
+const COL = {pen: ['#2a2418', '#c0392b', '#1f5fbf', '#2e7d4f'], hl: ['#ffd84a', '#8fe08a', '#ff9ec4', '#9fd0ff'], pc: ['#b8452f', '#3b6db3', '#4c8a4a', '#5b5550']};
+const WID = {pen: [1.4, 2.4, 4], hl: [12, 20, 30], pc: [2, 3.5, 6]};
+let tool = 'hand', lastDraw = 'pen', act = null, lastInk = null, penSeen = false, penAt = 0;
+function setTool(t) {
+  tool = t; if (COL[t]) lastDraw = t;
+  $$('#tools [data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === t); b.setAttribute('aria-pressed', b.dataset.tool === t); });
+  const d = lastDraw, ui = meta.ui;
+  $('#colors').innerHTML = COL[d].map((c, i) => `<button class="dot ${ui.color[d] === i ? 'on' : ''}" data-col="${i}" style="--d:${c}" aria-label="색 ${i + 1}"><i></i></button>`).join('');
+  $('#widths').innerHTML = WID[d].map((w, i) => `<button class="dot ${ui.width[d] === i ? 'on' : ''}" data-wid="${i}" style="--s:${[6, 11, 17][i]}px" aria-label="굵기 ${i + 1}"><i></i></button>`).join('');
+  if (t !== 'hand') pickVerse(null);
+}
+$('#tools').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tool) setTool(b.dataset.tool);
+  if (b.dataset.col) { meta.ui.color[lastDraw] = +b.dataset.col; save('meta'); setTool(lastDraw); }
+  if (b.dataset.wid) { meta.ui.width[lastDraw] = +b.dataset.wid; save('meta'); setTool(lastDraw); }
+  if (b.id === 'undo') undo();
+});
+/* 되돌리기는 마지막으로 쓴 쪽(본문 또는 메모)에 듣는다 */
+function undo() {
+  const h = lastInk?.host || (IT?.marks.length ? IT : null), list = lastInk?.list || h?.marks;
+  if (!list) return toast('되돌릴 필기가 없습니다');
+  const u = lastInk?.gone;
+  if (u) { list.push(...u); lastInk.gone = null; } else if (!list.pop()) return toast('되돌릴 필기가 없습니다');
+  saveStudy(ST); repaint();
+}
+function repaint() { pages.forEach(p => p.el && paintPage(p)); if (memoHost().kind === 'ink') paintPage(ink); }
+const listOf = p => p.kind === 'memo' ? memoHost().ink : IT.marks;
+/* 한 획이 이 종이에서 놓이는 높이. 이 쪽에 없으면 null */
+function lift(p, s) {
+  if (p.kind === 'memo') return -(memoHost().y || 0);
+  const b = p.b.find(b => b.k === s.k); return b ? b.y : null;
+}
+function paintPage(p) {
+  const x = p.c.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, p.c.width, p.c.height);
+  if (p.kind === 'memo') {
+    x.setTransform(p.R, 0, 0, p.R, 0, 0); x.strokeStyle = '#d9e2ea'; x.lineWidth = 1; x.beginPath();
+    for (let y = 44 - (memoHost().y || 0) % 44; y < p.h; y += 44) { x.moveTo(0, y); x.lineTo(LW, y); }
+    x.stroke();
+  }
+  for (const s of listOf(p)) drawAt(p, x, s);
+}
+function drawAt(p, x, s) {
+  const dy = lift(p, s); if (dy === null) return;
+  x.setTransform(p.R, 0, 0, p.R, 0, dy * p.R); drawStroke(x, s);
+}
+function drawStroke(x, s) {
+  const a = s.pts; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = s.c;
+  if (s.t === 'pc') return drawPencil(x, s);
+  if (s.t === 'hl') {
+    x.globalAlpha = .55; x.lineWidth = s.w; x.beginPath();
+    a.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); if (a.length === 1) x.lineTo(a[0][0] + .1, a[0][1]);
+    x.stroke(); x.globalAlpha = 1; return;
+  }
+  if (a.length === 1) { x.beginPath(); x.arc(a[0][0], a[0][1], s.w / 2, 0, 7); x.fill(); return; }
+  for (let i = 1; i < a.length; i++) { x.lineWidth = s.w * (.55 + a[i][2] * .9); x.beginPath(); x.moveTo(a[i - 1][0], a[i - 1][1]); x.lineTo(a[i][0], a[i][1]); x.stroke(); }
+}
+function drawPencil(x, s) {
+  const a = s.pts; let seed = Math.floor(a[0][0] * 131 + Math.abs(a[0][1]) * 977) >>> 0;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const dot = (px, py, w) => { const n = Math.max(2, Math.round(w * 1.6)); for (let k = 0; k < n; k++) { const r = w * .5 * Math.sqrt(rnd()), th = rnd() * 6.283, z = .5 + rnd() * .7; x.globalAlpha = .16 + rnd() * .5; x.fillRect(px + Math.cos(th) * r - z / 2, py + Math.sin(th) * r - z / 2, z, z); } };
+  if (a.length === 1) dot(a[0][0], a[0][1], s.w);
+  for (let i = 1; i < a.length; i++) {
+    const p = a[i - 1], q = a[i], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .7));
+    for (let j = 0; j < n; j++) dot(p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n, s.w * (.6 + q[2] * .8));
+  }
+  x.globalAlpha = 1;
+}
+/* 종이 위 좌표 (폭 600 기준) */
+function spot(e, p) {
+  const r = p.c.getBoundingClientRect(), k = LW / r.width;
+  return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, e.pressure || .5];
+}
+const r1 = n => Math.round(n * 10) / 10;
+function eraseAt(p, q) {
+  const list = listOf(p), hit = list.filter(s => { const dy = lift(p, s); return dy !== null && s.pts.some(a => Math.hypot(a[0] - q[0], a[1] + dy - q[1]) < 10 + s.w / 2); });
+  if (!hit.length) return;
+  const keep = list.filter(s => !hit.includes(s)); list.length = 0; list.push(...keep); act.gone.push(...hit); paintPage(p);
+}
+const fingers = new Map();
+let snap = null, liveF = 0;
+function paperDown(e, p) {
+  if (e.target.closest('button')) return;
+  if (e.pointerType === 'mouse' && e.button) return;
+  const pen = e.pointerType === 'pen', touch = e.pointerType === 'touch';
+  if (touch) {
+    if (act?.pen || Date.now() - penAt < 500) return;   // 펜을 쓰는 동안 손바닥은 무시
+    fingers.set(e.pointerId, 1);
+    if (fingers.size > 1) { if (act?.s || act?.erase) paintPage(act.p); act = p.kind === 'memo' ? {p, id: e.pointerId, move: true, x: e.clientX, y: e.clientY, y0: memoHost().y || 0, far: 9} : null; return; }
+  }
+  if (pen) { penSeen = true; penAt = Date.now(); fingers.clear(); }
+  if (act && !pen) return;
+  e.preventDefault(); document.activeElement?.blur?.();
+  try { p.c.setPointerCapture(e.pointerId); } catch (_) {}
+  const base = {p, id: e.pointerId, pen, x: e.clientX, y: e.clientY, far: 0};
+  if ((tool === 'hand' && !pen) || (touch && penSeen)) { act = {...base, move: true, y0: p.kind === 'memo' ? memoHost().y || 0 : 0}; return; }
+  const t = pen && e.buttons & 32 ? 'erase' : tool === 'hand' ? lastDraw : tool, q = spot(e, p);
+  if (t === 'erase') { act = {...base, erase: true, gone: []}; eraseAt(p, q); return; }
+  let k = null, dy = 0;
+  if (p.kind === 'memo') dy = -(memoHost().y || 0);
+  else { const b = p.b.find(b => q[1] < b.y + b.h) || p.b.at(-1); k = b.k; dy = b.y; }
+  act = {...base, dy, s: {t, c: COL[t][meta.ui.color[t]], w: WID[t][meta.ui.width[t]], pts: [[r1(q[0]), r1(q[1] - dy), Math.round(q[2] * 100) / 100]], ...(k && {k})}};
+  snap ??= document.createElement('canvas'); snap.width = p.c.width; snap.height = p.c.height; snap.getContext('2d').drawImage(p.c, 0, 0);
+  live();
+}
+function live() {
+  liveF = 0; if (!act?.s) return;
+  const p = act.p, x = p.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, p.c.width, p.c.height); x.drawImage(snap, 0, 0); drawAt(p, x, act.s);
+}
+function paperMove(e) {
+  if (!act || act.id !== e.pointerId) return;
+  if (act.pen) penAt = Date.now();
+  const dx = e.clientX - act.x, dy = e.clientY - act.y; act.far = Math.max(act.far, Math.hypot(dx, dy));
+  if (act.move) { if (act.p.kind === 'memo' && act.far > 8) { memoHost().y = Math.max(0, act.y0 - dy / ink.k); paintPage(ink); } return; }
+  const evs = e.getCoalescedEvents?.() || [];
+  for (const ev of evs.length ? evs : [e]) {
+    const q = spot(ev, act.p);
+    if (act.erase) eraseAt(act.p, q); else act.s.pts.push([r1(q[0]), r1(q[1] - act.dy), Math.round(q[2] * 100) / 100]);
+  }
+  if (act.s && !liveF) liveF = requestAnimationFrame(live);
+}
+function paperUp(e) {
+  fingers.delete(e.pointerId);
+  if (!act || act.id !== e.pointerId) return;
+  const a = act; act = null; if (liveF) { cancelAnimationFrame(liveF); liveF = 0; }
+  if (a.pen) penAt = Date.now();
+  if (a.move) {
+    if (a.p.kind === 'memo') return save('s:' + ST.id);
+    if (e.type === 'pointercancel') return;
+    const dx = e.clientX - a.x, dy = e.clientY - a.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) return goPage(cur - Math.sign(dx));
+    if (a.far < 9) { const q = spot(e, a.p), b = a.p.b.find(b => b.t === 'v' && q[1] >= b.y && q[1] < b.y + b.h); pickVerse(b && b.k !== selK ? b.k : null); }
+    return;
+  }
+  const list = listOf(a.p), host = a.p.kind === 'memo' ? memoHost() : IT;
+  if (a.erase) { if (a.gone.length) { lastInk = {host, list, gone: a.gone}; saveStudy(ST); } return; }
+  if (e.type === 'pointercancel' && !a.pen) return paintPage(a.p);
+  list.push(a.s); lastInk = {host, list}; saveStudy(ST); paintPage(a.p);
+}
+$('#book').addEventListener('pointerdown', e => { const p = pages[cur]; if (p?.el?.contains(e.target)) paperDown(e, p); });
+$('#book').addEventListener('click', e => { const b = e.target.closest('[data-read]'); if (b) toggleRead(+b.dataset.read); });
+ink.c.addEventListener('pointerdown', e => paperDown(e, ink));
+addEventListener('pointermove', paperMove);
+addEventListener('pointerup', paperUp);
+addEventListener('pointercancel', paperUp);
+$('#ws').addEventListener('contextmenu', e => { if (e.target.closest('#book,#memoInk')) e.preventDefault(); });
+
+addEventListener('keydown', e => {
+  if (dlg.open || e.target.closest('input,textarea,select')) return;
+  if (!ST) { if (e.key === 'ArrowRight') goMode(modeNow + 1); if (e.key === 'ArrowLeft') goMode(modeNow - 1); if (/^Arrow(Left|Right)$/.test(e.key)) e.preventDefault(); return; }
+  if (e.key === 'ArrowRight') goPage(cur + 1);
+  if (e.key === 'ArrowLeft') goPage(cur - 1);
+  if (e.key === 'z' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undo(); }
+});
+
+/* ── 시작 ── */
+const loadBible = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
+(async () => {
+  $('[data-lifeline]').textContent = '성경 본문을 불러오는 중입니다';
+  $('#newStudy').disabled = true;
+  const [data] = await Promise.all([
+    store.open().then(store.all),
+    loadBible('bible.js').catch(() => loadBible('../../bible.js'))
+  ]);
+  if (data.meta) meta = {...meta, ...data.meta};
+  studies = Object.entries(data).filter(([k]) => k.startsWith('s:')).map(([, v]) => v);
+  if (!data.meta) { const s = sample(); studies.push(s); save('meta', 's:' + s.id); }
+  setSplit(meta.ui.split);
+  $('#newStudy').disabled = false;
+  renderList();
+  goMode(Math.max(0, MODES.findIndex(m => m[0] === meta.mode)), true); cube();
+  if (!store.db) toast('이 브라우저에서는 저장이 되지 않습니다. 창을 닫으면 내용이 사라집니다');
+})().catch(() => { $('[data-lifeline]').textContent = '성경 본문을 불러오지 못했습니다. 새로 고침해 주세요'; });
