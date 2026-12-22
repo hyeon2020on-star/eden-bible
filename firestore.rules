@@ -10,13 +10,22 @@ service cloud.firestore {
       && request.auth.token.email in adm().get('emails', [])); }
     function approved(h) { return exists(/databases/$(db)/documents/approved/$(h))
       && get(/databases/$(db)/documents/approved/$(h)).data.ok == true; }
+    function myH() { return get(/databases/$(db)/documents/link/$(request.auth.uid)).data.h; }
+    function linked() { return request.auth != null && exists(/databases/$(db)/documents/link/$(request.auth.uid)); }
+    function mem() { return linked() && approved(myH()); }
+    match /link/{uid} { allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.data.h is string; }
     match /meta/admin { allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.resource.data.uid == request.auth.uid;
       allow update: if isOwner() && request.resource.data.uid == resource.data.uid; }
     match /requests/{h} { allow get, create: if request.auth != null; allow list, update, delete: if isOwner(); }
     match /approved/{h} { allow get: if request.auth != null; allow list, write: if isOwner(); }
-    match /progress/{h} { allow get, write: if request.auth != null && approved(h); allow list: if isOwner(); }
+    match /progress/{h} { allow get, write: if request.auth != null && approved(h); allow list: if isOwner() || mem(); }
+    match /notes/{id} { allow get, list: if isOwner() || mem();
+      allow create, update: if mem() && request.resource.data.h == myH() && id == string(request.resource.data.d) + '_' + myH()
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+      allow delete: if isOwner() || (mem() && resource.data.h == myH()); }
     match /users/{h} { allow read, write: if request.auth != null && approved(h);
       match /sk/{p} { allow read, write: if request.auth != null && approved(h); } }
     function gAdmin(g) { return request.auth != null && request.auth.uid == g && isAdmin(); }
@@ -27,7 +36,11 @@ service cloud.firestore {
       allow create, update: if gAdmin(g); allow delete: if isOwner();
       match /requests/{h} { allow get, create: if request.auth != null; allow list, delete: if gAdmin(g) || isOwner(); allow update: if gAdmin(g); }
       match /approved/{h} { allow get: if request.auth != null; allow list, delete: if gAdmin(g) || isOwner(); allow write: if gAdmin(g); }
-      match /progress/{h} { allow get, write: if request.auth != null && gOk(g, h); allow list, delete: if gAdmin(g) || isOwner(); }
+      match /progress/{h} { allow get, write: if request.auth != null && gOk(g, h); allow list: if gAdmin(g) || isOwner() || (linked() && gOk(g, myH())); allow delete: if gAdmin(g) || isOwner(); }
+      match /notes/{id} { allow get, list: if gAdmin(g) || isOwner() || (linked() && gOk(g, myH()));
+        allow create, update: if linked() && gOk(g, myH()) && request.resource.data.h == myH() && id == string(request.resource.data.d) + '_' + myH()
+          && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+        allow delete: if gAdmin(g) || isOwner() || (linked() && gOk(g, myH()) && resource.data.h == myH()); }
       match /users/{h} { allow read, write: if request.auth != null && gOk(g, h); allow delete: if isOwner();
         match /sk/{p} { allow read, write: if request.auth != null && gOk(g, h); } }
     }
