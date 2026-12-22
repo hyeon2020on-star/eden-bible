@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261221234736';
+(function(){const APP_VER='20261222110318';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1813,11 +1813,11 @@ if(e.target.closest('[data-lp]')){const pp=V.at(-1).part,x=XK();let a=0;V.forEac
 if(e.target.closest('[data-home]')){const lp=V.at(-1).part,miss=[...new Set(V.filter((y,i)=>y.part!==lp&&!isCk(i+1)).map(y=>y.part))];if(miss.length){warn(`${miss.map(q=>shortRef(U.parts[q])).join(' · ')} 읽기를 먼저 다 체크해 주세요`);return}if(S.last<V.length){S.last=V.length;save();paintChecks();finishUnit();setTimeout(()=>$('#done').classList.remove('on'),700)}closeReader();window.scrollTo({top:0,behavior:'smooth'});return}if(e.target.closest('[data-nx]')){const pg=pages.find(p=>p.el.contains(e.target)),lv=pg&&pg.v.length?pg.v.at(-1):0;if(lv&&V.slice(0,lv).some((x,i)=>x.part===V[lv-1].part&&!isCk(i+1))){const pp=V[lv-1].part,x=XK();V.forEach((y,i)=>{if(y.part===pp&&i+1<=lv&&!isCk(i+1))x.push(i+1)});ckNorm();save();paintChecks();toast(`${esc(U.parts[V[lv-1].part]||'')} 읽음으로 체크했어요`);if(S.last===V.length)finishUnit()}go(cur+1);return}const b=e.target.closest('.chk');if(!b)return;const n=+b.parentNode.dataset.v;
 if(n>S.last&&XK().includes(n))S.xm[U.key]=XK().filter(v=>v!==n);else{S.last=n<=S.last?n-1:n;ckNorm()}save();paintChecks();
 if(S.last===V.length)finishUnit()});
-function finishUnit(){const fr=[];
+function finishUnit(){const fr=[],pb={};U.segs.forEach(([b])=>{if(!(b in pb))pb[b]=(S.cd[b]||[]).length});
 U.segs.forEach(([b,c,f,t])=>{if(t!==clen(b,c))return;const a=S.cd[b]||(S.cd[b]=[]);if(!a.includes(c))a.push(c);
 if(a.length>=BIBLE[b].length&&!S.bd.includes(b)){S.bd.push(b);(S.bat||(S.bat={}))[b]=ymd(new Date());fr.push(b)}});
 const first=U.n!=null&&!dayDone(U.n);if(U.n!=null&&first)S.dd.push(U.n);
-if(fr.length)S.fresh=(Array.isArray(S.fresh)?S.fresh:[]).concat(fr);save();
+if(fr.length)S.fresh=(Array.isArray(S.fresh)?S.fresh:[]).concat(fr);if(first){const px=Object.keys(pb).map(Number).filter(b=>!S.bd.includes(b)&&(S.cd[b]||[]).length>pb[b]).map(b=>[b,pb[b],(S.cd[b]||[]).length]);if(px.length)S.pfx=px}save();
 if(!first&&!fr.length&&U.n!=null)return;
 let txt=U.n!=null?`${U.n+1}일차 분량을 다 읽었어요.<br>${U.parts.map(esc).join(' · ')}`:`${esc(U.title)}을(를) 다 읽었어요.`;
 if(fr.length)txt+=`<br><b>${fr.map(b=>esc(NB[b])).join(', ')}</b>을(를) 모두 읽었습니다. 동산에 ${fr.map(b=>esc(BOOKS[b][1])).join(', ')} 스티커가 붙습니다.`;
@@ -1873,8 +1873,19 @@ const run=async()=>{await loadFont();if(layout())built=false;if(!built)build();f
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(run))}
 function closeReader(){if(RET){const k=RET;RET=null;save();useUnit(k);save()}$('#reader').classList.remove('on');$('#sets').classList.remove('on');$('#fontp').classList.remove('on');$('#aa').classList.remove('on');$('#gear').classList.remove('on');$('#done').classList.remove('on');document.body.style.overflow='';renderHome();setTimeout(checkTip,1800);
 if(U.n!=null&&dayDone(U.n)&&S.last===V.length){const nd=nextDay();if(nd!==U.n&&!dayDone(nd))useUnit('d'+nd)}
+const px=Array.isArray(S.pfx)?S.pfx:null;if(px){S.pfx=null;save()}
 if(Array.isArray(S.fresh)&&S.fresh.length){const fr=S.fresh;S.fresh=false;save();renderHome();
-scrollTo({top:0,behavior:'smooth'});fxHide=new Set(fr);renderGarden();setTimeout(async()=>{for(const b of fr)await celebrate(b);toast(`${fr.map(b=>NB[b]).join(', ')}을(를) 마쳤습니다 · 동산에 ${fr.map(b=>BOOKS[b][1]).join(', ')}이(가) 깃들었습니다`);setTimeout(()=>openStory(true,fr),1200)},650)}else{save();renderHome();renderGarden()}}
+scrollTo({top:0,behavior:'smooth'});fxHide=new Set(fr);renderGarden();setTimeout(async()=>{if(px)await progFx(px);for(const b of fr)await celebrate(b);toast(`${fr.map(b=>NB[b]).join(', ')}을(를) 마쳤습니다 · 동산에 ${fr.map(b=>BOOKS[b][1]).join(', ')}이(가) 깃들었습니다`);setTimeout(()=>openStory(true,fr),1200)},650)}else{save();renderHome();renderGarden();if(px){scrollTo({top:0,behavior:'smooth'});setTimeout(()=>progFx(px),650)}}}
+function chime(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=chime.ac||(chime.ac=new A());if(ac.state==='suspended')ac.resume();const v=(S.vol==null?.3:S.vol)*.5,t=ac.currentTime;[[1318.5,0],[1975.5,.11]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+1)})}catch(e){}}
+async function progFx(px){let o=$('#pfx');if(!o){o=document.createElement('div');o.id='pfx';document.body.appendChild(o)}
+ for(const [b,a,z] of px.slice(0,3)){const name=BOOKS[b][1],tot=BIBLE[b].length,fl=(POS[name]||[])[3],art=ART[name]?ART[name]():'',A=fl?`<g transform="scale(-1 1)">${art}</g>`:art,u=unit(b);
+  o.innerHTML=`<div class="pfc"><div class="pfk">🎁 스티커 조각 획득</div><svg class="pfs" viewBox="0 0 10 10"><defs><clipPath id="pfxc"><rect id="pfxr"/></clipPath></defs><g class="pfg" filter="url(#stkf)">${A}</g><g clip-path="url(#pfxc)"><g filter="url(#stkf)">${A}</g></g></svg><div class="pfn"><b>${esc(NB[b])}</b> · ${esc(name)} 스티커</div><div class="pfb"><i></i></div><div class="pft"><span id="pfxn">${a}</span> / ${tot}${u} · <span id="pfxp">${Math.round(a/tot*100)}</span>%</div><div class="pfm">${tot-z>0?`앞으로 ${tot-z}${u} 더 읽으면 스티커가 열려요`:''}</div></div>`;
+  const sv=o.querySelector('.pfs');o.classList.add('on');await wait(30);const bb=sv.querySelector('.pfg').getBBox(),pad=Math.max(bb.width,bb.height)*.1;sv.setAttribute('viewBox',`${bb.x-pad} ${bb.y-pad} ${bb.width+pad*2} ${bb.height+pad*2}`);
+  const r=sv.querySelector('#pfxr'),bar=o.querySelector('.pfb i');r.setAttribute('x',bb.x-pad);r.setAttribute('width',bb.width+pad*2);
+  const set=f=>{const h=(bb.height+pad*2)*f;r.setAttribute('y',bb.y-pad+(bb.height+pad*2)-h);r.setAttribute('height',h);bar.style.width=(f*100)+'%'};set(a/tot);
+  await wait(650);chime();const t0=performance.now(),D=1300;await new Promise(res=>{const st=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3),c=a+(z-a)*e;set(c/tot);$('#pfxn').textContent=Math.round(c);$('#pfxp').textContent=Math.round(c/tot*100);if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});
+  o.querySelector('.pfc').classList.add('pop');await new Promise(res=>{const tm=setTimeout(res,1600);o.onclick=()=>{clearTimeout(tm);res()}});o.classList.remove('on');await wait(380)}}
+if(/[?&]demo=prog/.test(location.search)){const iv=setInterval(()=>{const f=document.getElementById('fam');if(document.getElementById('bootc')||document.getElementById('wst')||(f&&f.offsetParent!==null&&getComputedStyle(f).display!=='none'))return;clearInterval(iv);setTimeout(()=>progFx([[6,5,11],[18,6,7],[19,5,6]]),1200)},500)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function celebrate(b){const name=BOOKS[b][1],fx=$('#fx'),card=$('#fxCard'),sv=$('#fxSvg');
 const fl=(POS[name]||[])[3];const art=ART[name]?ART[name]():'';sv.innerHTML=`<g filter="url(#stkf)">${fl?`<g transform="scale(-1 1)">${art}</g>`:art}</g>`;
@@ -2207,6 +2218,10 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#pfx{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:rgba(6,16,10,.55);opacity:0;pointer-events:none;transition:opacity .35s;font-family:"Gowun Dodum",system-ui,sans-serif}#pfx.on{opacity:1;pointer-events:auto}
+#pfx .pfc{width:min(300px,82vw);background:#fffaf0;color:#2c2a22;border-radius:24px;padding:18px 18px 16px;text-align:center;box-shadow:0 14px 44px #0008,0 0 0 3px #e9c46a inset;transform:scale(.85);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}#pfx.on .pfc{transform:scale(1)}#pfx .pfc.pop{animation:pfxPop .5s ease}@keyframes pfxPop{40%{transform:scale(1.06);box-shadow:0 14px 44px #0008,0 0 0 3px #e9c46a inset,0 0 40px 10px rgba(255,214,110,.75)}}
+#pfx .pfk{font-size:13px;color:#a07a1a;font-weight:700;letter-spacing:.5px}#pfx .pfs{width:150px;height:150px;margin:6px auto 2px;display:block}#pfx .pfg{opacity:.18;filter:grayscale(1)}
+#pfx .pfn{font-size:15px;margin:2px 0 8px}#pfx .pfb{height:10px;border-radius:99px;background:#ece4cf;overflow:hidden}#pfx .pfb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7cc35a,#e9c46a)}#pfx .pft{margin-top:8px;font-size:17px;font-weight:700;color:#1f4d2b}#pfx .pfm{margin-top:4px;font-size:13px;color:#6b6352;min-height:1em}
 #vow.vmq{text-align:left;padding-left:0;padding-right:0;text-overflow:clip}#vow.vmq span{transform:translateX(100vw);will-change:transform}
 html,body{overscroll-behavior-y:none}
 #ptr{position:fixed;left:50%;top:8px;z-index:400;transform:translate(-50%,-60px);padding:7px 14px;border-radius:999px;background:rgba(20,40,28,.88);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
