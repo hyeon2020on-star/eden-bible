@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261222201019';
+(function(){const APP_VER='20261222201113';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1890,7 +1890,7 @@ async function progFx(px){let o=$('#pfx');if(!o){o=document.createElement('div')
    await wait(550);const t0=performance.now(),D=950;await new Promise(res=>{const st=now=>{const q=Math.min(1,(now-t0)/D),e=1-Math.pow(1-q,3),sc=1.8-.8*e,rt=(1-e)*-200;ng.style.opacity=Math.min(1,q*3);ng.setAttribute('transform',`translate(${dx*(1-e)} ${dy*(1-e)}) rotate(${rt} ${cx} ${cy}) translate(${cx} ${cy}) scale(${sc}) translate(${-cx} ${-cy})`);if(q<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});
    chime();sv.querySelector('#pfxH').insertAdjacentHTML('beforeend',pc(pk,'pfh pfj'));ng.style.opacity=0;requestAnimationFrame(()=>{bar.style.transition='width .6s ease';bar.style.width=(k/N*100)+'%'});$('#pfxv').textContent=k;$('#pfxp').textContent=Math.round(k/N*100)}
   o.querySelector('.pfc').classList.add('pop');await new Promise(res=>{const tm=setTimeout(res,1800);o.onclick=()=>{clearTimeout(tm);res()}});o.classList.remove('on');await wait(380)}}
-if(/[?&]demo=prog/.test(location.search)){const iv=setInterval(()=>{const f=document.getElementById('fam');if(document.getElementById('bootc')||document.getElementById('wst')||(f&&f.offsetParent!==null&&getComputedStyle(f).display!=='none'))return;clearInterval(iv);setTimeout(()=>progFx([[6]]),1200)},500)}
+if(/[?&]demo=prog/.test(location.search)){let n=0;const iv=setInterval(()=>{n++;const f=document.getElementById('fam'),w=document.getElementById('wst'),busy=document.getElementById('bootc')||(w&&getComputedStyle(w).display!=='none'&&+getComputedStyle(w).opacity>.05)||(f&&f.offsetParent!==null&&getComputedStyle(f).display!=='none');if(busy&&n<40)return;clearInterval(iv);setTimeout(()=>progFx([[6]]),1200)},500)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function celebrate(b){const name=BOOKS[b][1],fx=$('#fx'),card=$('#fxCard'),sv=$('#fxSvg');
 const fl=(POS[name]||[])[3];const art=ART[name]?ART[name]():'';sv.innerHTML=`<g filter="url(#stkf)">${fl?`<g transform="scale(-1 1)">${art}</g>`:art}</g>`;
