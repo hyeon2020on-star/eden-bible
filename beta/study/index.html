@@ -7,7 +7,7 @@
 <meta name="claude:search" content="성경 읽기 앱의 여러 모드를 시험하는 베타 페이지입니다. 권별통독, 연구, 통독, 읽기표 모드를 버튼이나 좌우 밀기로 입체적으로 넘기고, 연구모드에서는 성경 본문을 여러 개 불러와 글자 위에 필기하며 옆 메모란에 타이핑이나 손글씨로 정리합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="study.css">
 </head>
 <body>
@@ -19,21 +19,15 @@
 
 <main id="deck" tabindex="-1">
   <section class="panel" data-mode="table"><div class="face">
-    <div class="band"><h1>읽기표</h1><p>다음 차례에 만들 모드입니다</p></div>
-    <div class="body"><ul class="soon">
-      <li><b>종이 성경으로 읽기</b><span>읽은 장을 표에서 체크</span></li>
-      <li><b>통독 횟수 합산</b><span>모든 모드의 읽은 장을 한곳에</span></li>
-    </ul></div>
+    <div class="draft" inert aria-hidden="true">
+      <div class="band"><h1>읽기표</h1><p>종이 성경으로 읽고, 읽은 장을 눌러 체크합니다</p></div>
+      <div class="body"><div class="chips"><button class="on">구약</button><button>신약</button><button>내 읽기표</button></div><div id="draftTable"></div></div>
+    </div>
     <div class="cover"><h2>읽기표 모드</h2><p>준비 중입니다</p><button class="btn light" data-go="study">연구 모드로 가기</button></div>
   </div></section>
 
   <section class="panel" data-mode="book"><div class="face">
-    <div class="band"><h1>권별통독</h1><p>지금까지 만든 말씀의 동산이 이 자리에 들어옵니다</p></div>
-    <div class="body">
-      <img class="garden" src="garden.jpg" alt="스티커가 가득 붙은 말씀의 동산">
-      <div class="life" data-life></div>
-    </div>
-    <div class="cover"><h2>권별통독 모드</h2><p>준비 중입니다</p><button class="btn light" data-go="study">연구 모드로 가기</button></div>
+    <iframe id="garden" title="말씀의 동산"></iframe>
   </div></section>
 
   <section class="panel" data-mode="study"><div class="face">
@@ -45,14 +39,10 @@
   </div></section>
 
   <section class="panel" data-mode="plan"><div class="face">
-    <div class="band"><h1>통독</h1><p>다음 차례에 만들 모드입니다</p></div>
-    <div class="body"><ul class="soon">
-      <li><b>맥체인</b><span>하루 네 곳을 나란히</span></li>
-      <li><b>90일 통독</b><span>하루 13장 정도</span></li>
-      <li><b>1년 1독</b><span>하루 서너 장</span></li>
-      <li><b>권별 성경통독</b><span>지금 쓰는 147일 읽기표</span></li>
-      <li><b>개인 큐티</b><span>본문과 분량을 직접 정하기</span></li>
-    </ul></div>
+    <div class="draft" inert aria-hidden="true">
+      <div class="band"><h1>통독</h1><p>통독 계획을 여러 개 함께 진행할 수 있습니다</p></div>
+      <div class="body" id="draftPlan"></div>
+    </div>
     <div class="cover"><h2>통독 모드</h2><p>준비 중입니다</p><button class="btn light" data-go="study">연구 모드로 가기</button></div>
   </div></section>
 </main>
@@ -62,11 +52,13 @@
     <button class="ib" id="wsBack" aria-label="연구 목록으로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <input id="wsTitle" aria-label="연구 제목" maxlength="60">
     <button id="wsCat" aria-label="카테고리 고르기"></button>
+    <span id="pno"></span>
+  </div>
+  <div class="wpass"><div id="passTabs"></div><button class="add" id="addPass">＋ 본문</button>
     <div class="seg" id="viewSeg" role="group" aria-label="화면 나누기">
       <button data-view="text">본문</button><button data-view="both">나란히</button><button data-view="memo">메모</button>
     </div>
   </div>
-  <div class="wpass"><div id="passTabs"></div><button class="add" id="addPass">＋ 본문</button></div>
   <div class="wtools" id="tools">
     <button class="ib" data-tool="hand" aria-label="넘기기" title="넘기기"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7c0 4-2.5 7-6 7-3 0-4.6-1.8-6-4.2L3.3 12.6a1.5 1.5 0 012.5-1.6L8 14"/></svg></button>
     <button class="ib" data-tool="pen" aria-label="볼펜" title="볼펜"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
@@ -75,12 +67,33 @@
     <button class="ib" data-tool="erase" aria-label="지우개" title="지우개"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 6 6-6 6H8z"/><path d="M13 19h7"/></svg></button>
     <span class="sep"></span><span id="colors"></span><span class="sep"></span><span id="widths"></span><span class="sep"></span>
     <button class="ib" id="undo" aria-label="되돌리기" title="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/></svg></button>
+    <button class="ib" id="clear" aria-label="이 쪽 필기 모두 지우기" title="이 쪽 필기 모두 지우기"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
   </div>
   <div id="split">
     <div id="textPane">
-      <div id="bookBox"><div id="book"></div></div>
+      <div id="bookBox"><div id="book"></div><div id="fsBadge" aria-hidden="true"></div></div>
       <div id="verseBar" hidden><b></b><button data-act="memo">메모에 넣기</button><button data-act="copy">복사</button><button data-act="close" aria-label="닫기">×</button></div>
-      <div class="foot"><button class="ib" id="pgPrev" aria-label="이전 쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pgInfo"></span><button class="ib" id="pgNext" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="nav">
+        <button class="ib" id="pgPrev" aria-label="이전 쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="navc">
+          <div class="fsq"><button class="qs" data-fs="12" title="작게 12"><i style="font-size:13px">가</i></button><input type="range" id="fsRange" min="10" max="30" step="1" aria-label="글자 크기"><button class="qs" data-fs="24" title="크게 24"><i style="font-size:21px">가</i></button><button class="qs mid" data-fs="19" title="보통 19">보통</button></div>
+          <span id="pgInfo"></span>
+          <div class="nr"><button class="pill" id="aa" aria-label="글자 크기와 글꼴"><b>가</b><span>글자 설정</span></button><button class="pill" id="gear" aria-label="넘김 효과와 소리"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>효과</span></button></div>
+        </div>
+        <button class="ib" id="pgNext" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="pop" id="fontp" hidden>
+        <h3>글자 크기 <b id="fsShow"></b></h3>
+        <div class="row"><input type="range" id="fsRange2" min="10" max="30" step="1" aria-label="글자 크기"><input type="number" id="fsNum" min="10" max="30" inputmode="numeric" aria-label="글자 크기 숫자"></div>
+        <button class="plain" id="fsAuto">화면에 맞춘 기본 크기로</button>
+        <h3>성경 글꼴</h3><div class="opts" data-set="font"><button data-v="batang" style="font-family:'Gowun Batang'">고운바탕</button><button data-v="nanum" style="font-family:'Nanum Myeongjo'">나눔명조</button><button data-v="noto" style="font-family:'Noto Serif KR'">본명조</button><button data-v="dodum" style="font-family:'Gowun Dodum'">고운돋움</button></div>
+        <h3>줄 간격</h3><div class="opts" data-set="lh"><button data-v="tight">좁게</button><button data-v="mid">보통</button><button data-v="loose">넓게</button></div>
+      </div>
+      <div class="pop" id="sets" hidden>
+        <h3>책장 넘김 효과</h3><div class="opts" data-set="flip"><button data-v="curl">책장 넘김</button><button data-v="slide">밀어 넘기기</button><button data-v="none">끄기</button></div>
+        <h3>종이 소리</h3><div class="opts" data-set="snd"><button data-v="0">끄기</button><button data-v="2">펄럭</button><button data-v="3">휙</button><button data-v="4">톡</button><button data-v="5">은은</button></div>
+        <h3>소리 크기 <b id="volN"></b></h3><input type="range" id="volR" min="0" max="100" step="5" aria-label="소리 크기">
+      </div>
     </div>
     <div id="divider" role="separator" aria-label="본문과 메모 크기 조절" tabindex="0"><i></i></div>
     <div id="memoPane">
