@@ -60,7 +60,7 @@ addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => document.hidden && flush());
 
 let meta = {
-  v: 2, cats: [],
+  v: 3, cats: [], untitled: 0,
   mode: 'study',
   read: {done: {}, part: {}, times: {}, rounds: []},
   ui: {split: .46, view: 'both', color: {pen: 0, hl: 0, pc: 0}, width: {pen: 1, hl: 1, pc: 1}}
@@ -107,7 +107,7 @@ function paintLife() {
 }
 
 /* ── 모드 넘기기: 스크롤 위치에 맞춰 정육면체처럼 돌린다 ── */
-const MODES = [['book', '권별통독', '#1f4d2b'], ['study', '연구', '#27405e'], ['plan', '통독', '#86540f'], ['table', '읽기표', '#7c3a2d']];
+const MODES = [['table', '읽기표', '#7c3a2d'], ['book', '권별통독', '#1f4d2b'], ['study', '연구', '#27405e'], ['plan', '통독', '#86540f']];
 const deck = $('#deck');
 $('#tabs').innerHTML = MODES.map(([k, n, c]) => `<button data-go="${k}" style="--c:${c}">${n}</button>`).join('');
 let modeNow = -1;
@@ -210,13 +210,24 @@ function bindCats(sel) {
   $('#cnew').oninput = e => { if (e.target.value.trim()) { sel = ''; paint(); } };
   return () => $('#cnew').value.trim() ? addCat($('#cnew').value) : sel;
 }
+/* 제목을 비워 두면 제목없음 1, 2, 3… 번호는 지워도 다시 쓰지 않는다 */
+const nextUntitled = () => { meta.untitled++; save('meta'); return '제목없음 ' + meta.untitled; };
+/* 새 연구: 본문을 먼저 고르고, 제목과 카테고리는 그다음에 (비워 둘 수 있다) */
 function newStudy() {
-  sheet('새 연구', `<label class="field">연구 제목<input id="nsT" maxlength="60" placeholder="예: 다윗의 회개"></label>${catField(catNow)}`,
-    '<button class="btn" id="nsGo">본문 고르기</button>');
-  const cat = bindCats(catNow);
+  const s = {id: uid(), title: '', cat: catNow, at: Date.now(), cur: 0, text: '', ink: [], items: []};
+  picker(s, () => {
+    if (!s.items.length) return;
+    s.title = nextUntitled(); studies.push(s); saveStudy(s);
+    openStudy(s.id); nameStudy();
+  });
+}
+function nameStudy() {
+  sheet('제목과 카테고리', `<p style="margin:0">비워 두고 시작해도 됩니다. 나중에 연구 화면 위쪽에서 언제든 고칠 수 있습니다.</p><label class="field">연구 제목<input id="nsT" maxlength="60" autocomplete="off" placeholder="${esc(ST.title)}"></label>${catField(ST.cat)}`,
+    '<button class="btn" id="nsGo">연구 시작</button>');
+  const cat = bindCats(ST.cat);
   const go = () => {
-    const s = {id: uid(), title: $('#nsT').value.trim() || '제목 없는 연구', cat: cat(), at: Date.now(), cur: 0, text: '', ink: [], items: []};
-    studies.push(s); saveStudy(s); dlg.close(); openStudy(s.id); picker();
+    const t = $('#nsT').value.trim(); if (t) ST.title = t;
+    ST.cat = cat(); saveStudy(ST); $('#wsTitle').value = ST.title; paintCat(); dlg.close();
   };
   $('#nsGo').onclick = go;
   $('#nsT').onkeydown = $('#cnew').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
@@ -270,10 +281,12 @@ function parseRef(q) {
   if (v1 < 1 || v2 < v1 || v2 > verses(b, c2)) return null;
   return {b, c1, c2, v1, v2};
 }
-function picker() {
+/* s에 본문을 더한다. 창이 닫히면 done을 부른다 */
+function picker(s, done) {
+  const live = s === ST;
   let b = -1, sel = new Set(), v1 = 1, v2 = 1;
   sheet('본문 불러오기', `<form class="quick" id="pq"><input id="pqi" placeholder="바로 적기: 요 3:1-21, 롬 8, 창 1-3" aria-label="본문 바로 적기" autocomplete="off"><button class="btn">담기</button></form><div id="pbooks"></div><div id="pch"></div>`,
-    '<span id="psum"></span><button class="btn ghost" id="padd" disabled>담기</button><button class="btn" id="pend">연구하기</button>');
+    '<span id="psum"></span><button class="btn ghost" id="padd" disabled>담기</button><button class="btn" id="pend">' + (live ? '연구하기' : '다음') + '</button>');
   const books = (from, to) => `<div class="books">${AB.slice(from, to).map((a, i) => `<button data-b="${from + i}" title="${NB[from + i]}" class="${from + i === b ? 'on' : ''}">${a}</button>`).join('')}</div>`;
   const list = [...Array(66).keys()];
   const draw = () => {
@@ -293,15 +306,17 @@ function picker() {
   };
   const sum = () => {
     $('#padd').disabled = !sel.size;
-    $('#psum').textContent = sel.size ? groups().map(refOf).join(', ') : ST.items.length ? `담은 본문 ${ST.items.length}곳` : '책을 고르고 장을 눌러 주세요';
+    $('#pend').disabled = !live && !sel.size && !s.items.length;
+    $('#psum').textContent = sel.size ? groups().map(refOf).join(', ') : s.items.length ? `담은 본문 ${s.items.length}곳` : '책을 고르고 장을 눌러 주세요';
   };
   const add = gs => {
     if (!gs.length) return;
-    ST.items.push(...gs.map(newItem)); ST.cur = ST.items.length - gs.length; saveStudy(ST);
+    s.items.push(...gs.map(newItem));
+    if (live) { s.cur = s.items.length - gs.length; saveStudy(s); paintTabs(); }
     toast(`${gs.map(refOf).join(', ')} 담았습니다. 계속 고르셔도 됩니다`);
-    sel = new Set(); draw(); paintTabs();
+    sel = new Set(); draw();
   };
-  onClose = () => showItem(ST.cur);
+  onClose = done;
   dlg.onclick = e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.b) { b = +t.dataset.b; sel = new Set(chapters(b) === 1 ? [1] : []); v1 = 1; v2 = verses(b, 1); draw(); $('#pch').scrollIntoView({block: 'nearest'}); }
@@ -324,7 +339,7 @@ function picker() {
 }
 
 /* ── 연구 화면 ── */
-let ST = null, IT = null, scope = 'item';
+let ST = null, IT = null, scope = 'item', titleWas = '';
 const split = $('#split');
 function openStudy(id) {
   ST = studies.find(s => s.id === id); if (!ST) return;
@@ -336,13 +351,22 @@ function openStudy(id) {
   showItem(ST.cur);
 }
 function closeStudy() {
+  $('#wsTitle').blur();
   flush(); ST = IT = null; pages = []; $('#book').innerHTML = '';
   $('#ws').hidden = true; renderList();
 }
 $('#wsBack').onclick = closeStudy;
-$('#wsTitle').oninput = e => { ST.title = e.target.value.trim() || '제목 없는 연구'; saveStudy(ST); };
+const UNTITLED = /^제목없음 \d+$/;
+$('#wsTitle').oninput = e => { const t = e.target.value.trim(); if (t) { ST.title = t; saveStudy(ST); } };
+$('#wsTitle').onfocus = e => { titleWas = ST.title; if (UNTITLED.test(titleWas)) e.target.select(); };
+$('#wsTitle').onblur = e => {
+  if (!ST || e.target.value.trim()) return;
+  ST.title = UNTITLED.test(titleWas) ? titleWas : nextUntitled();
+  e.target.value = ST.title; saveStudy(ST);
+};
+$('#wsTitle').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); };
 $('#wsCat').onclick = studyCat;
-$('#addPass').onclick = picker;
+$('#addPass').onclick = () => picker(ST, () => showItem(ST.cur));
 
 function paintTabs() {
   $('#passTabs').innerHTML = ST.items.map((_, i) => `<button data-i="${i}" class="${i === ST.cur ? 'on' : ''}">${labelOf(ST, i)}</button>` + (i === ST.cur ? '<button class="on more" data-more aria-label="이 본문 메뉴">⋯</button>' : '')).join('');
@@ -741,6 +765,10 @@ const loadBible = src => new Promise((ok, no) => { const s = document.createElem
     const old = ['인물', '교리', '낱말', '배경과 역사', '설교 준비', '묵상과 적용'];
     meta.cats = meta.cats.filter(c => !old.includes(c) || studies.some(s => s.cat === c));
     meta.v = 2; save('meta');
+  }
+  if (meta.v < 3) {   // 이름 없이 저장된 연구에 번호를 붙인다
+    studies.filter(s => s.title === '제목 없는 연구').sort((a, b) => a.at - b.at).forEach(s => { s.title = nextUntitled(); save('s:' + s.id); });
+    meta.v = 3; save('meta');
   }
   setSplit(meta.ui.split);
   $('#newStudy').disabled = false;
