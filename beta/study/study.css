@@ -140,13 +140,7 @@ dialog .ib{background:none}
 .old .blk.v{padding-bottom:6px;line-height:38px}
 .old .blk.v p{display:block;word-break:keep-all;text-align:left}
 .old .blk.v b{position:absolute;left:20px}
-.blk.e{padding-top:10px;padding-bottom:6px;color:#6b5434}
-.blk.e>div{padding:6px 6px 6px 16px;border-radius:999px;background:#f3ead6;display:flex;gap:12px;align-items:center;justify-content:space-between}
-.blk.e em{font-style:normal;font-size:16px;line-height:1.3;color:#7d6a4a}
-.blk.e b{display:none}
-.over{pointer-events:none}
-.blk.e button{pointer-events:auto;flex:none;min-height:56px;padding:0 20px;border-radius:999px;border:1.5px solid #1f4d2b;background:#1f4d2b;color:#fff;font-size:20px;line-height:1.3}
-.blk.e button.done{background:none;color:#1f4d2b}
+.blk.e{height:0}
 .page canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;touch-action:none}
 #fsBadge{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:9;background:rgba(10,20,14,.8);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 #fsBadge.on{opacity:1}
@@ -224,7 +218,7 @@ dialog::backdrop{background:rgba(5,14,9,.6)}
 .menu{display:grid;gap:8px}
 .menu button{min-height:50px;border:0;border-radius:12px;background:var(--card);text-align:left;padding:0 16px}
 .menu button.danger{color:light-dark(#a3352a,#f0a196)}
-#toast{position:fixed;z-index:60;left:50%;bottom:76px;transform:translate(-50%,12px);max-width:calc(100% - 32px);background:#14231a;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s}
+#toast{position:fixed;width:max-content;z-index:60;left:50%;bottom:76px;transform:translate(-50%,12px);max-width:calc(100% - 32px);background:#14231a;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 dialog[open]~#toast{bottom:20px}
 
@@ -241,6 +235,10 @@ dialog[open]~#toast{bottom:20px}
   .wpass{padding:0 8px 4px}
   #passTabs button,.add{min-height:36px;padding:0 10px;font-size:14px}
   #viewSeg button{padding:0 7px;min-height:32px;font-size:13px}
+  #passTabs button.on:has(+.more){padding-right:12px}
+  #passTabs button.more{margin-left:-14px;padding:0 9px 0 4px}
+  .add{padding:0 8px}
+  #viewSeg button{padding:0 5px}
   .wtools{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 8px 4px;gap:4px}
   .wtools .ib{width:34px;height:34px;border-radius:10px}
   .wtools .ib svg{width:18px;height:18px}

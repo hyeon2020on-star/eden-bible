@@ -99,6 +99,22 @@ const Reading = {
     return out;
   }
 };
+/* 연구를 시작한 본문은 저절로 읽은 것으로 센다. 본문마다 한 번만 센다 */
+function readItems(s) {
+  const fresh = []; let round = false;
+  for (const it of s.items) {
+    let any = false; it.read ??= {};
+    for (let c = it.c1; c <= it.c2; c++) {
+      if (it.read[c]) continue;
+      it.read[c] = Date.now(); any = true;
+      if (Reading.add(it.b, c, c === it.c1 ? it.v1 : 1, c === it.c2 ? it.v2 : verses(it.b, c)) === 'round') round = true;
+    }
+    if (any) fresh.push(refOf(it));
+  }
+  if (!fresh.length) return;
+  save('s:' + s.id);
+  toast(round ? `성경을 완독하셨습니다! 평생 ${meta.read.rounds.length}번째입니다` : `읽기 기록에 더했습니다: ${fresh.slice(0, 3).join(', ')}${fresh.length > 3 ? ` 외 ${fresh.length - 3}곳` : ''} · 지금 ${meta.read.rounds.length + 1}독째 ${Reading.count().toLocaleString()} / 1,189장`);
+}
 function paintLife() {
   const n = Reading.count(), full = meta.read.rounds.length;
   $('[data-lifeline]').textContent = `평생 완독 ${full}번 · 지금 ${full + 1}독째 ${n.toLocaleString()} / 1,189장`;
@@ -251,7 +267,7 @@ function newStudy() {
   });
 }
 function nameStudy() {
-  sheet('제목과 카테고리', `<p style="margin:0">비워 두고 시작해도 됩니다. 나중에 연구 화면 위쪽에서 언제든 고칠 수 있습니다.</p><label class="field">연구 제목<input id="nsT" maxlength="60" autocomplete="off" placeholder="${esc(ST.title)}"></label>${catField(ST.cat)}`,
+  sheet('제목과 카테고리', `<p style="margin:0">비워 두고 시작해도 됩니다. 나중에 연구 화면 위쪽에서 언제든 고칠 수 있습니다.</p><p class="hint">고른 본문은 읽기 기록에 저절로 더했습니다. 한 장의 절이 다 모이면 1장으로 셉니다 · 지금 ${meta.read.rounds.length + 1}독째 ${Reading.count().toLocaleString()} / 1,189장</p><label class="field">연구 제목<input id="nsT" maxlength="60" autocomplete="off" placeholder="${esc(ST.title)}"></label>${catField(ST.cat)}`,
     '<button class="btn" id="nsGo">연구 시작</button>');
   const cat = bindCats(ST.cat);
   const go = () => {
@@ -369,7 +385,7 @@ function picker(s, done) {
       if (l && l.b === p.b && l.c2 === p.c1 - 1 && whole(l) && whole(p)) Object.assign(l, {c2: p.c2, v2: p.v2}); else out.push({...p});
     }
     s.items.push(...out.map(newItem));
-    if (live) { s.cur = s.items.length - out.length; saveStudy(s); paintTabs(); }
+    if (live) { s.cur = s.items.length - out.length; saveStudy(s); paintTabs(); readItems(s); }
     dlg.close();
   };
   const openVerses = k => {
@@ -425,7 +441,7 @@ function openStudy(id) {
   paintCat();
   $('#ws').hidden = false;
   setView(meta.ui[viewKey()]); setTool('hand'); closePops();
-  showItem(ST.cur);
+  showItem(ST.cur); readItems(ST);
 }
 function closeStudy() {
   $('#wsTitle').blur();
@@ -468,7 +484,7 @@ function passMenu() {
       dlg.close(); return del();
     }
     dlg.close();
-    if (m === 'again') { const {b, c1, c2, v1, v2} = it; ST.items.splice(i + 1, 0, newItem({b, c1, c2, v1, v2})); saveStudy(ST); showItem(i + 1); toast('같은 본문을 새 종이로 불러왔습니다'); }
+    if (m === 'again') { const {b, c1, c2, v1, v2} = it; ST.items.splice(i + 1, 0, newItem({b, c1, c2, v1, v2})); saveStudy(ST); showItem(i + 1); readItems(ST); }
     if (m === 'left' || m === 'right') { const j = i + (m === 'left' ? -1 : 1); [ST.items[i], ST.items[j]] = [ST.items[j], ST.items[i]]; ST.cur = j; saveStudy(ST); paintTabs(); }
   };
 }
@@ -551,9 +567,7 @@ function blockHTML(b) {
   const u = unit(IT.b);
   if (b.t === 'h') return b.top ? `<div class="blk h top"><div><small>연구 본문</small><span data-t>${titleOf(IT)}</span></div></div>` : `<div class="blk h"><span data-t>${NB[IT.b]} ${b.c}${u}</span></div>`;
   if (b.t === 'v') return `<div class="blk v" data-k="${b.k}"><p><b>${b.v}</b><span data-t>${esc(BIBLE[IT.b][b.c - 1][b.v - 1])}</span></p></div>`;
-  const got = IT.read?.[b.c], part = b.z - b.a + 1 < verses(IT.b, b.c), n = Reading.times(IT.b, b.c), name = part ? `${b.a}–${b.z}절` : `${b.c}${u}`;
-  const note = got ? '통독 기록에 더했습니다' + (n > 1 ? ` · 지금까지 ${n}번 읽음` : '') : part ? `이 장의 나머지 절까지 읽으면 1${u}로 셉니다` : Reading.isDone(IT.b, b.c) ? '이번 통독에서 이미 읽은 장입니다. 읽은 횟수만 올라갑니다' : '누르면 통독 기록에 더해집니다';
-  return `<div class="blk e"><div><b>${NB[IT.b]} ${part ? b.c + ':' + b.a + '–' + b.z : name} 끝</b><em>${note}</em><button data-read="${b.c}" class="${got ? 'done' : ''}">✓ ${got ? '읽었습니다' : name + ' 읽음 체크'}</button></div></div>`;
+  return '<div class="blk e"></div>';   // 장의 끝: 보이지 않지만 본문 아래 빈자리에 쓴 필기가 여기에 붙는다
 }
 async function loadFonts() {
   if (!document.fonts) return;
@@ -682,10 +696,9 @@ function win() {
 }
 function makePage(p, i) {
   const el = document.createElement('div'); el.className = 'page' + (i < cur ? ' turned' : ''); el.style.zIndex = pages.length - i;
-  el.innerHTML = `<div class="sheet" style="transform:scale(${K * shown})">${p.b.map(b => b.t === 'e' ? '<div></div>' : blockHTML(b)).join('')}</div><canvas></canvas><div class="sheet over" style="transform:scale(${K * shown})">${p.b.filter(b => b.t === 'e').map(blockHTML).join('')}</div><div class="ph">${headOf(p)}</div><div class="pf">${i + 1} / ${pages.length}</div><div class="shade"></div>`;
+  el.innerHTML = `<div class="sheet" style="transform:scale(${K * shown})">${p.b.map(blockHTML).join('')}</div><canvas></canvas><div class="ph">${headOf(p)}</div><div class="pf">${i + 1} / ${pages.length}</div><div class="shade"></div>`;
   p.el = el; p.c = el.querySelector('canvas'); p.kind = 'book';
   [...el.firstChild.children].forEach((e, n) => { e.style.top = p.b[n].y + 'px'; if (p.b[n].k === selK) e.classList.add('sel'); });
-  p.b.filter(b => b.t === 'e').forEach((b, n) => { el.querySelector('.over').children[n].style.top = b.y + 'px'; });
   $('#book').append(el); sharpen(p, i === cur ? shown : 1);
 }
 /* 필기 그림판의 촘촘함: 확대한 만큼 다시 그려 흐려지지 않게 한다 (아이폰의 그림판 한도를 넘지 않는 만큼) */
@@ -753,22 +766,6 @@ function goPage(i) {
 }
 $('#pgPrev').onclick = () => goPage(cur - 1);
 $('#pgNext').onclick = () => goPage(cur + 1);
-
-function toggleRead(c) {
-  const b = blocks.find(x => x.t === 'e' && x.c === c), u = unit(IT.b), name = `${NB[IT.b]} ${c}${u}`;
-  if (IT.read?.[c]) return toast('이미 기록했습니다. 다시 읽으실 때는 본문 이름 옆 ⋯에서 한 번 더 불러오세요');
-  (IT.read ??= {})[c] = Date.now();
-  const r = Reading.add(IT.b, c, b.a, b.z);
-  saveStudy(ST);
-  toast({
-    part: `${name} ${b.a}-${b.z}절을 읽었습니다. 나머지 절까지 읽으면 1${u}로 셉니다`,
-    chapter: `${name}을 통독 기록에 더했습니다 · ${Reading.count().toLocaleString()} / 1,189장`,
-    again: `${name}을 ${Reading.times(IT.b, c)}번째 읽었습니다`,
-    round: `성경을 완독하셨습니다! 평생 ${meta.read.rounds.length}번째입니다`
-  }[r]);
-  pages.forEach(p => { if (p.el) { p.el.remove(); p.el = null; } });
-  win();
-}
 
 /* 절 고르기 → 메모에 넣기 */
 let selK = null;
@@ -1047,7 +1044,6 @@ function paperUp(e) {
   list.push(a.s); lastInk = {host, list}; lastMark = {s: a.s, p: a.p, at: Date.now()}; saveStudy(ST); paintPage(a.p);
 }
 $('#book').addEventListener('pointerdown', e => { const p = pages[cur]; if (p?.el?.contains(e.target)) paperDown(e, p); });
-$('#book').addEventListener('click', e => { const b = e.target.closest('[data-read]'); if (b) toggleRead(+b.dataset.read); });
 ink.c.addEventListener('pointerdown', e => paperDown(e, ink));
 addEventListener('pointermove', paperMove);
 addEventListener('pointerup', paperUp);
