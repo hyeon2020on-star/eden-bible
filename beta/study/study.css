@@ -143,8 +143,14 @@ dialog .ib{background:none}
 .blk.e{height:0}
 /* A4 노트 */
 #book .a4{width:1000px;height:1414px}
-.a4:first-child{background:linear-gradient(#e6dfcd 1.6px,transparent 1.6px) 0 0/30px 30px,linear-gradient(90deg,#e6dfcd 1.6px,transparent 1.6px) 0 0/30px 30px}
-.pn{position:absolute;left:0;top:0;width:var(--lw);transform-origin:0 0;background:#fff;box-shadow:0 2px 10px rgba(60,45,15,.18)}
+.a4:first-child{background:#fffefa}
+.fv{position:absolute;width:1.6px;background:#d5ccb6}
+.fm{position:absolute;padding:8px 4px 0;font:15px/1.4 "Gowun Dodum",sans-serif;color:#7b7464}
+.fm b{font-size:21px;margin-right:10px;color:var(--fc)}
+.fm.o{--fc:#1f5fbf}.fm.i{--fc:#a3352a}.fm.p{--fc:#2f6b45}.fm:is(.o,.i,.p){border-top:4px solid var(--fc)}
+.fm.main{--fc:#2a2418;border:2px solid #2a2418;border-radius:14px;padding:8px 14px}
+.fm.low{border-top:1.6px dashed #d5ccb6;color:#a59d8b}
+.pn{position:absolute;left:0;top:0;width:var(--lw);transform-origin:0 0;}
 .pn .blk.top{font-size:24px}
 .tbs{pointer-events:none}
 .grip,.txb .mv,.txb .rs,.txb .rm{display:none}
@@ -159,6 +165,7 @@ dialog .ib{background:none}
 .txb:focus-within .rs{display:block;right:-9px;top:0;bottom:0;width:18px;cursor:ew-resize;background:linear-gradient(#1f4d2b,#1f4d2b) center/4px 26px no-repeat}
 .txb:focus-within .rm{display:block;right:-14px;top:-32px;width:30px;height:30px;border:0;border-radius:50%;background:#a3352a;color:#fff;font:700 18px/30px sans-serif;padding:0}
 #ws:not(:has([data-view=note]#split)) [data-tool=text]{display:none}
+#split[data-view=note] #zoomOff{top:auto;bottom:64px}
 #split[data-view=note] .onlybook{display:none}
 .onlybook{display:grid;gap:10px}
 #pgNext .a,#pgNext.add1 .n{display:none}#pgNext.add1 .a{display:block}
