@@ -144,19 +144,20 @@ dialog .ib{background:none}
 /* A4 노트 */
 #book .a4{width:1000px;height:1414px}
 .a4:first-child{background:#fffefa}
-.fv{position:absolute;width:1.6px;background:#d5ccb6}
-.fm{position:absolute;padding:8px 4px 0;font:15px/1.4 "Gowun Dodum",sans-serif;color:#7b7464}
-.fm b{font-size:21px;margin-right:10px;color:var(--fc)}
-.fm.o{--fc:#1f5fbf}.fm.i{--fc:#a3352a}.fm.p{--fc:#2f6b45}.fm:is(.o,.i,.p){border-top:4px solid var(--fc)}
-.fm.main{--fc:#2a2418;border:2px solid #2a2418;border-radius:14px;padding:8px 14px}
-.fm.low{border-top:1.6px dashed #d5ccb6;color:#a59d8b}
+.fm{position:absolute;padding:13px 14px;border-radius:16px;background:var(--fb);color:var(--fc);font-family:"Gowun Dodum",sans-serif}
+.fm b{display:block;font:700 18px/1.3 "Gowun Batang",serif;letter-spacing:.02em}
+.fm ul{list-style:none;margin:7px 0 0;padding:0;font-size:11px;line-height:1.75;color:#59615f;opacity:.55;white-space:nowrap}
+.fm.main{--fb:linear-gradient(120deg,#fdf1dc,#fbe9e2);--fc:#7d4a35}
+.fm.o{--fb:#eaf4f6;--fc:#27606e}.fm.i{--fb:#f1eff8;--fc:#574f86}.fm.p{--fb:#ecf5ec;--fc:#3b6a4c}
+.fm.out{--fb:#fffefa;--fc:#4a4f4c;box-shadow:inset 0 0 0 1.2px #dcdad2}
+.fm.low{--fb:none;border-radius:0;border-top:1.4px dashed #ddd6c6;padding:8px 2px;font-size:13px;color:#a59d8b}
 .pn{position:absolute;left:0;top:0;width:var(--lw);transform-origin:0 0;}
 .pn .blk.top{font-size:24px}
 .tbs{pointer-events:none}
 .grip,.txb .mv,.txb .rs,.txb .rm{display:none}
 [data-tool=hand] .grip{display:grid;place-items:center;position:absolute;width:34px;height:34px;border-radius:50%;background:#1f4d2b;color:#fff;pointer-events:auto;touch-action:none;cursor:nwse-resize}
 .grip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.txb{position:absolute;border-radius:6px;font-family:"Gowun Dodum",sans-serif;font-size:20px;line-height:1.5}
+.txb{position:absolute;border-radius:6px;font-family:"Gowun Dodum",sans-serif;font-size:17px;line-height:1.5}
 .tx{min-height:30px;padding:0 6px;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}
 :is([data-tool=hand],[data-tool=text]) .txb{pointer-events:auto}
 :is([data-tool=hand],[data-tool=text]) .txb:is(:hover,:focus-within){box-shadow:0 0 0 1.5px #7ba389}

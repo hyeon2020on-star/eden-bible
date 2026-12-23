@@ -60,7 +60,7 @@ addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => document.hidden && flush());
 
 let meta = {
-  v: 8, cats: [], untitled: 0,
+  v: 9, cats: [], untitled: 0,
   read: {done: {}, part: {}, times: {}, rounds: []},
   ui: {split: null, fs: 'auto', view: 'note', viewS: 'note', fit_phone: 10, fit_pad: 15, fit_pc: 15, color: {pen: 0, hl: 0, pc: 0}, width: {pen: 1, hl: 2, pc: 1}, font: 'batang', lh: 'mid', flip: 'curl', snd: 3, vol: 30}
 };
@@ -68,7 +68,7 @@ let studies = [];
 const saveStudy = s => { s.at = Date.now(); save('s:' + s.id); };
 
 function sample() {
-  const mk = (b, c1, c2, v1, v2, text = '') => ({...newItem({b, c1, c2, v1, v2}), text, boxes: text ? [{id: uid(), sh: 0, x: 536, y: 232, w: 436, t: text, c: '#1f5fbf'}] : []});
+  const mk = (b, c1, c2, v1, v2, text = '') => ({...newItem({b, c1, c2, v1, v2}), text, boxes: text ? [{id: uid(), sh: 0, x: 608, y: 184, w: 180, t: text, c: '#1f5fbf'}] : []});
   return {
     id: uid(), title: '거듭남이란 무엇인가 (예시)', cat: '', at: Date.now(), cur: 0, text: '니고데모의 질문에서 시작해 에스겔의 약속으로 거슬러 올라가 본다.', ink: [],
     items: [
@@ -764,7 +764,7 @@ $('#bookBox').addEventListener('wheel', e => {
 /* ── 노트: A4 세로 종이 왼쪽 위에 본문을 놓고 둘레에 자유롭게 쓴다 ──
    종이는 폭 1000 × 높이 1414의 고정된 자리이고, 화면에는 K배로 보인다. 그래서 어느 기기에서나 같은 모양이다.
    본문 안에 그은 획은 절에 붙어(k) 다른 보기와 함께 쓰이고, 밖으로 나간 획은 종이(sh: 몇 번째 장)에 남는다. */
-const A4 = {w: 1000, h: 1414, x: 24, y: 24, lw: 680, ml: 84, mr: 20, nw: 480, top: 12};   // ml: 문단 나누기를 표시할 본문 왼쪽 여백
+const A4 = {w: 1000, h: 1414, x: 24, y: 24, lw: 680, ml: 84, mr: 20, nw: 450, top: 12};   // ml: 문단 나누기를 표시할 본문 왼쪽 여백
 const isNote = () => split.dataset.view === 'note';
 const canPan = () => isNote() || zoom.z > 1;
 const panelW = it => it.nw || A4.nw, panelK = () => panelW(IT) / A4.lw;
@@ -792,17 +792,27 @@ function noteHTML(p) {
   return `<div class="sheet a4" style="transform:scale(${K * shown})"><div class="form">${formHTML(p)}</div>${p.b.length ? `<div class="pn" style="height:${p.bottom}px;transform:translate(${A4.x}px,${A4.y}px) scale(${s})">${p.b.map(blockHTML).join('')}</div>` : ''}</div><canvas></canvas>` +
     `<div class="sheet a4 tbs" style="transform:scale(${K * shown})">${boxes.map(boxHTML).join('')}${p.b.length ? `<div class="grip" role="button" aria-label="본문 크기 조절" style="${gripAt(p)}"><svg viewBox="0 0 24 24"><path d="M9 19h10V9M19 19L8 8"/></svg></div>` : ''}</div>${pages.length > 1 ? `<div class="pf">${p.i + 1} / ${pages.length}</div>` : ''}<div class="shade"></div>`;
 }
-/* 폼: 왼쪽은 본문, 오른쪽은 메인 아이디어 · 관찰 · 해석 · 적용. 더한 빈 종이에는 아무것도 없다 */
-const FORM = [['관찰', '무엇이 쓰여 있는가', 'o', .36], ['해석', '무슨 뜻인가', 'i', .34], ['적용', '어떻게 살 것인가', 'p', .3]];
+/* 폼: 왼쪽은 본문, 가운데는 메인 아이디어 · 관찰 · 해석 · 적용, 오른쪽 1/3은 설교 개요.
+   칸마다 귀납적 성경연구의 물음을 흐리게 적어 둔다. 더한 빈 종이에는 아무것도 없다 */
+const FORM = [
+  ['main', '메인 아이디어', ['무엇에 대한 말씀인가', '그것을 무엇이라 하는가', '→ 한 문장으로']],
+  ['o', '관찰', ['누가 · 언제 · 어디서', '무엇을 · 어떻게 · 왜', '반복되는 말', '비교와 대조', '원인과 결과', '이어 주는 말', '명령과 약속', '글의 갈래와 분위기']],
+  ['i', '해석', ['앞뒤 문맥', '낱말의 뜻', '역사와 문화 배경', '저자가 말하려는 뜻', '첫 독자에게 준 뜻', '다른 성경과 견주기', '그리스도와의 연결']],
+  ['p', '적용', ['믿을 진리', '버릴 죄', '따를 본', '순종할 명령', '붙들 약속', '드릴 기도', '누구와 · 언제 · 무엇을']]
+];
+const GUIDE = 118;   // 안내 글이 차지하는 폭
+/* 칸들의 자리 [{c, x, y, w, h}] */
+function formRects(p) {
+  if (!p.b.length) return [];
+  const gap = 12, x = A4.x + panelW(IT) + 16, all = A4.w - A4.x - x, side = Math.round((all - gap) / 3), w = all - gap - side, end = A4.h - A4.y, out = [];
+  let y = A4.y; if (p.i === 0) { out.push({c: 'main', x, y, w, h: 132}); y += 132 + gap; }
+  const room = end - y - gap * 2; for (const [c, k] of [['o', .37], ['i', .34], ['p', .29]]) { const h = Math.round(room * k); out.push({c, x, y, w, h}); y += h + gap; }
+  out.push({c: 'out', x: x + w + gap, y: A4.y, w: side, h: end - A4.y}); return out;
+}
 function formHTML(p) {
-  if (!p.b.length) return '';
-  const x = A4.x + panelW(IT) + 12, l = x + 16, w = A4.w - A4.x - l, end = A4.h - A4.y, low = A4.y + p.bottom * panelK();
-  let y = A4.y, h = `<i class="fv" style="left:${x}px;top:${A4.y}px;height:${end - A4.y}px"></i>`;
-  if (p.i === 0) { h += `<div class="fm main" style="left:${l}px;top:${y}px;width:${w}px;height:130px"><b>메인 아이디어</b></div>`; y += 154; }
-  const room = end - y;
-  for (const [n, q, c, part] of FORM) { h += `<div class="fm ${c}" style="left:${l}px;top:${y}px;width:${w}px"><b>${n}</b><span>${q}</span></div>`; y += room * part; }
-  if (end - low > 110) h += `<div class="fm low" style="left:${A4.x}px;top:${low + 8}px;width:${panelW(IT)}px"><span>본문 아래 메모</span></div>`;
-  return h;
+  const low = A4.y + p.bottom * panelK();
+  return formRects(p).map(({c, x, y, w, h}) => { const f = FORM.find(f => f[0] === c); return `<div class="fm ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${f ? f[1] : '설교 개요'}</b>${f ? `<ul>${f[2].map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`; }).join('') +
+    (p.b.length && A4.h - A4.y - low > 110 ? `<div class="fm low" style="left:${A4.x + 8}px;top:${low + 8}px;width:${panelW(IT) - 16}px">본문 아래 메모</div>` : '');
 }
 const gripAt = p => `left:${A4.x + panelW(IT) - 17}px;top:${A4.y + p.bottom * panelK() - 17}px`;
 const toPanel = q => [(q[0] - A4.x) / panelK(), (q[1] - A4.y) / panelK()];
@@ -829,7 +839,8 @@ const boxHTML = t => `<div class="txb" data-id="${t.id}" style="left:${t.x}px;to
 const editing = () => document.activeElement?.closest?.('.txb');
 function addBox(p, x, y, text = '') {
   const t = {id: uid(), sh: p.i, x: Math.round(Math.min(x, A4.w - 160)), y: Math.round(Math.min(y, A4.h - 50)), t: text, c: COL.pen[meta.ui.color.pen]};
-  t.w = Math.round(Math.min(420, A4.w - 20 - t.x)); (IT.boxes ??= []).push(t);
+  const cell = formRects(p).find(q => t.x >= q.x && t.x < q.x + q.w && t.y >= q.y && t.y < q.y + q.h);   // 칸 안에서는 칸 폭에 맞춘다
+  t.w = Math.round(cell && cell.x + cell.w - 8 - t.x > 90 ? cell.x + cell.w - 8 - t.x : Math.min(420, A4.w - 20 - t.x)); (IT.boxes ??= []).push(t);
   p.el.querySelector('.tbs').insertAdjacentHTML('beforeend', boxHTML(t));
   if (text) return saveStudy(ST);
   p.el.querySelector('.tbs').lastElementChild.querySelector('.tx').focus({preventScroll: true});
@@ -859,7 +870,7 @@ $('#book').addEventListener('pointerdown', e => {
     const dx = (e.clientX - a.x) / u, dy = (e.clientY - a.y) / u;
     if (h.className === 'mv') { t.x = Math.round(Math.max(0, Math.min(A4.w - 60, a.bx + dx))); t.y = Math.round(Math.max(0, Math.min(A4.h - 30, a.by + dy))); el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; }
     else if (t) { t.w = Math.round(Math.max(90, Math.min(A4.w - t.x, a.w + dx))); el.style.width = t.w + 'px'; }
-    else { IT.nw = Math.round(Math.max(300, Math.min(680, a.w + dx))); p.el.querySelector('.pn').style.transform = `translate(${A4.x}px,${A4.y}px) scale(${panelK()})`; p.el.querySelector('.form').innerHTML = formHTML(p); h.style.cssText = gripAt(p); paintPage(p); }
+    else { IT.nw = Math.round(Math.max(300, Math.min(560, a.w + dx))); p.el.querySelector('.pn').style.transform = `translate(${A4.x}px,${A4.y}px) scale(${panelK()})`; p.el.querySelector('.form').innerHTML = formHTML(p); h.style.cssText = gripAt(p); paintPage(p); }
   };
   h.onpointerup = h.onpointercancel = () => { h.onpointermove = h.onpointerup = h.onpointercancel = null; saveStudy(ST); if (!t) layoutBook(true, true); };
 });
@@ -898,7 +909,8 @@ $('#verseBar').onclick = async e => {
   const line = verseText(selK).join(' ');
   if (a === 'copy') { try { await navigator.clipboard.writeText(line); toast('구절을 복사했습니다'); } catch (_) { toast('여기서는 복사할 수 없습니다. "메모에 넣기"를 써 주세요'); } }
   if (a === 'memo' && isNote()) {
-    const p = pages[cur], x = A4.x + panelW(IT) + 40; let y = p.i === 0 ? 232 : 78;   // 관찰 칸의 첫 빈자리
+    const p = pages[cur], o = formRects(p).find(q => q.c === 'o'); if (!o) return;
+    const x = o.x + GUIDE; let y = o.y + 14;   // 관찰 칸의 첫 빈자리
     const own = [...p.el.querySelectorAll('.txb')].map(el => [boxOfEl(el), el.offsetHeight]).filter(([t]) => t.x + t.w > x).sort((a, b) => a[0].y - b[0].y);
     for (const [t, h] of own) if (t.y < y + 60 && t.y + h > y) y = t.y + h + 8;
     addBox(p, x, y, line); toast('관찰 칸에 넣었습니다. 눌러서 고치고 끌어서 옮길 수 있습니다');
@@ -1216,9 +1228,9 @@ const loadBible = src => new Promise((ok, no) => { const s = document.createElem
   if (meta.v < 5) { meta.ui.color = {pen: 0, hl: 0, pc: 0}; meta.ui.width = {pen: 1, hl: 2, pc: 1}; meta.v = 5; save('meta'); }
   if (meta.v < 6) { meta.ui.fs = 'auto'; meta.v = 6; save('meta'); }   // 화면별 기본 크기에서 새로 시작한다
   if (meta.v < 7) { meta.ui.view = meta.ui.viewS = 'note'; meta.v = 7; save('meta'); }   // 노트 화면이 기본이 된다
-  if (meta.v < 8) {   // 예시에 넣어 둔 글을 새 폼의 관찰 칸으로 옮긴다
-    for (const s of studies) for (const t of s.items.flatMap(i => i.boxes || [])) if (t.x === 480 && t.y === 60 && t.w === 480) { Object.assign(t, {x: 536, y: 232, w: 436}); save('s:' + s.id); }
-    meta.v = 8; save('meta');
+  if (meta.v < 9) {   // 예시에 넣어 둔 글을 새 폼의 관찰 칸으로 옮긴다
+    for (const s of studies) for (const t of s.items.flatMap(i => i.boxes || [])) if ([480, 536].includes(t.x) && [60, 232].includes(t.y) && t.w >= 436) { Object.assign(t, {x: 608, y: 184, w: 180}); save('s:' + s.id); }
+    meta.v = 9; save('meta');
   }
   $('#newStudy').disabled = false;
   renderList(); drafts();
