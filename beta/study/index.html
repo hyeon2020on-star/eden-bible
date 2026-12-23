@@ -56,7 +56,7 @@
   </div>
   <div class="wpass"><div id="passTabs"></div><button class="add" id="addPass">＋ 본문</button>
     <div class="seg" id="viewSeg" role="group" aria-label="화면 나누기">
-      <button data-view="text">본문</button><button data-view="both">나란히</button><button data-view="memo">메모</button>
+      <button data-view="note">노트</button><button data-view="text">본문</button><button data-view="both">나란히</button><button data-view="memo">메모</button>
     </div>
   </div>
   <div class="wtools" id="tools">
@@ -65,6 +65,7 @@
     <button class="ib" data-tool="pc" aria-label="색연필" title="색연필"><svg viewBox="0 0 24 24"><path d="M5 19l2.5-6.5L16 4l4 4-8.5 8.5z"/><path d="M5 19l2.5-.8M7.5 12.5l4 4"/><path d="M14 6l4 4"/></svg></button>
     <button class="ib" data-tool="hl" aria-label="형광펜" title="형광펜"><svg viewBox="0 0 24 24"><path d="M9 15l-3 3v2h4l2-2"/><path d="M9 15l8-10 3 3-9 9z"/><path d="M13 21h7"/></svg></button>
     <button class="ib" data-tool="erase" aria-label="지우개" title="지우개"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 6 6-6 6H8z"/><path d="M13 19h7"/></svg></button>
+    <button class="ib" data-tool="text" aria-label="글 넣기" title="글 넣기"><svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></button>
     <span class="sep"></span><span id="colors"></span><span class="sep"></span><span id="widths"></span><span class="sep"></span>
     <button class="ib" id="undo" aria-label="되돌리기" title="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/></svg></button>
     <button class="ib" id="clear" aria-label="이 쪽 필기 모두 지우기" title="이 쪽 필기 모두 지우기"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
@@ -76,17 +77,17 @@
       <div class="nav">
         <button class="ib" id="pgPrev" aria-label="이전 쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="navc">
-          <div class="fsq"><button class="qs" id="zoomOut" aria-label="축소">−</button><input type="range" id="zoomR" min="100" max="400" step="5" value="100" aria-label="확대"><button class="qs" id="zoomIn" aria-label="확대">＋</button><span id="zoomN">100%</span></div>
+          <div class="fsq"><button class="qs" id="zoomOut" aria-label="축소">−</button><input type="range" id="zoomR" min="100" max="500" step="5" value="100" aria-label="확대"><button class="qs" id="zoomIn" aria-label="확대">＋</button><span id="zoomN">100%</span></div>
           <span id="pgInfo"></span>
           <div class="nr"><button class="pill" id="aa" aria-label="글자 크기와 글꼴"><b>가</b><span>글자 설정</span></button><button class="pill" id="gear" aria-label="넘김 효과와 소리"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>효과</span></button></div>
         </div>
-        <button class="ib" id="pgNext" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="ib" id="pgNext" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path class="n" d="M9 5l7 7-7 7"/><path class="a" d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <div class="pop" id="fontp" hidden>
-        <h3>한 화면에 담을 절 수 <b id="fitName"></b></h3><div class="opts" id="fitOpts" data-set="fit_pc"><button data-v="5">5절</button><button data-v="10">10절</button><button data-v="15">15절</button><button data-v="20">20절</button></div>
+        <div class="onlybook"><h3>한 화면에 담을 절 수 <b id="fitName"></b></h3><div class="opts" id="fitOpts" data-set="fit_pc"><button data-v="5">5절</button><button data-v="10">10절</button><button data-v="15">15절</button><button data-v="20">20절</button></div>
         <h3>글자 크기 직접 정하기 <b id="fsShow"></b></h3>
         <div class="row"><input type="range" id="fsRange2" min="10" max="30" step="1" aria-label="글자 크기"><input type="number" id="fsNum" min="10" max="30" inputmode="numeric" aria-label="글자 크기 숫자"></div>
-        <button class="plain" id="fsAuto">절 수에 맞춘 크기로 되돌리기</button>
+        <button class="plain" id="fsAuto">절 수에 맞춘 크기로 되돌리기</button></div>
         <h3>성경 글꼴</h3><div class="opts" data-set="font"><button data-v="batang" style="font-family:'Gowun Batang'">고운바탕</button><button data-v="nanum" style="font-family:'Nanum Myeongjo'">나눔명조</button><button data-v="noto" style="font-family:'Noto Serif KR'">본명조</button><button data-v="dodum" style="font-family:'Gowun Dodum'">고운돋움</button></div>
         <h3>줄 간격</h3><div class="opts" data-set="lh"><button data-v="tight">좁게</button><button data-v="mid">보통</button><button data-v="loose">넓게</button></div>
       </div>
