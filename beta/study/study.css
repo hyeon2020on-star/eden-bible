@@ -266,6 +266,9 @@ dialog[open]~#toast{bottom:20px}
 .backs{max-height:50vh;overflow:auto}
 .backs button{display:grid;gap:2px;padding:9px 16px}
 .backs small{color:var(--mute);font-size:13px}.backs em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.doc{line-height:1.75;font-size:16px}.doc:empty{display:none}#docLive{max-height:46vh;overflow:auto;margin-top:12px}
+.doc h3{font:700 21px/1.4 "Gowun Batang",serif;margin:0 0 10px}.doc h4{font:700 18px/1.4 "Gowun Batang",serif;margin:18px 0 6px;color:light-dark(#27606e,#9fd0dc)}.doc h5{font-size:16px;margin:12px 0 4px;color:light-dark(#574f86,#c3bdee)}
+.doc p{margin:0 0 6px}.doc .b,.doc .n{padding-left:18px}.doc .b{position:relative}.doc .b::before{content:"•";position:absolute;left:4px}
 #revive{display:block;margin:20px auto 0}
 
 /* 넓은 화면: 위쪽 메뉴를 한 줄(세운 패드는 두 줄)로 모아 종이에 자리를 준다 */
