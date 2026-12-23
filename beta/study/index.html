@@ -35,6 +35,7 @@
     <div class="body">
       <div class="chips" id="cats" aria-label="카테고리"></div>
       <div id="studies"></div>
+      <button class="plain" id="revive">지운 연구 되살리기</button>
     </div>
   </div></section>
 
@@ -60,6 +61,10 @@
       <button data-view="note">노트</button><button data-view="text">본문</button><button data-view="both">나란히</button><button data-view="memo">메모</button>
     </div>
   </div>
+  <div class="nav">
+    <button class="ib" id="pgPrev" aria-label="이전 쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pgInfo"></span><button class="ib" id="pgNext" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path class="n" d="M9 5l7 7-7 7"/><path class="a" d="M12 5v14M5 12h14"/></svg></button>
+    <div class="nr"><button class="pill" id="aa" aria-label="글자 크기와 글꼴"><b>가</b><span>글자 설정</span></button><button class="pill" id="gear" aria-label="넘김 효과와 소리"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>효과</span></button><button class="pill" id="keep" aria-label="저장, PDF, 시간 되돌리기"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span>저장</span></button></div>
+  </div>
   <div class="wtools" id="tools">
     <button class="ib" data-tool="hand" aria-label="넘기기" title="넘기기"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7c0 4-2.5 7-6 7-3 0-4.6-1.8-6-4.2L3.3 12.6a1.5 1.5 0 012.5-1.6L8 14"/></svg></button>
     <button class="ib" data-tool="pen" aria-label="볼펜" title="볼펜"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
@@ -70,21 +75,16 @@
     <span class="sep"></span><span id="colors"></span><span class="sep"></span><span id="widths"></span><span class="sep"></span>
     <button class="ib" id="undo" aria-label="되돌리기" title="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/></svg></button>
     <button class="ib" id="clear" aria-label="이 쪽 필기 모두 지우기" title="이 쪽 필기 모두 지우기"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+    <span class="sep zs"></span><div class="fsq"><button class="qs" id="zoomOut" aria-label="축소">−</button><input type="range" id="zoomR" min="100" max="500" step="5" value="100" aria-label="확대"><button class="qs" id="zoomIn" aria-label="확대">＋</button><span id="zoomN">100%</span></div><button id="zoomOff" hidden>한눈에 보기</button>
   </div>
   </div>
+  <div class="pop" id="widp" hidden><h3 id="widName"></h3><canvas aria-hidden="true"></canvas>
+    <div class="wrow"><button id="widLess" aria-label="가늘게">−</button><input type="range" id="widR" min="0" max="100" step="0.5" aria-label="굵기"><button id="widMore" aria-label="굵게">＋</button><input type="number" id="widN" min="0.1" step="0.1" inputmode="decimal" aria-label="굵기 숫자"></div>
+    <p>위의 선이 지금 화면에서 보이는 굵기입니다.</p><button class="plain" id="widBack">처음 굵기로</button></div>
   <div id="split">
     <div id="textPane">
-      <div id="bookBox"><div id="book"></div><div id="fsBadge" aria-hidden="true"></div><button id="zoomOff" hidden>한눈에 보기</button></div>
+      <div id="bookBox"><div id="book"></div><div id="fsBadge" aria-hidden="true"></div></div>
       <div id="verseBar" hidden><b></b><button data-act="memo">메모에 넣기</button><button data-act="copy">복사</button><button data-act="close" aria-label="닫기">×</button></div>
-      <div class="nav">
-        <button class="ib" id="pgPrev" aria-label="이전 쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="navc">
-          <div class="fsq"><button class="qs" id="zoomOut" aria-label="축소">−</button><input type="range" id="zoomR" min="100" max="500" step="5" value="100" aria-label="확대"><button class="qs" id="zoomIn" aria-label="확대">＋</button><span id="zoomN">100%</span></div>
-          <span id="pgInfo"></span>
-          <div class="nr"><button class="pill" id="aa" aria-label="글자 크기와 글꼴"><b>가</b><span>글자 설정</span></button><button class="pill" id="gear" aria-label="넘김 효과와 소리"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>효과</span></button></div>
-        </div>
-        <button class="ib" id="pgNext" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path class="n" d="M9 5l7 7-7 7"/><path class="a" d="M12 5v14M5 12h14"/></svg></button>
-      </div>
       <div class="pop" id="fontp" hidden>
         <div class="onlybook"><h3>한 화면에 담을 절 수 <b id="fitName"></b></h3><div class="opts" id="fitOpts" data-set="fit_pc"><button data-v="5">5절</button><button data-v="10">10절</button><button data-v="15">15절</button><button data-v="20">20절</button></div>
         <h3>글자 크기 직접 정하기 <b id="fsShow"></b></h3>

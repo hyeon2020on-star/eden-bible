@@ -113,7 +113,7 @@ dialog .ib{background:none}
 #split[data-view=memo] #memoPane{flex:1}
 #bookBox{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #book{position:absolute;top:4px;left:50%;transform:translateX(-50%);transform-origin:top center;perspective:2400px}
-#zoomOff{position:absolute;right:10px;top:10px;z-index:9;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(10,20,14,.82);color:#fff;font-size:14px}
+#zoomOff{flex:none;white-space:nowrap;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(10,20,14,.82);color:#fff;font-size:14px}
 #zoomN{font-size:13px;min-width:42px;text-align:right}
 .page{position:absolute;inset:0;border-radius:4px 12px 12px 4px;overflow:hidden;background:var(--paper);color:var(--pink);transform-origin:left center;transition:transform .8s cubic-bezier(.35,.6,.2,1),opacity .2s;box-shadow:0 12px 30px rgba(0,0,0,.35),inset 10px 0 14px -10px rgba(0,0,0,.35)}
 .page.turned{transform:rotateY(-118deg);opacity:0;pointer-events:none;transition:transform .8s cubic-bezier(.35,.6,.2,1),opacity .25s .55s}
@@ -142,7 +142,7 @@ dialog .ib{background:none}
 .old .blk.v b{position:absolute;left:20px}
 .blk.e{height:0}
 /* A4 노트 */
-#book .a4{width:1414px;height:1000px}
+#book .a4,.pdfh .a4{width:1414px;height:1000px}
 .a4:first-child{background:#fffefa}
 .fm{position:absolute;padding:13px 14px;border-radius:16px;background:var(--fb);color:var(--fc);font-family:"Gowun Dodum",sans-serif}
 .fm b{display:block;font:700 18px/1.3 "Gowun Batang",serif;letter-spacing:.02em}
@@ -154,7 +154,8 @@ dialog .ib{background:none}
 .fm.out{--fb:#fffefa;--fc:#4a4f4c;box-shadow:inset 0 0 0 1.2px #dcdad2}
 .fm.low{--fb:none;border-radius:0;border-top:1.4px dashed #ddd6c6;padding:8px 2px;font-size:13px;color:#a59d8b}
 .pn{position:absolute;left:0;top:0;width:var(--lw);transform-origin:0 0;}
-.pn .para{position:absolute;left:0;top:13px;width:112px;text-align:center;font:normal 17px/1.3 "Gowun Dodum",sans-serif;color:#8d8674;white-space:nowrap}
+.pn .para{position:absolute;right:0;top:13px;width:108px;text-align:center;font:normal 17px/1.3 "Gowun Dodum",sans-serif;color:#8d8674;white-space:nowrap}
+.pn .para.k{left:0;right:auto;top:4px;width:50px;line-height:1.15}
 .pn .blk.top{font-size:24px}
 .tbs{pointer-events:none}
 .grip,.txb .mv,.txb .rs,.txb .rm{display:none}
@@ -169,29 +170,27 @@ dialog .ib{background:none}
 .txb:focus-within .rs{display:block;right:-9px;top:0;bottom:0;width:18px;cursor:ew-resize;background:linear-gradient(#1f4d2b,#1f4d2b) center/4px 26px no-repeat}
 .txb:focus-within .rm{display:block;right:-14px;top:-32px;width:30px;height:30px;border:0;border-radius:50%;background:#a3352a;color:#fff;font:700 18px/30px sans-serif;padding:0}
 #ws:not(:has([data-view=note]#split)) [data-tool=text]{display:none}
-#split[data-view=note] #zoomOff{top:auto;bottom:64px}
 #split[data-view=note] .onlybook{display:none}
 .onlybook{display:grid;gap:10px}
 #pgNext .a,#pgNext.add1 .n{display:none}#pgNext.add1 .a{display:block}
 .page canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;touch-action:none}
 #fsBadge{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:9;background:rgba(10,20,14,.8);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 #fsBadge.on{opacity:1}
-.nav{display:flex;align-items:center;gap:10px;padding:8px 12px 10px}
-.navc{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
-#pgInfo{font-size:15px;white-space:nowrap}
-.fsq{justify-self:end;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px 8px}
+.nav{display:flex;align-items:center;gap:4px;flex:none}
+#pgInfo{font-size:14px;white-space:nowrap;min-width:62px;text-align:center}
+.fsq{flex:none;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px 8px}
 .qs{min-width:36px;height:38px;border:0;border-radius:999px;background:none;display:grid;place-items:center;font-family:"Gowun Batang",serif;padding:0 6px}
 .qs i{font-style:normal;font-weight:700}
 .qs.mid{font-size:13px;background:rgba(255,255,255,.12)}
 .qs.on{background:#fff;color:#1f4d2b}
-#zoomR{width:clamp(70px,14cqw,160px);height:30px;accent-color:#f0b94a}
-.nr{justify-self:start;display:flex;gap:8px}
+#zoomR{width:120px;height:30px;accent-color:#f0b94a}
+.nr{display:flex;gap:4px;margin-left:4px}
+#ws:has(#split[data-view=memo]) :is(.fsq,.zs,#pgPrev,#pgNext,#pgInfo,#aa,#gear){display:none}
 .pill{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.12);font-size:14px;white-space:nowrap}
 .pill b{font:700 17px "Gowun Batang",serif}
 .pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .pill.on{background:#fff;color:#1f4d2b}
-@container (max-width:700px){.navc{grid-template-columns:1fr auto}.fsq{display:none}#pgInfo{justify-self:center}.nr{justify-self:end}.pill{padding:0 12px}.pill span{display:none}}
-.pop{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);z-index:8;background:#fff;color:#17261c;border-radius:18px;padding:16px;display:grid;gap:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 80px);overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.pop{position:absolute;top:6px;right:10px;z-index:8;background:#fff;color:#17261c;border-radius:18px;padding:16px;display:grid;gap:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 80px);overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .pop h3{font:700 15px "Gowun Dodum",sans-serif;display:flex;justify-content:space-between}
 .pop h3 b{color:#1f4d2b}
 .pop input[type=range]{width:100%;accent-color:#2f6b45}
@@ -201,7 +200,7 @@ dialog .ib{background:none}
 .opts{display:flex;gap:6px;flex-wrap:wrap}
 .opts button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #cfd9cc;background:#fff;font-size:14px}
 .opts button.on{background:#1f4d2b;border-color:#1f4d2b;color:#fff}
-#verseBar{position:absolute;z-index:5;left:50%;bottom:72px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#14231a;border-radius:14px;padding:4px 4px 4px 14px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#verseBar{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#14231a;border-radius:14px;padding:4px 4px 4px 14px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #verseBar button{min-height:44px;border:0;background:none;padding:0 12px;border-radius:10px}
 #verseBar [data-act=memo]{background:var(--gold);color:#2a1c00;font-weight:700}
 .mhead{display:flex;justify-content:space-between;gap:6px;padding-bottom:6px;flex-wrap:wrap}
@@ -254,6 +253,21 @@ dialog::backdrop{background:rgba(5,14,9,.6)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 dialog[open]~#toast{bottom:20px}
 
+.pdfh{position:fixed;left:-9999px;top:0;width:1414px;height:1000px;background:#fff;color:var(--pink);pointer-events:none}
+.pdfh .grip{display:none!important}
+.pdfh.memo{height:auto;font:17px/28px "Gowun Dodum",sans-serif;color:#2a2418;white-space:pre-wrap;overflow-wrap:anywhere}
+.wn{min-width:36px;height:30px;padding:0 5px;border:0;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;font-size:14px}
+#widp{position:fixed;right:auto;width:min(330px,calc(100% - 20px))}
+#widp canvas{width:100%;height:56px;background:#fffefa;border:1px solid #e3e0d6;border-radius:10px}
+#widp p{margin:0;font-size:13px;color:#59615f}
+.wrow{display:grid;grid-template-columns:40px 1fr 40px 62px;gap:6px;align-items:center}
+.wrow button{height:40px;border:0;border-radius:10px;background:#e8efe6;font-size:18px;padding:0}
+.hint{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.backs{max-height:50vh;overflow:auto}
+.backs button{display:grid;gap:2px;padding:9px 16px}
+.backs small{color:var(--mute);font-size:13px}.backs em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+#revive{display:block;margin:20px auto 0}
+
 /* 넓은 화면: 위쪽 메뉴를 한 줄(세운 패드는 두 줄)로 모아 종이에 자리를 준다 */
 @media(min-width:700px){
   .whead{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:5px 10px}
@@ -263,31 +277,27 @@ dialog[open]~#toast{bottom:20px}
   #wsCat{justify-self:start;min-height:18px;height:18px;line-height:18px;max-width:132px;padding:0 4px;background:none;font-size:12px;opacity:.75;position:relative;overflow:visible}
   #wsCat::after{content:"";position:absolute;inset:-2px -8px -8px}
   #pno{display:none}
-  .wpass{flex:1;min-width:0;padding:0}
+  .wpass{min-width:0;padding:0;display:contents}
+  #passTabs{order:3}.add{order:3}
   #passTabs{min-width:0}
   #passTabs button,.add{min-height:38px;padding:0 11px}
   .seg button{min-height:34px;padding:0 9px;font-size:14px}
   .wtools{width:100%;padding:0;flex-wrap:nowrap;gap:5px}
   .whead .ib{width:38px;height:38px;border-radius:10px}
-  .nav{padding:4px 12px 5px}
-  .nav .ib{width:40px;height:40px}
-  .pill{min-height:38px}
-  .fsq{padding:0 8px}
-  #split[data-view=note] #zoomOff{bottom:54px}
+  .pill{min-height:38px;width:38px;padding:0;justify-content:center;border-radius:10px}.pill span{display:none}
+  .fsq{padding:0 4px}.fsq .qs{height:34px;min-width:30px}
+  .nav{margin-left:auto}
+  #viewSeg{margin:0;order:2}.nav{order:1}.wtop{order:0}.wpass{order:3;flex:1 0 100%}.wtools{order:4}
+}
+@media(min-width:700px) and (max-width:1099px){
+  .whead::before{content:"";order:3;flex:0 0 100%;height:0;margin-top:-5px}
+  .wtools{gap:3px}.wtools .ib{width:34px;height:36px}.wtools span:not(.sep){gap:3px}.wtools .sep{margin:0 1px}
+  .sw{width:27px;height:27px}.wd{width:24px;height:24px}
+  #zoomR{display:none}#zoomOff{padding:0 9px}
 }
 @media(min-width:1100px){
-  .whead{flex-wrap:nowrap}
-  .wpass{display:contents}
-  #passTabs{flex:0 1 auto}
-  .wtop{grid-template-columns:auto 116px}
-  .add{padding:0 10px}
-  .wtools{width:auto;margin:0 auto;flex:none;gap:3px}
-  .wtools span:not(.sep){gap:3px}
+  #passTabs{order:0;flex:0 1 auto}.add{order:0}
   .wtools .ib{width:36px;height:36px}
-  .sw{width:28px;height:28px}.wd{width:25px;height:25px}
-  .wtools .sep{margin:0 2px}
-  .seg button{padding:0 7px}
-  #viewSeg{order:3;margin:0}
 }
 @media(max-width:699px){
   #modebar{padding:6px 10px;gap:0}
@@ -314,12 +324,19 @@ dialog[open]~#toast{bottom:20px}
   .sw{width:24px;height:24px}
   .wd{width:22px;height:22px}
   .sep{height:20px;margin:0 1px}
-  .nav{padding:4px 8px 6px;gap:6px}
-  .nav .ib{width:38px;height:38px}
-  .pill{min-height:36px}
-  #pgInfo{font-size:13px}
-  .pop{bottom:54px}
-  #verseBar{bottom:56px}
+  .whead{display:flex;flex-wrap:wrap;align-items:center}
+  .nav{order:1}.wpass{order:2}.wtools{order:3}
+  .wtop{flex:1 1 0;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 4px}
+  .wtop #wsBack{grid-row:span 2}
+  #wsTitle{min-width:0;min-height:22px;height:22px;width:100%;font-size:14px}
+  #wsCat{justify-self:start;min-height:18px;height:18px;padding:0 4px;background:none;font-size:12px;opacity:.75}
+  #pno,.fsq,.zs{display:none}
+  .nav{padding-right:8px;gap:2px}.nav .ib{width:34px;height:36px}
+  .pill{min-height:36px;width:34px;padding:0;justify-content:center;border-radius:10px}.pill span{display:none}
+  .nr{gap:2px;margin-left:0}
+  #pgInfo{font-size:12px;min-width:0}
+  .wpass,.wtools{width:100%}
+  #zoomOff{position:fixed;right:10px;bottom:14px;z-index:9;min-height:40px}
   .mhead{flex-wrap:nowrap}
   #memoText{padding:14px}
 }
