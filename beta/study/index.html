@@ -78,6 +78,8 @@
     <span class="sep zs"></span><div class="fsq"><button class="qs" id="zoomOut" aria-label="축소">−</button><input type="range" id="zoomR" min="100" max="500" step="5" value="100" aria-label="확대"><button class="qs" id="zoomIn" aria-label="확대">＋</button><span id="zoomN">100%</span></div><button id="zoomOff" hidden>한눈에 보기</button>
   </div>
   </div>
+  <div class="pop" id="colp" hidden><h3 id="colName"></h3><div id="colGrid"></div>
+    <label class="crow"><input type="color" id="colAny" aria-label="다른 색 고르기"><span>다른 색 고르기</span></label><button class="plain" id="colBack">처음 색으로</button></div>
   <div class="pop" id="widp" hidden><h3 id="widName"></h3><canvas aria-hidden="true"></canvas>
     <div class="wrow"><button id="widLess" aria-label="가늘게">−</button><input type="range" id="widR" min="0" max="100" step="0.5" aria-label="굵기"><button id="widMore" aria-label="굵게">＋</button><input type="number" id="widN" min="0.1" step="0.1" inputmode="decimal" aria-label="굵기 숫자"></div>
     <p>위의 선이 지금 화면에서 보이는 굵기입니다.</p><button class="plain" id="widBack">처음 굵기로</button></div>
@@ -86,6 +88,8 @@
       <div id="bookBox"><div id="book"></div><div id="fsBadge" aria-hidden="true"></div></div>
       <div id="verseBar" hidden><b></b><button data-act="memo">메모에 넣기</button><button data-act="copy">복사</button><button data-act="close" aria-label="닫기">×</button></div>
       <div class="pop" id="fontp" hidden>
+        <div class="onlynote"><h3>노트 본문 글자 크기</h3><div class="opts" data-set="nf"><button data-v="0.5">작게</button><button data-v="0.65">조금 작게</button><button data-v="0.8">보통</button><button data-v="1">크게</button></div></div>
+        <h3>쓸 때 손바닥 막기</h3><div class="opts" data-set="palm"><button data-v="on">켬 (펜으로만 쓰기)</button><button data-v="off">끔 (손가락으로도 쓰기)</button></div>
         <div class="onlybook"><h3>한 화면에 담을 절 수 <b id="fitName"></b></h3><div class="opts" id="fitOpts" data-set="fit_pc"><button data-v="5">5절</button><button data-v="10">10절</button><button data-v="15">15절</button><button data-v="20">20절</button></div>
         <h3>글자 크기 직접 정하기 <b id="fsShow"></b></h3>
         <div class="row"><input type="range" id="fsRange2" min="10" max="30" step="1" aria-label="글자 크기"><input type="number" id="fsNum" min="10" max="30" inputmode="numeric" aria-label="글자 크기 숫자"></div>
