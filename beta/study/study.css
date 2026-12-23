@@ -112,7 +112,9 @@ dialog .ib{background:none}
 #split[data-view=text] :is(#memoPane,#divider),#split[data-view=memo] :is(#textPane,#divider){display:none}
 #split[data-view=memo] #memoPane{flex:1}
 #bookBox{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#book{position:absolute;top:4px;left:50%;transform:translateX(-50%);perspective:2400px}
+#book{position:absolute;top:4px;left:50%;transform:translateX(-50%);transform-origin:top center;perspective:2400px}
+#zoomOff{position:absolute;right:10px;top:10px;z-index:9;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(10,20,14,.82);color:#fff;font-size:14px}
+#zoomN{font-size:13px;min-width:42px;text-align:right}
 .page{position:absolute;inset:0;border-radius:4px 12px 12px 4px;overflow:hidden;background:var(--paper);color:var(--pink);transform-origin:left center;transition:transform .8s cubic-bezier(.35,.6,.2,1),opacity .2s;box-shadow:0 12px 30px rgba(0,0,0,.35),inset 10px 0 14px -10px rgba(0,0,0,.35)}
 .page.turned{transform:rotateY(-118deg);opacity:0;pointer-events:none;transition:transform .8s cubic-bezier(.35,.6,.2,1),opacity .25s .55s}
 .slide .page.turned{transform:translateX(-110%)}
@@ -120,16 +122,16 @@ dialog .ib{background:none}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.3),rgba(255,255,255,.18) 30%,transparent 60%);opacity:0;transition:opacity .5s}
 .page.turned .shade{opacity:1}
 .ph,.pf{position:absolute;left:0;right:0;text-align:center}
-.ph{top:calc(var(--mt)*.36);font:13px/1.6 "Gowun Batang",serif;color:#7d6f55}
-.pf{bottom:calc(var(--mb)*.36);font-size:12px;color:#8a7f69}
+.ph{top:calc(var(--mt)*.36);font:calc(13px*var(--z,1))/1.6 "Gowun Batang",serif;color:#7d6f55}
+.pf{bottom:calc(var(--mb)*.36);font-size:calc(12px*var(--z,1));color:#8a7f69}
 .sheet,.measure{position:absolute;top:0;left:0;width:var(--lw);transform-origin:0 0;font-family:var(--f)}
 .measure{visibility:hidden;left:-9999px}
 .blk{position:absolute;left:0;width:var(--lw);padding-left:var(--ml);padding-right:var(--mr);line-height:var(--l)}
 .measure .blk{position:relative}
 .blk.h{padding-top:8px;padding-bottom:4px;font-weight:700;font-size:21.4px;color:#7a5c3a}
 .blk.top{padding-top:2px;padding-bottom:12px;font-size:27.3px;color:#3b2a18}
-.blk.top>div{border-bottom:1.5px solid #e2d5b8;padding-bottom:6px;line-height:1.4}
-.blk.top small{display:block;font-size:.55em;font-weight:400;color:#8f7458;letter-spacing:.08em}
+.blk.top>div{border-bottom:1.5px solid #e2d5b8;padding-bottom:4px;line-height:1.3;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:12px}
+.blk.top small{font-size:.55em;font-weight:400;color:#8f7458;letter-spacing:.08em}
 .blk.v{padding-bottom:3px;font-size:21px}
 .blk.v p{margin:0;display:grid;grid-template-columns:auto 1fr;align-items:start;overflow-wrap:anywhere;text-align:justify;text-justify:inter-character}
 .blk.v b{font-size:.62em;font-weight:700;color:#a0866a;margin-right:5px}
@@ -138,12 +140,12 @@ dialog .ib{background:none}
 .old .blk.v{padding-bottom:6px;line-height:38px}
 .old .blk.v p{display:block;word-break:keep-all;text-align:left}
 .old .blk.v b{position:absolute;left:20px}
-.blk.e{padding-top:18px;padding-bottom:6px;color:#6b5434}
-.blk.e>div{padding:14px 16px;border-radius:14px;background:#f3ead6;border:1.5px dashed #cdb98f;display:grid;gap:8px;justify-items:start;line-height:1.5}
-.blk.e em{font-style:normal;font-size:17px;color:#7d6a4a;min-height:51px}
-.blk.e b{font-size:20px;font-weight:400}
+.blk.e{padding-top:10px;padding-bottom:6px;color:#6b5434}
+.blk.e>div{padding:6px 6px 6px 16px;border-radius:999px;background:#f3ead6;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.blk.e em{font-style:normal;font-size:16px;line-height:1.3;color:#7d6a4a}
+.blk.e b{display:none}
 .over{pointer-events:none}
-.blk.e button{pointer-events:auto;min-height:50px;padding:10px 20px;border-radius:999px;border:1.5px solid #1f4d2b;background:#1f4d2b;color:#fff;font-size:20px;line-height:1.3}
+.blk.e button{pointer-events:auto;flex:none;min-height:56px;padding:0 20px;border-radius:999px;border:1.5px solid #1f4d2b;background:#1f4d2b;color:#fff;font-size:20px;line-height:1.3}
 .blk.e button.done{background:none;color:#1f4d2b}
 .page canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;touch-action:none}
 #fsBadge{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:9;background:rgba(10,20,14,.8);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -156,7 +158,7 @@ dialog .ib{background:none}
 .qs i{font-style:normal;font-weight:700}
 .qs.mid{font-size:13px;background:rgba(255,255,255,.12)}
 .qs.on{background:#fff;color:#1f4d2b}
-#fsRange{width:clamp(70px,14cqw,160px);height:30px;accent-color:#f0b94a}
+#zoomR{width:clamp(70px,14cqw,160px);height:30px;accent-color:#f0b94a}
 .nr{justify-self:start;display:flex;gap:8px}
 .pill{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.12);font-size:14px;white-space:nowrap}
 .pill b{font:700 17px "Gowun Batang",serif}

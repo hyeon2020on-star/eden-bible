@@ -60,9 +60,9 @@ addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => document.hidden && flush());
 
 let meta = {
-  v: 5, cats: [], untitled: 0,
+  v: 6, cats: [], untitled: 0,
   read: {done: {}, part: {}, times: {}, rounds: []},
-  ui: {split: null, fs: 'auto', view: 'both', viewS: 'text', color: {pen: 0, hl: 0, pc: 0}, width: {pen: 1, hl: 2, pc: 1}, font: 'batang', lh: 'mid', flip: 'curl', snd: 3, vol: 30}
+  ui: {split: null, fs: 'auto', view: 'both', viewS: 'text', fit_phone: 10, fit_pad: 15, fit_pc: 15, color: {pen: 0, hl: 0, pc: 0}, width: {pen: 1, hl: 2, pc: 1}, font: 'batang', lh: 'mid', flip: 'curl', snd: 3, vol: 30}
 };
 let studies = [];
 const saveStudy = s => { s.at = Date.now(); save('s:' + s.id); };
@@ -496,8 +496,8 @@ const setSplit = r => { meta.ui.split = Math.max(.22, Math.min(.75, r)); paintSp
   const move = (r, f) => {
     setSplit(r); const w = pageW(); if (!IT || !f || !w) return;
     const fs = Math.max(10, Math.min(fsMax(w), f.fs * w / f.w));
-    if (w !== f.w || from) meta.ui.fs = Math.round(fs * 10) / 10;
-    $('#book').style.transform = `translateX(-50%) scale(${w / (LW * K)})`; badge(Math.round(fs));
+    if (f.was !== 'auto' && (w !== f.w || from)) meta.ui.fs = Math.round(fs * 10) / 10;
+    $('#book').style.transform = `translateX(-50%) scale(${w / (LW * K)})`; if (f.was !== 'auto') badge(`글자 ${Math.round(fs)}px`);
   };
   const start = () => ({w: pageW(), fs: fsNow, was: meta.ui.fs});
   d.onpointerdown = e => { from = start(); d.setPointerCapture(e.pointerId); };
@@ -561,14 +561,32 @@ async function loadFonts() {
   const t = [...c].join(''), f = FONTS[meta.ui.font];
   await Promise.race([Promise.all([document.fonts.load('21px ' + f, t), document.fonts.load('bold 21px ' + f, '0123456789:–장편' + NB[IT.b])]), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
 }
-/* 글자 크기: 지금 앱과 같은 기준 (자동 13·16·19, 최소 10, 최대 30 · 휴대폰 24) */
-const fsAuto = w => w < 420 ? 13 : w < 600 ? 16 : 19, fsMax = w => w < 420 ? 24 : 30;
+/* 기본 글자 크기: 화면마다 정한 절 수가 한 쪽에 다 들어가는 가장 큰 크기. 읽기 어려울 만큼(lo) 줄이지는 않는다 */
+const device = () => Math.min(innerWidth, innerHeight) < 500 ? 'phone' : matchMedia('(pointer:coarse)').matches ? 'pad' : 'pc';
+const FIT = {phone: {lo: 11, hi: 17}, pad: {lo: 12, hi: 19}, pc: {lo: 13, hi: 19}};
+let fitKey = '', fitFs = 0;
+const paperFor = (fs, W, M) => { const lw = Math.round(W * BASE / fs), z = lw / W; return {lw, ml: Math.round(M.ml * z), mr: Math.round(M.mr * z), f: meta.ui.font, l: meta.ui.lh}; };
+function measure(list, paper) {
+  const m = document.createElement('div'); m.className = 'measure'; setPaper(m, paper); m.innerHTML = list.map(blockHTML).join('');
+  document.body.append(m); const hs = [...m.children].map(e => Math.ceil(e.offsetHeight)); m.remove(); return hs;
+}
+function fsAuto(W, H, M) {
+  const d = device(), n = meta.ui['fit_' + d], key = [IT.id, W, H, meta.ui.font, meta.ui.lh, d, n].join('|');
+  if (key === fitKey) return fitFs;
+  /* 정한 절 수를 조금 넘는 본문은 되도록 전체를 한 쪽에 담고, 그보다 길면 앞의 n절에 맞춘다 */
+  const total = blocks.filter(b => b.t === 'v').length, {lo, hi} = FIT[d];
+  const fits = (list, fs) => measure(list, paperFor(fs, W, M)).reduce((a, h) => a + h, 0) * fs / BASE <= H - M.mt - M.mb - 1;
+  const best = list => { let a = lo, z = hi; if (!fits(list, a)) return 0; while (z - a > .3) { const mid = (a + z) / 2; fits(list, mid) ? a = mid : z = mid; } return Math.floor(a * 4) / 4; };
+  let seen = 0; const head = blocks.filter(b => b.t === 'v' ? ++seen <= n : seen < n);
+  fitKey = key;
+  return fitFs = (total <= n * 1.6 && best(blocks)) || best(head) || lo;
+}
+const fsMax = w => w < 420 ? 24 : 30;
 const pageW = () => Math.min(PAGE_MAX, $('#bookBox').clientWidth - 12);
-/* 여백도 지금 앱과 같다. 절 체크 동그라미가 없는 만큼 왼쪽만 줄였다 */
+/* 한 화면에 더 많은 절을 담으려고 지금 앱보다 여백을 줄였다. 오른쪽은 짧은 메모를 적도록 조금 넓다 */
 function margins(W, H) {
-  const m = W < 420 ? {ml: 28, mr: 28, mt: 40, mb: 38} : W < 520 ? {ml: 40, mr: 40, mt: 62, mb: 54} : {ml: 94, mr: 96, mt: Math.round(Math.min(104, H * .1)), mb: Math.round(Math.min(92, H * .088))};
-  if (W >= 520 && W < 700) { m.ml = Math.round(W * .1); m.mr = Math.round(W * .115); }
-  if (H < 380) { m.mt = 34; m.mb = 30; }
+  const m = W < 420 ? {ml: 20, mr: 22, mt: 36, mb: 30} : W < 520 ? {ml: 30, mr: 34, mt: 42, mb: 36} : {ml: 52, mr: 70, mt: 46, mb: 40};
+  if (H < 380) { m.mt = 34; m.mb = 28; }
   return m;
 }
 function setPaper(el, p) {
@@ -576,33 +594,34 @@ function setPaper(el, p) {
   for (const [k, v] of [['--lw', p.lw + 'px'], ['--ml', p.ml + 'px'], ['--mr', p.mr + 'px'], ['--f', FONTS[p.f]], ['--l', LHS[p.l]]]) el.style.setProperty(k, v);
 }
 let fsT;
-function badge(n) { const b = $('#fsBadge'); b.textContent = `글자 ${n}px`; b.classList.add('on'); clearTimeout(fsT); fsT = setTimeout(() => b.classList.remove('on'), 900); }
+function badge(n) { const b = $('#fsBadge'); b.textContent = n; b.classList.add('on'); clearTimeout(fsT); fsT = setTimeout(() => b.classList.remove('on'), 900); }
 /* 막대로 맞춘 크기는 소수점까지 지킨다 (줄 나눔이 그대로 남도록) */
 const keepFs = n => Math.max(10, Math.min(fsMax(pageW()), n));
 const clampFs = n => Math.max(10, Math.min(fsMax(pageW()), Math.round(n)));
-function setFs(n) { meta.ui.fs = clampFs(n); save('meta'); badge(meta.ui.fs); layoutBook(); }
-for (const id of ['#fsRange', '#fsRange2']) { $(id).oninput = e => badge(e.target.value); $(id).onchange = e => setFs(+e.target.value); }
+function setFs(n) { meta.ui.fs = clampFs(n); save('meta'); badge(`글자 ${meta.ui.fs}px`); paintOpts(); layoutBook(); }
+$('#fsRange2').oninput = e => badge(`글자 ${e.target.value}px`); $('#fsRange2').onchange = e => setFs(+e.target.value);
 $('#fsNum').onchange = e => { if (+e.target.value) setFs(+e.target.value); };
-$('#fsAuto').onclick = () => { meta.ui.fs = 'auto'; save('meta'); layoutBook(); };
-$('.fsq').addEventListener('click', e => { const b = e.target.closest('[data-fs]'); if (b) setFs(+b.dataset.fs); });
+$('#fsAuto').onclick = () => { meta.ui.fs = 'auto'; save('meta'); paintOpts(); layoutBook(); };
 function syncFs() {
   const n = Math.round(fsNow), top = fsMax(pageW());
-  for (const id of ['#fsRange', '#fsRange2', '#fsNum']) { $(id).max = top; $(id).value = n; }
-  $('#fsShow').textContent = n + 'px'; $$('.qs').forEach(b => b.classList.toggle('on', +b.dataset.fs === n));
+  for (const id of ['#fsRange2', '#fsNum']) { $(id).max = top; $(id).value = n; }
+  $('#fsShow').textContent = n + 'px';
 }
 /* 글자 설정 · 효과 창 */
 const POPS = [['#aa', '#fontp'], ['#gear', '#sets']];
 function closePops(but) { POPS.forEach(([b, p]) => { if (p !== but) { $(p).hidden = true; $(b).classList.remove('on'); } }); }
 POPS.forEach(([b, p]) => { $(b).onclick = () => { closePops(p); $(p).hidden = !$(p).hidden; $(b).classList.toggle('on', !$(p).hidden); paintOpts(); syncFs(); }; });
 function paintOpts() {
-  $$('.opts').forEach(o => o.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(meta.ui[o.dataset.set]))));
+  $('#fitOpts').dataset.set = 'fit_' + device(); $('#fitName').textContent = {phone: '휴대폰', pad: '패드', pc: '컴퓨터'}[device()];
+  $$('.opts').forEach(o => o.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(meta.ui[o.dataset.set]) && !(o.id === 'fitOpts' && meta.ui.fs !== 'auto'))));
   $('#volR').value = meta.ui.vol; $('#volN').textContent = meta.ui.vol + '%';
 }
 $$('.opts').forEach(o => o.onclick = e => {
   const v = e.target.closest('button')?.dataset.v, k = o.dataset.set; if (!v) return;
-  meta.ui[k] = k === 'snd' ? +v : v; save('meta'); paintOpts();
+  meta.ui[k] = k === 'snd' || k.startsWith('fit_') ? +v : v; if (k.startsWith('fit_')) meta.ui.fs = 'auto'; save('meta'); paintOpts();
   if (k === 'snd') rustle();
   if (k === 'flip') { $('#book').className = v === 'curl' ? '' : v; if (cur < pages.length - 1) { const c = cur; goPage(c + 1); setTimeout(() => goPage(c), 900); } }
+  if (k.startsWith('fit_')) layoutBook();
   if (k === 'font' || k === 'lh') { blocksFor = ''; layoutBook(true); }
 });
 $('#volR').oninput = e => { meta.ui.vol = +e.target.value; $('#volN').textContent = meta.ui.vol + '%'; save('meta'); };
@@ -627,14 +646,13 @@ async function layoutBook(fresh) {
   }
   const W = pageW(), H = box.clientHeight - 8;
   if (W < 50 || H < 50) return;
-  const it = IT, ui = meta.ui, fs = ui.fs === 'auto' ? fsAuto(W) : keepFs(ui.fs), lw = Math.round(W * BASE / fs), M = margins(W, H), z = lw / W;
-  const paper = {lw, ml: Math.round(M.ml * z), mr: Math.round(M.mr * z), f: ui.font, l: ui.lh}, key = it.id + '/' + paperKey(paper);
+  const it = IT, ui = meta.ui, M = margins(W, H);
+  if (!blocksFor.startsWith(it.id + '/')) { blocks = buildBlocks(it); maps.clear(); await loadFonts(); if (IT !== it) return; }
+  const fs = ui.fs === 'auto' ? fsAuto(W, H, M) : keepFs(ui.fs), paper = paperFor(fs, W, M), key = it.id + '/' + paperKey(paper);
   fsNow = fs; syncFs();
   if (blocksFor !== key) {
-    if (!blocksFor.startsWith(it.id + '/')) { blocks = buildBlocks(it); maps.clear(); await loadFonts(); if (IT !== it) return; }
-    LW = lw; PAPER = paper;
-    const m = document.createElement('div'); m.className = 'measure'; setPaper(m, paper); m.innerHTML = blocks.map(blockHTML).join('');
-    document.body.append(m); [...m.children].forEach((e, i) => blocks[i].h = Math.ceil(e.offsetHeight)); m.remove();
+    LW = paper.lw; PAPER = paper;
+    measure(blocks, paper).forEach((h, i) => blocks[i].h = h);
     blocksFor = key; laid = '';
   }
   const sig = `${key}|${W}|${H}`;
@@ -649,10 +667,10 @@ async function layoutBook(fresh) {
     if (pages.at(-1).b.length && y + need > LH - BOTTOM) { pages.push({b: []}); y = TOP; }
     pages.at(-1).b.push({...b, y}); y += b.h;
   });
-  setPaper(book, PAPER); book.style.transform = ''; book.style.setProperty('--mt', M.mt + 'px'); book.style.setProperty('--mb', M.mb + 'px'); book.className = ui.flip === 'curl' ? '' : ui.flip;
-  book.style.width = LW * K + 'px'; book.style.height = LH * K + 'px'; book.innerHTML = '';
+  setPaper(book, PAPER); MT = M.mt; MB = M.mb; book.className = ui.flip === 'curl' ? '' : ui.flip;
+  book.innerHTML = ''; pages.forEach(p => { p.el = p.c = null; }); zoom = {z: 1, x: 0, y: 0}; shown = 0;
   const at = pages.findIndex(p => p.b.some(b => b.k === it.pos));
-  cur = Math.max(0, at); act = null; win(); footInfo();
+  cur = Math.max(0, at); act = null; setZoom(); win(); footInfo();
 }
 function win() {
   pages.forEach((p, i) => {
@@ -664,13 +682,59 @@ function win() {
 }
 function makePage(p, i) {
   const el = document.createElement('div'); el.className = 'page' + (i < cur ? ' turned' : ''); el.style.zIndex = pages.length - i;
-  el.innerHTML = `<div class="sheet" style="transform:scale(${K})">${p.b.map(b => b.t === 'e' ? '<div></div>' : blockHTML(b)).join('')}</div><canvas></canvas><div class="sheet over" style="transform:scale(${K})">${p.b.filter(b => b.t === 'e').map(blockHTML).join('')}</div><div class="ph">${headOf(p)}</div><div class="pf">${i + 1} / ${pages.length}</div><div class="shade"></div>`;
+  el.innerHTML = `<div class="sheet" style="transform:scale(${K * shown})">${p.b.map(b => b.t === 'e' ? '<div></div>' : blockHTML(b)).join('')}</div><canvas></canvas><div class="sheet over" style="transform:scale(${K * shown})">${p.b.filter(b => b.t === 'e').map(blockHTML).join('')}</div><div class="ph">${headOf(p)}</div><div class="pf">${i + 1} / ${pages.length}</div><div class="shade"></div>`;
   p.el = el; p.c = el.querySelector('canvas'); p.kind = 'book';
   [...el.firstChild.children].forEach((e, n) => { e.style.top = p.b[n].y + 'px'; if (p.b[n].k === selK) e.classList.add('sel'); });
   p.b.filter(b => b.t === 'e').forEach((b, n) => { el.querySelector('.over').children[n].style.top = b.y + 'px'; });
-  const R = Math.min(3, devicePixelRatio || 1);
-  p.R = K * R; p.c.width = Math.round(LW * K * R); p.c.height = Math.round(LH * K * R);
-  $('#book').append(el); paintPage(p);
+  $('#book').append(el); sharpen(p, i === cur ? shown : 1);
+}
+/* 필기 그림판의 촘촘함: 확대한 만큼 다시 그려 흐려지지 않게 한다 (아이폰의 그림판 한도를 넘지 않는 만큼) */
+function sharpen(p, z) {
+  const R = Math.min(3, devicePixelRatio || 1), area = LW * LH * K * K * R * R; z = Math.min(z, Math.max(1, Math.sqrt(12e6 / area)));
+  p.q = z; p.R = K * R * z; p.c.width = Math.round(LW * p.R); p.c.height = Math.round(LH * p.R); paintPage(p);
+}
+
+/* ── 확대: 짜 놓은 쪽은 그대로 두고 돋보기처럼 키워 본다. 줄 나눔도 필기 자리도 바뀌지 않는다 ── */
+const ZMAX = 4;
+let zoom = {z: 1, x: 0, y: 0}, shown = 1, MT = 0, MB = 0, zoomT;
+/* zoom 값을 화면에 옮긴다. live면 통째로 늘려 빠르게 보이고, 아니면 그 크기로 또렷하게 다시 그린다 */
+function setZoom(live) {
+  const box = $('#bookBox'), book = $('#book'), w = LW * K * zoom.z, h = LH * K * zoom.z;
+  const mx = Math.max(0, (w - box.clientWidth) / 2 + 6), my = Math.min(0, box.clientHeight - 8 - h);
+  if (zoom.z === 1) zoom.x = zoom.y = 0;
+  zoom.x = Math.max(-mx, Math.min(mx, zoom.x)); zoom.y = Math.max(my, Math.min(0, zoom.y));
+  if (!live && shown !== zoom.z) {
+    shown = zoom.z;
+    book.style.width = w + 'px'; book.style.height = h + 'px';
+    for (const [k, v] of [['--mt', MT * shown + 'px'], ['--mb', MB * shown + 'px'], ['--z', shown]]) book.style.setProperty(k, v);
+    pages.forEach((p, i) => { if (!p.el) return; p.el.querySelectorAll('.sheet').forEach(s => { s.style.transform = `scale(${K * shown})`; }); sharpen(p, i === cur ? shown : 1); });
+  }
+  book.style.transform = `translateX(-50%) translate(${zoom.x}px,${zoom.y}px) scale(${zoom.z / shown})`;
+  const on = zoom.z > 1; $('#zoomOff').hidden = !on; $('#zoomR').value = zoom.z * 100; $('#zoomN').textContent = Math.round(zoom.z * 100) + '%';
+}
+/* 화면의 한 점(cx, cy)을 붙든 채 z배로 */
+function zoomTo(z, cx, cy, live) {
+  const box = $('#bookBox'), r = box.getBoundingClientRect(); z = Math.max(1, Math.min(ZMAX, z)); if (z < 1.04) z = 1;
+  const ox = (cx ?? r.left + r.width / 2) - r.left - box.clientWidth / 2, oy = (cy ?? r.top) - r.top - 4;
+  zoom = {z, x: ox - (ox - zoom.x) * z / zoom.z, y: oy - (oy - zoom.y) * z / zoom.z};
+  setZoom(live);
+}
+const zoomSoon = () => { clearTimeout(zoomT); zoomT = setTimeout(() => IT && setZoom(), 160); };
+$('#zoomR').oninput = e => { if (IT) { zoomTo(e.target.value / 100, null, null, true); zoomSoon(); } };
+$('#zoomOut').onclick = () => IT && zoomTo(zoom.z - .25);
+$('#zoomIn').onclick = () => IT && zoomTo(zoom.z + .25);
+$('#zoomOff').onclick = () => IT && zoomTo(1);
+/* 컴퓨터: 트랙패드로 벌리거나 Ctrl+휠로 확대, 확대한 뒤에는 휠로 움직인다 */
+$('#bookBox').addEventListener('wheel', e => {
+  if (!IT || !(e.ctrlKey || e.metaKey || zoom.z > 1)) return;
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) { zoomTo(zoom.z * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) / 120), e.clientX, e.clientY, true); zoomSoon(); }
+  else { const u = e.deltaMode ? 30 : 1; zoom.x -= e.deltaX * u; zoom.y -= e.deltaY * u; setZoom(true); }
+}, {passive: false});
+{
+  let g0 = 0;   // 맥 사파리의 트랙패드 벌리기
+  $('#bookBox').addEventListener('gesturestart', e => { e.preventDefault(); g0 = IT && !fingers.size ? zoom.z : 0; });
+  $('#bookBox').addEventListener('gesturechange', e => { e.preventDefault(); if (g0 && !fingers.size) { zoomTo(g0 * e.scale, e.clientX, e.clientY, true); zoomSoon(); } });
 }
 function headOf(p) {
   const vs = p.b.filter(b => b.t === 'v'), a = vs[0], z = vs.at(-1), r = b => `${NB[IT.b]} ${b.c}:${b.v}`;
@@ -684,7 +748,8 @@ function footInfo() {
 function goPage(i) {
   if (!IT || i < 0 || i >= pages.length || i === cur) return;
   cur = i; rustle(); IT.pos = pages[i].b[0].k; save('s:' + ST.id); pickVerse(null); footInfo();
-  win();
+  if (zoom.z > 1) { zoom.x = 1e6; zoom.y = 0; setZoom(); }   // 확대한 채 넘기면 새 쪽의 왼쪽 위부터
+  win(); pages.forEach((p, n) => { if (p.el && p.q !== 1 && n !== cur) sharpen(p, 1); }); if (shown > 1) sharpen(pages[cur], shown);
 }
 $('#pgPrev').onclick = () => goPage(cur - 1);
 $('#pgNext').onclick = () => goPage(cur + 1);
@@ -914,14 +979,14 @@ function paperDown(e, p) {
   if (touch) {
     if (act?.pen || Date.now() - penAt < 500) return;   // 펜을 쓰는 동안 손바닥은 무시
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (fingers.size > 1) { if (act?.s || act?.erase) paintPage(act.p); if (act?.gone?.length) listOf(act.p).push(...act.gone); if (p.kind === 'book' && fingers.size === 2) { act = {p, pinch: spread(), z: 1}; return; } act = p.kind === 'memo' ? {p, id: e.pointerId, move: true, x: e.clientX, y: e.clientY, y0: memoHost().y || 0, far: 9} : null; return; }
+    if (fingers.size > 1) { if (act?.s || act?.erase) paintPage(act.p); if (act?.gone?.length) listOf(act.p).push(...act.gone); if (p.kind === 'book' && fingers.size === 2) { act = {p, pinch: spread(), z0: zoom.z, mid: middle()}; return; } act = p.kind === 'memo' ? {p, id: e.pointerId, move: true, x: e.clientX, y: e.clientY, y0: memoHost().y || 0, far: 9} : null; return; }
   }
   if (pen) { penSeen = true; penAt = Date.now(); fingers.clear(); }
   if (act && !pen) return;
   e.preventDefault(); document.activeElement?.blur?.(); closePops();
   try { p.c.setPointerCapture(e.pointerId); } catch (_) {}
   const base = {p, id: e.pointerId, pen, x: e.clientX, y: e.clientY, far: 0};
-  if ((tool === 'hand' && !pen) || (touch && penSeen)) { act = {...base, move: true, y0: p.kind === 'memo' ? memoHost().y || 0 : 0}; return; }
+  if ((tool === 'hand' && !pen) || (touch && penSeen)) { act = {...base, move: true, y0: p.kind === 'memo' ? memoHost().y || 0 : 0, from: {...zoom}}; return; }
   const t = pen && e.buttons & 32 ? 'erase' : tool === 'hand' ? lastDraw : tool, q = spot(e, p);
   if (t === 'erase') { act = {...base, erase: true, gone: []}; eraseAt(p, q); return; }
   let k = null, dy = 0, g = uid();
@@ -939,17 +1004,18 @@ function live() {
   const p = act.p, x = p.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, p.c.width, p.c.height); x.drawImage(snap, 0, 0); drawAt(p, x, act.s);
 }
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
-/* 벌리는 동안은 종이를 통째로 키워 보이고, 손을 떼면 그 크기로 쪽을 다시 짠다 */
+const middle = () => { const [a, b] = [...fingers.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+/* 두 손가락: 벌리면 확대, 함께 밀면 이동 */
 function pinchMove() {
-  const lim = n => n / fsNow; act.z = Math.max(lim(10), Math.min(lim(fsMax(pageW())), spread() / act.pinch));
-  $('#book').style.transform = `translateX(-50%) scale(${act.z})`; badge(clampFs(fsNow * act.z));
+  const [x, y] = middle(); zoom.x += x - act.mid[0]; zoom.y += y - act.mid[1]; act.mid = [x, y];
+  zoomTo(act.z0 * spread() / act.pinch, x, y, true); badge(Math.round(zoom.z * 100) + '%');
 }
 function paperMove(e) {
   if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, [e.clientX, e.clientY]); if (act?.pinch && fingers.size === 2) return pinchMove(); }
   if (!act || act.id !== e.pointerId) return;
   if (act.pen) penAt = Date.now();
   const dx = e.clientX - act.x, dy = e.clientY - act.y; act.far = Math.max(act.far, Math.hypot(dx, dy));
-  if (act.move) { if (act.p.kind === 'memo' && act.far > 8) { memoHost().y = Math.max(0, act.y0 - dy / ink.k); paintPage(ink); } return; }
+  if (act.move) { if (act.p.kind === 'memo' && act.far > 8) { memoHost().y = Math.max(0, act.y0 - dy / ink.k); paintPage(ink); } else if (act.p.kind === 'book' && zoom.z > 1 && act.far > 8) { zoom.x = act.from.x + dx; zoom.y = act.from.y + dy; act.over = zoom.x; setZoom(true); act.over -= zoom.x; } return; }
   const evs = e.getCoalescedEvents?.() || [];
   for (const ev of evs.length ? evs : [e]) {
     const q = spot(ev, act.p);
@@ -961,9 +1027,7 @@ function paperUp(e) {
   const had = fingers.delete(e.pointerId);
   if (act?.pinch) {
     if (!had) return;
-    const z = act.z; act = null; $('#book').style.transform = '';
-    if (clampFs(fsNow * z) !== clampFs(fsNow)) setFs(fsNow * z);
-    return;
+    act = null; setZoom(); return;
   }
   if (!act || act.id !== e.pointerId) return;
   const a = act; act = null; if (liveF) { cancelAnimationFrame(liveF); liveF = 0; }
@@ -972,6 +1036,7 @@ function paperUp(e) {
     if (a.p.kind === 'memo') return save('s:' + ST.id);
     if (e.type === 'pointercancel') return;
     const dx = e.clientX - a.x, dy = e.clientY - a.y;
+    if (zoom.z > 1 && a.far >= 9) { if (Math.abs(a.over) > 70 && Math.abs(dx) > Math.abs(dy) * 1.3) goPage(cur - Math.sign(dx)); return; }   // 확대 중에는 끝까지 간 뒤 더 밀어야 넘어간다
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) return goPage(cur - Math.sign(dx));
     if (a.far < 9) { const q = spot(e, a.p), b = a.p.b.find(b => b.t === 'v' && q[1] >= b.y && q[1] < b.y + b.h); pickVerse(b && b.k !== selK ? b.k : null); }
     return;
@@ -1021,6 +1086,7 @@ const loadBible = src => new Promise((ok, no) => { const s = document.createElem
   }
   if (meta.v < 4) { if (meta.ui.split === .46) meta.ui.split = null; meta.ui.fs = 'auto'; }
   if (meta.v < 5) { meta.ui.color = {pen: 0, hl: 0, pc: 0}; meta.ui.width = {pen: 1, hl: 2, pc: 1}; meta.v = 5; save('meta'); }
+  if (meta.v < 6) { meta.ui.fs = 'auto'; meta.v = 6; save('meta'); }   // 화면별 기본 크기에서 새로 시작한다
   $('#newStudy').disabled = false;
   renderList(); drafts();
   if (!store.db) toast('이 브라우저에서는 저장이 되지 않습니다. 창을 닫으면 내용이 사라집니다');

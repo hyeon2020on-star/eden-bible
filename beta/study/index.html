@@ -71,21 +71,22 @@
   </div>
   <div id="split">
     <div id="textPane">
-      <div id="bookBox"><div id="book"></div><div id="fsBadge" aria-hidden="true"></div></div>
+      <div id="bookBox"><div id="book"></div><div id="fsBadge" aria-hidden="true"></div><button id="zoomOff" hidden>한눈에 보기</button></div>
       <div id="verseBar" hidden><b></b><button data-act="memo">메모에 넣기</button><button data-act="copy">복사</button><button data-act="close" aria-label="닫기">×</button></div>
       <div class="nav">
         <button class="ib" id="pgPrev" aria-label="이전 쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="navc">
-          <div class="fsq"><button class="qs" data-fs="12" title="작게 12"><i style="font-size:13px">가</i></button><input type="range" id="fsRange" min="10" max="30" step="1" aria-label="글자 크기"><button class="qs" data-fs="24" title="크게 24"><i style="font-size:21px">가</i></button><button class="qs mid" data-fs="19" title="보통 19">보통</button></div>
+          <div class="fsq"><button class="qs" id="zoomOut" aria-label="축소">−</button><input type="range" id="zoomR" min="100" max="400" step="5" value="100" aria-label="확대"><button class="qs" id="zoomIn" aria-label="확대">＋</button><span id="zoomN">100%</span></div>
           <span id="pgInfo"></span>
           <div class="nr"><button class="pill" id="aa" aria-label="글자 크기와 글꼴"><b>가</b><span>글자 설정</span></button><button class="pill" id="gear" aria-label="넘김 효과와 소리"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>효과</span></button></div>
         </div>
         <button class="ib" id="pgNext" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="pop" id="fontp" hidden>
-        <h3>글자 크기 <b id="fsShow"></b></h3>
+        <h3>한 화면에 담을 절 수 <b id="fitName"></b></h3><div class="opts" id="fitOpts" data-set="fit_pc"><button data-v="5">5절</button><button data-v="10">10절</button><button data-v="15">15절</button><button data-v="20">20절</button></div>
+        <h3>글자 크기 직접 정하기 <b id="fsShow"></b></h3>
         <div class="row"><input type="range" id="fsRange2" min="10" max="30" step="1" aria-label="글자 크기"><input type="number" id="fsNum" min="10" max="30" inputmode="numeric" aria-label="글자 크기 숫자"></div>
-        <button class="plain" id="fsAuto">화면에 맞춘 기본 크기로</button>
+        <button class="plain" id="fsAuto">절 수에 맞춘 크기로 되돌리기</button>
         <h3>성경 글꼴</h3><div class="opts" data-set="font"><button data-v="batang" style="font-family:'Gowun Batang'">고운바탕</button><button data-v="nanum" style="font-family:'Nanum Myeongjo'">나눔명조</button><button data-v="noto" style="font-family:'Noto Serif KR'">본명조</button><button data-v="dodum" style="font-family:'Gowun Dodum'">고운돋움</button></div>
         <h3>줄 간격</h3><div class="opts" data-set="lh"><button data-v="tight">좁게</button><button data-v="mid">보통</button><button data-v="loose">넓게</button></div>
       </div>
