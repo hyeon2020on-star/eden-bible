@@ -215,8 +215,8 @@ dialog::backdrop{background:rgba(5,14,9,.6)}
 .books button.on{background:#27405e;color:#fff;font-weight:700}
 .books button.mid{background:light-dark(#cbdaec,#2b4668);color:var(--ink);font-weight:400}
 .books button.end{background:#3d73b0}
-.books button.first{position:relative}
-.books button.first::before{content:"×";position:absolute;top:-5px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#2a1c00;font:700 15px/20px sans-serif}
+.books button.undo{position:relative}
+.books button.undo::before{content:"×";position:absolute;top:-5px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#2a1c00;font:700 15px/20px sans-serif}
 .books button.read::after{content:"";display:block;width:14px;height:3px;border-radius:2px;background:var(--gold);margin:1px auto 0}
 .catrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .menu{display:grid;gap:8px}

@@ -313,7 +313,7 @@ function parseRef(q) {
 /* s에 본문을 더한다: 책 → 장 → 절. 오른쪽 위 +로 장을 더 고르고, 창이 닫히면 done을 부른다 */
 function picker(s, done) {
   const live = s === ST, picks = [];
-  let step = 'book', b = -1, c = 0, v1 = 1, v2 = 1, ending = false, touched = false, undone = false;   // touched: 절이나 전체를 직접 눌렀는가
+  let step = 'book', b = -1, c = 0, v1 = 1, v2 = 1, ending = false, touched = false, undone = false, all = false;   // touched: 절이나 전체를 직접 눌렀는가, all: "전체"로 골랐는가
   const whole = p => p.v1 === 1 && p.v2 === verses(p.b, p.c2);
   const covers = (p, k) => p.b === b && p.c1 <= k && k <= p.c2;
   const now = () => step === 'verse' ? {b, c1: c, c2: c, v1, v2} : null;
@@ -350,13 +350,12 @@ function picker(s, done) {
   const paint = () => {
     const cur = now();
     if (cur) {
-      const all = whole(cur) && !ending;
       $$('#pvs button').forEach(el => {
         const v = +el.dataset.vn, on = touched && (v ? v >= v1 && v <= v2 : all);
-        el.className = !on ? '' : v && !all && (v === v1 || v === v2) ? 'on end' + (v === v1 ? ' first' : '') : v ? 'on mid' : 'on';
+        el.className = !on ? '' : v && !all && (v === v1 || v === v2) ? 'on end' + ' undo' : v ? 'on mid' : 'on';
         el.setAttribute('aria-pressed', on);
       });
-      $('#phint').textContent = undone ? '취소했습니다. 시작 절을 다시 눌러 주세요' : !touched ? '시작 절을 눌러 주세요. 누르지 않으면 장 전체를 담습니다' : ending ? `끝 절을 눌러 주세요. ${v1}절을 다시 누르면 취소됩니다` : all ? '전체를 골랐습니다. 절을 누르면 새로 고릅니다' : `${v1 === v2 ? v1 + '절' : `${v1}절부터 ${v2}절까지`}입니다. ${v1}절을 다시 누르면 취소됩니다`;
+      $('#phint').textContent = undone ? '취소했습니다. 시작 절을 다시 눌러 주세요' : !touched ? '시작 절을 눌러 주세요. 누르지 않으면 장 전체를 담습니다' : ending ? `끝 절을 눌러 주세요. ${v1}절을 다시 누르면 취소됩니다` : all ? '전체를 골랐습니다. 절을 누르면 새로 고릅니다' : v1 === v2 ? `${v1}절입니다. 다시 누르면 취소됩니다` : `${v1}절을 다시 누르면 모두, ${v2}절을 다시 누르면 끝 절만 취소됩니다`;
     }
     const shown = cur ? picks.filter(p => !(p.c1 === p.c2 && covers(p, c))) : picks;
     $('#psum').innerHTML = shown.map(p => `<button class="picked" data-rm="${picks.indexOf(p)}" aria-label="${refOf(p)} 빼기">${refOf(p)} <i>×</i></button>`).join('') + (cur ? `<b class="picked now">${refOf(cur)}</b>` : '') || '책을 고르고 장을 눌러 주세요';
@@ -376,7 +375,7 @@ function picker(s, done) {
   const openVerses = k => {
     c = k; ending = false;
     const old = picks.find(p => p.c1 === p.c2 && covers(p, c));
-    touched = !!old; undone = false;
+    touched = !!old; all = !!old && whole(old); undone = false;
     v1 = old ? old.v1 : 1; v2 = old ? old.v2 : verses(b, c);
     go('verse');
   };
@@ -391,9 +390,12 @@ function picker(s, done) {
       go('chapter');
     }
     else if (t.dataset.vn) {
-      const v = +t.dataset.vn, cancel = v === v1 && touched && (ending || !whole(now()));   // 시작 절을 다시 누르면 취소
+      const v = +t.dataset.vn, cancel = v === v1 && touched && !all;   // 시작 절을 다시 누르면 모두 취소
       touched = !cancel; undone = cancel;
+      const redo = v === v2 && touched && !all && !ending;   // 끝 절을 다시 누르면 시작 절은 두고 끝 절만 다시 고른다
+      all = !v;
       if (!v || cancel) { v1 = 1; v2 = verses(b, c); ending = false; }
+      else if (redo) { v2 = v1; ending = true; }
       else if (ending) { [v1, v2] = [Math.min(v1, v), Math.max(v1, v)]; ending = false; }
       else { v1 = v2 = v; ending = true; }
       paint();
