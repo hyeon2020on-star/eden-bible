@@ -544,7 +544,7 @@ if (window.visualViewport) {
    글자는 늘 21로 짜고 K배로 보여 준다. 글자 크기를 바꾸면 종이 폭 LW가 달라져 줄이 다시 나뉜다.
    필기는 쓸 때의 폭(lw)과 절(k)을 함께 적어 두고, 폭이 달라지면 글자를 따라 옮겨 그린다. */
 const BASE = 21, LINE = 34, MW = 600;
-const FONTS = {batang: '"Gowun Batang",serif', nanum: '"Nanum Myeongjo",serif', noto: '"Noto Serif KR",serif', dodum: '"Gowun Dodum",sans-serif'}, LHS = {tight: 1.5, mid: 1.65, loose: 1.85};
+const FONTS = {batang: '"Gowun Batang",serif', nanum: '"Nanum Myeongjo",serif', noto: '"Noto Serif KR",serif', dodum: '"Gowun Dodum",sans-serif'}, LHS = {tight: 1.5, mid: 1.65, loose: 1.85, n_tight: 1.65, n_mid: 1.85, n_loose: 2.05};
 let LW = 600, fsNow = 19, PW = 600, PH = 800, ZMIN = 1;   // PW·PH: 한 쪽의 크기
 /* 지금 종이의 짜임: 폭, 좌우 여백, 글꼴, 줄 간격. 이것이 같으면 줄 나눔도 같다 */
 let PAPER = null;
@@ -668,7 +668,7 @@ async function layoutBook(fresh, keep) {
   const it = IT, ui = meta.ui, M = margins(W, H);
   if (!blocksFor.startsWith(it.id + '/')) { blocks = buildBlocks(it); maps.clear(); await loadFonts(); if (IT !== it) return; }
   const note = isNote(), fs = note ? BASE : ui.fs === 'auto' ? fsAuto(W, H, M) : keepFs(ui.fs), key0 = note ? 'note' : '';
-  const paper = note ? {lw: A4.lw, ml: A4.ml, mr: A4.mr, f: ui.font, l: ui.lh} : paperFor(fs, W, M), key = it.id + '/' + paperKey(paper);
+  const paper = note ? {lw: A4.lw, ml: A4.ml, mr: A4.mr, f: ui.font, l: 'n_' + ui.lh} : paperFor(fs, W, M), key = it.id + '/' + paperKey(paper);
   if (!note) { fsNow = fs; syncFs(); }
   if (blocksFor !== key) {
     LW = paper.lw; PAPER = paper;
@@ -761,57 +761,97 @@ $('#bookBox').addEventListener('wheel', e => {
   $('#bookBox').addEventListener('gesturestart', e => { e.preventDefault(); g0 = IT && !fingers.size ? zoom.z : 0; });
   $('#bookBox').addEventListener('gesturechange', e => { e.preventDefault(); if (g0 && !fingers.size) { zoomTo(g0 * e.scale, e.clientX, e.clientY, true); zoomSoon(); } });
 }
-/* ── 노트: A4 세로 종이 왼쪽 위에 본문을 놓고 둘레에 자유롭게 쓴다 ──
-   종이는 폭 1000 × 높이 1414의 고정된 자리이고, 화면에는 K배로 보인다. 그래서 어느 기기에서나 같은 모양이다.
+/* ── 노트: A4 가로 종이 왼쪽 위에 본문을 놓고 둘레에 자유롭게 쓴다 ──
+   종이는 폭 1414 × 높이 1000의 고정된 자리이고, 화면에는 K배로 보인다. 그래서 어느 기기에서나 같은 모양이다.
    본문 안에 그은 획은 절에 붙어(k) 다른 보기와 함께 쓰이고, 밖으로 나간 획은 종이(sh: 몇 번째 장)에 남는다. */
-const A4 = {w: 1000, h: 1414, x: 24, y: 24, lw: 680, ml: 84, mr: 20, nw: 450, top: 12};   // ml: 문단 나누기를 표시할 본문 왼쪽 여백
+const A4 = {w: 1414, h: 1000, x: 16, y: 14, lw: 1050, ml: 112, mr: 14, nw: 580, top: 8};   // ml: 문단 나누기를 표시할 본문 왼쪽 여백, lw: 한 장에 40줄이 들어가는 폭
 const isNote = () => split.dataset.view === 'note';
 const canPan = () => isNote() || zoom.z > 1;
 const panelW = it => it.nw || A4.nw, panelK = () => panelW(IT) / A4.lw;
 const inkW = .6;   // 종이 위 획의 굵기: 본문 위에 그은 것과 비슷하게 보이도록
-function layoutNote(it, W, keep) {
-  const s = panelK(), room = (A4.h - A4.y * 2) / s - A4.top * 2;
-  pages = [{b: []}]; let y = A4.top;
+/* 본문을 종이 A에 배율 s로 놓았을 때의 쪽들 */
+function splitNote(A, s, hs = blocks.map(b => b.h)) {
+  const room = (A.h - A.y * 2) / s - A.top * 2, out = [{b: []}]; let y = A.top;
   blocks.forEach((b, i) => {
-    let need = b.h; for (let j = i; blocks[j].t === 'h' && blocks[j + 1]; j++) need += blocks[j + 1].h;
-    if (pages.at(-1).b.length && y + need > room + A4.top) { pages.push({b: []}); y = A4.top; }
-    pages.at(-1).b.push({...b, y}); y += b.h; pages.at(-1).bottom = y + A4.top;
+    let need = hs[i]; for (let j = i; blocks[j].t === 'h' && blocks[j + 1]; j++) need += hs[j + 1];
+    if (out.at(-1).b.length && y + need > room + A.top) { out.push({b: []}); y = A.top; }
+    out.at(-1).b.push({...b, h: hs[i], y}); y += hs[i]; out.at(-1).bottom = y + A.top;
   });
+  return out;
+}
+/* 세로 종이에 쓴 것을 가로 종이로 한 번 옮긴다. 칸에 쓴 것은 같은 칸으로, 본문 곁에 쓴 것은 같은 절 곁으로 간다.
+   옮기기 전의 것은 it.was에 남겨 둔다 */
+function toLandscape(it) {
+  const inks = it.marks.filter(m => m.sh !== undefined), boxes = it.boxes || [];
+  if (inks.length || boxes.length) it.was = JSON.parse(JSON.stringify({marks: inks, boxes, nw: it.nw, sheets: it.sheets}));
+  const O = {...A4, w: 1000, h: 1414, x: 24, y: 24, top: 12, lw: 680, ml: 84, mr: 20}, on = it.nw || 450, os = on / O.lw;
+  if (it.nw) it.nw = Math.round(Math.max(300, Math.min(700, it.nw * A4.nw / 450)));
+  const s = panelK(), from = splitNote(O, os, measure(blocks, {...PAPER, lw: O.lw, ml: O.ml, mr: O.mr, l: meta.ui.lh})), to = splitNote(A4, s);
+  const put = (sh, x, y) => {   // 이 자리가 옮겨 갈 곳: [장, 배율, 옛 기준점, 새 기준점, 칸]
+    const p = from[sh]; if (!p) return [sh - from.length + to.length, A4.h / O.h, 0, 0, 0, 0];
+    const f = cellsOf(O, on, sh === 0, [.37, .34, .29]).find(q => x >= q.x - 6 && x < q.x + q.w + 6 && y < q.y + q.h + 6);
+    if (f) {
+      const i = Math.min(sh, to.length - 1), t = cellsOf(A4, panelW(it), i === 0).find(q => q.c === f.c) || cellsOf(A4, panelW(it), false)[0], g = f.c !== 'out';
+      return [i, Math.min(1, t.h / f.h), f.x + (g ? 118 : 0), f.y, t.x + (g ? GUIDE : 0), t.y, t];
+    }
+    const Y = (y - O.y) / os, b = p.b.find(b => Y < b.y + b.h);
+    if (b) { const i = to.findIndex(q => q.b.some(c => c.k === b.k && c.t === b.t)), n = to[i].b.find(c => c.k === b.k && c.t === b.t); return [i, Math.min(1, s / os), O.x, O.y + b.y * os, A4.x, A4.y + n.y * s]; }
+    const i = Math.min(sh, to.length - 1), y0 = O.y + p.bottom * os, y1 = A4.y + to[i].bottom * s; return [i, Math.max(.2, Math.min(1, (A4.h - A4.y - y1) / (O.h - O.y - y0))), O.x, y0, A4.x, y1];
+  };
+  for (const m of inks) {
+    const [x0, x1, y0, y1] = boxOf(m.pts), [i, k, fx, fy, tx, ty] = put(m.sh, (x0 + x1) / 2, (y0 + y1) / 2);
+    m.sh = i; m.w *= k; m.pts = m.pts.map(q => [r1((q[0] - fx) * k + tx), r1((q[1] - fy) * k + ty), q[2]]);
+  }
+  for (const t of boxes) {
+    const [i, k, fx, fy, tx, ty, c] = put(t.sh, t.x, t.y);
+    t.sh = i; t.x = Math.round(Math.max(0, Math.min(A4.w - 100, (t.x - fx) * k + tx))); t.y = Math.round(Math.min(A4.h - 40, (t.y - fy) * k + ty));
+    t.w = Math.min(c ? Math.max(90, c.x + c.w - 8 - t.x) : t.w, A4.w - t.x);
+  }
+  if (it.sheets) it.sheets = Math.max(1, it.sheets - from.length + to.length);
+  if (it.sh >= from.length) it.sh += to.length - from.length;
+  it.land = 1; saveStudy(ST);
+}
+function layoutNote(it, W, keep) {
+  if (!it.land) toLandscape(it);
+  pages = splitNote(A4, panelK());
   const n = Math.max(it.sheets || 1, ...it.marks.map(m => (m.sh ?? 0) + 1), ...(it.boxes || []).map(t => t.sh + 1));
   while (pages.length < n) pages.push({b: [], bottom: 0});
   pages.forEach((p, i) => { p.i = i; p.kind = 'note'; p.el = p.c = null; });
-  K = Math.min(1000, W) / A4.w; PW = A4.w; PH = A4.h; MT = MB = 0;
+  K = Math.min(1240, W) / A4.w; PW = A4.w; PH = A4.h; MT = MB = 0;
   ZMIN = Math.min(1, ($('#bookBox').clientHeight - 8) / (PH * K));
   cur = Math.min(it.sh || 0, pages.length - 1);
   if (!keep) homeZoom();
 }
-/* 처음 보이는 크기: 폰은 본문이 화면 폭에 차게, 패드와 컴퓨터는 종이 폭이 차게 */
-function homeZoom() { zoom = {z: narrow() ? Math.min(ZMAX, A4.w / (panelW(IT) + A4.x * 2)) : 1, x: 1e6, y: 0}; }
+/* 처음 보이는 크기: 눕힌 패드와 컴퓨터는 종이 폭이 차게, 세운 패드는 본문과 관찰 · 해석 · 적용까지(설교 개요는 옆으로 밀어서), 폰은 본문만 차게 */
+function homeZoom() {
+  const box = $('#bookBox'), out = cellsOf(A4, panelW(IT), true).at(-1), see = narrow() ? panelW(IT) + A4.x * 2 : box.clientHeight > box.clientWidth ? out.x - 4 : A4.w;
+  zoom = {z: Math.min(ZMAX, A4.w / see), x: 1e6, y: 0};
+}
 function noteHTML(p) {
   const s = panelK(), boxes = (IT.boxes || []).filter(t => t.sh === p.i);
-  return `<div class="sheet a4" style="transform:scale(${K * shown})"><div class="form">${formHTML(p)}</div>${p.b.length ? `<div class="pn" style="height:${p.bottom}px;transform:translate(${A4.x}px,${A4.y}px) scale(${s})">${p.b.map(blockHTML).join('')}</div>` : ''}</div><canvas></canvas>` +
+  return `<div class="sheet a4" style="transform:scale(${K * shown})"><div class="form">${formHTML(p)}</div>${p.b.length ? `<div class="pn" style="height:${p.bottom}px;transform:translate(${A4.x}px,${A4.y}px) scale(${s})"><i class="para">문단 나누기</i>${p.b.map(blockHTML).join('')}</div>` : ''}</div><canvas></canvas>` +
     `<div class="sheet a4 tbs" style="transform:scale(${K * shown})">${boxes.map(boxHTML).join('')}${p.b.length ? `<div class="grip" role="button" aria-label="본문 크기 조절" style="${gripAt(p)}"><svg viewBox="0 0 24 24"><path d="M9 19h10V9M19 19L8 8"/></svg></div>` : ''}</div>${pages.length > 1 ? `<div class="pf">${p.i + 1} / ${pages.length}</div>` : ''}<div class="shade"></div>`;
 }
 /* 폼: 왼쪽은 본문, 가운데는 메인 아이디어 · 관찰 · 해석 · 적용, 오른쪽 1/3은 설교 개요.
-   칸마다 귀납적 성경연구의 물음을 흐리게 적어 둔다. 더한 빈 종이에는 아무것도 없다 */
+   칸마다 귀납적 성경연구의 단계를 흐리게 적어 둔다(하워드 핸드릭스 「삶을 변화시키는 성경연구」의 차례를 따름, #은 작은 제목). 더한 빈 종이에는 아무것도 없다 */
 const FORM = [
-  ['main', '메인 아이디어', ['무엇에 대한 말씀인가', '그것을 무엇이라 하는가', '→ 한 문장으로']],
-  ['o', '관찰', ['누가 · 언제 · 어디서', '무엇을 · 어떻게 · 왜', '반복되는 말', '비교와 대조', '원인과 결과', '이어 주는 말', '명령과 약속', '글의 갈래와 분위기']],
-  ['i', '해석', ['앞뒤 문맥', '낱말의 뜻', '역사와 문화 배경', '저자가 말하려는 뜻', '첫 독자에게 준 뜻', '다른 성경과 견주기', '그리스도와의 연결']],
-  ['p', '적용', ['믿을 진리', '버릴 죄', '따를 본', '순종할 명령', '붙들 약속', '드릴 기도', '누구와 · 언제 · 무엇을']]
+  ['main', '메인 아이디어', '', ['무엇에 대한 말씀인가', '그것을 무엇이라 하는가', '→ 한 문장으로']],
+  ['o', '관찰', '무엇이 보이는가', ['#1 읽기', '거듭 · 깊이 · 참을성 있게', '기도하며 · 묵상하며', '#2 여섯 가지 질문', '누가 · 무엇을 · 어디서', '언제 · 왜 · 그래서', '#3 여섯 가지 단서', '강조된 것 · 반복된 것', '서로 연관된 것', '비슷한 것 · 다른 것', '실생활에 와닿는 것', '#4 정리', '문단과 책의 큰 그림', '관찰한 것 요약하기']],
+  ['i', '해석', '무엇을 뜻하는가', ['#1 글의 종류', '이야기 · 시 · 비유 · 편지 · 예언', '#2 다섯 가지 열쇠', '내용: 관찰한 사실들', '문맥: 앞뒤의 흐름', '비교: 다른 성경 구절', '문화: 그 시대의 배경', '참고: 사전 · 주석 · 지도', '#3 말뜻', '중요한 낱말 풀기', '비유와 상징 풀기', '#4 하나로 종합하기']],
+  ['p', '적용', '어떻게 살 것인가', ['#네 단계', '1 알기: 본문과 나 자신', '2 관련짓기: 내 삶의 자리', '3 묵상하기: 마음에 새기기', '4 실천하기: 오늘 할 일', '#아홉 가지 질문', '따를 본 · 피할 죄', '붙들 약속 · 드릴 기도', '순종할 명령 · 갖출 조건', '외울 구절 · 짚어 낼 오류', '맞설 도전']]
 ];
-const GUIDE = 118;   // 안내 글이 차지하는 폭
+const GUIDE = 128;   // 안내 글이 차지하는 폭
 /* 칸들의 자리 [{c, x, y, w, h}] */
-function formRects(p) {
-  if (!p.b.length) return [];
-  const gap = 12, x = A4.x + panelW(IT) + 16, all = A4.w - A4.x - x, side = Math.round((all - gap) / 3), w = all - gap - side, end = A4.h - A4.y, out = [];
-  let y = A4.y; if (p.i === 0) { out.push({c: 'main', x, y, w, h: 132}); y += 132 + gap; }
-  const room = end - y - gap * 2; for (const [c, k] of [['o', .37], ['i', .34], ['p', .29]]) { const h = Math.round(room * k); out.push({c, x, y, w, h}); y += h + gap; }
-  out.push({c: 'out', x: x + w + gap, y: A4.y, w: side, h: end - A4.y}); return out;
+const formRects = p => p.b.length ? cellsOf(A4, panelW(IT), p.i === 0) : [];
+function cellsOf(A, nw, first, part = [.36, .33, .31]) {
+  const gap = 12, x = A.x + nw + 16, all = A.w - A.x - x, side = Math.round((all - gap) / 3), w = all - gap - side, end = A.h - A.y, out = [];
+  let y = A.y; if (first) { out.push({c: 'main', x, y, w, h: 132}); y += 132 + gap; }
+  const room = end - y - gap * 2; for (const [n, c] of ['o', 'i', 'p'].entries()) { const h = Math.round(room * part[n]); out.push({c, x, y, w, h}); y += h + gap; }
+  out.push({c: 'out', x: x + w + gap, y: A.y, w: side, h: end - A.y}); return out;
 }
 function formHTML(p) {
   const low = A4.y + p.bottom * panelK();
-  return formRects(p).map(({c, x, y, w, h}) => { const f = FORM.find(f => f[0] === c); return `<div class="fm ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${f ? f[1] : '설교 개요'}</b>${f ? `<ul>${f[2].map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`; }).join('') +
+  return formRects(p).map(({c, x, y, w, h}) => { const f = FORM.find(f => f[0] === c); return `<div class="fm ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${f ? f[1] : '설교 개요'}${f?.[2] ? `<small>${f[2]}</small>` : ''}</b>${f ? `<ul>${f[3].map(t => t[0] === '#' ? `<li class="st">${t.slice(1)}</li>` : `<li>${t}</li>`).join('')}</ul>` : ''}</div>`; }).join('') +
     (p.b.length && A4.h - A4.y - low > 110 ? `<div class="fm low" style="left:${A4.x + 8}px;top:${low + 8}px;width:${panelW(IT) - 16}px">본문 아래 메모</div>` : '');
 }
 const gripAt = p => `left:${A4.x + panelW(IT) - 17}px;top:${A4.y + p.bottom * panelK() - 17}px`;
@@ -870,7 +910,7 @@ $('#book').addEventListener('pointerdown', e => {
     const dx = (e.clientX - a.x) / u, dy = (e.clientY - a.y) / u;
     if (h.className === 'mv') { t.x = Math.round(Math.max(0, Math.min(A4.w - 60, a.bx + dx))); t.y = Math.round(Math.max(0, Math.min(A4.h - 30, a.by + dy))); el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; }
     else if (t) { t.w = Math.round(Math.max(90, Math.min(A4.w - t.x, a.w + dx))); el.style.width = t.w + 'px'; }
-    else { IT.nw = Math.round(Math.max(300, Math.min(560, a.w + dx))); p.el.querySelector('.pn').style.transform = `translate(${A4.x}px,${A4.y}px) scale(${panelK()})`; p.el.querySelector('.form').innerHTML = formHTML(p); h.style.cssText = gripAt(p); paintPage(p); }
+    else { IT.nw = Math.round(Math.max(300, Math.min(700, a.w + dx))); p.el.querySelector('.pn').style.transform = `translate(${A4.x}px,${A4.y}px) scale(${panelK()})`; p.el.querySelector('.form').innerHTML = formHTML(p); h.style.cssText = gripAt(p); paintPage(p); }
   };
   h.onpointerup = h.onpointercancel = () => { h.onpointermove = h.onpointerup = h.onpointercancel = null; saveStudy(ST); if (!t) layoutBook(true, true); };
 });
