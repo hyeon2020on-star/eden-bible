@@ -196,7 +196,7 @@ dialog::backdrop{background:rgba(5,14,9,.6)}
 /* 아이폰은 격자 안에서 글이 두 줄로 늘 때 칸 높이를 다시 재지 않아 겹친다 → 블록으로 쌓는다 */
 .pick .dc{flex:1;display:block}
 .pick .dc>*+*{margin-top:12px}
-.hint{margin:0;font-size:15px;color:var(--mute);line-height:1.5;min-height:1.5em}
+.hint{margin:0;font-size:15px;color:var(--mute);line-height:1.5;min-height:1.5em;word-break:keep-all}
 .hint.two{min-height:3em}
 .pick .df span{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow-y:auto}
 .picked{min-height:40px;padding:0 12px;border:0;border-radius:999px;background:#27405e;color:#fff;font-size:15px;display:inline-flex;align-items:center;gap:6px}
@@ -215,6 +215,8 @@ dialog::backdrop{background:rgba(5,14,9,.6)}
 .books button.on{background:#27405e;color:#fff;font-weight:700}
 .books button.mid{background:light-dark(#cbdaec,#2b4668);color:var(--ink);font-weight:400}
 .books button.end{background:#3d73b0}
+.books button.first{position:relative}
+.books button.first::before{content:"×";position:absolute;top:-5px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#2a1c00;font:700 15px/20px sans-serif}
 .books button.read::after{content:"";display:block;width:14px;height:3px;border-radius:2px;background:var(--gold);margin:1px auto 0}
 .catrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .menu{display:grid;gap:8px}
