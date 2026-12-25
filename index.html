@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER='20261223140336';
+(function(){const APP_VER=window.APP_VER='20261225221550';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -167,6 +167,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <section class="card famc" id="noteCard" hidden><h3>은혜 나눔</h3><p class="mute fsub">분량을 다 읽은 날, 깨달은 말씀과 은혜를 가족과 나눠요</p><button class="btn mini" id="noteW">✍️ 오늘의 은혜 적기</button><div id="noteList"></div></section>
 <section class="wall" id="wall"><h3>말씀 성벽</h3><p class="wsub">말씀의 성벽을 성경 66권으로 쌓아보세요</p><p class="wm" id="wallMeta">다 읽은 책은 벽돌이 칠해지고, 읽는 중인 책은 읽은 장만큼 옅게 차오릅니다.</p><div id="wallBody"></div></section>
 <p class="note">가족용 · 성경 1년 1독 읽기표 147일 · 본문 개역개정 · 기록은 가족 서버에 저장되어 폰·패드·컴퓨터에서 이어집니다 <span id="syncst"></span><br><button class="link" id="famBtn" hidden>👪 가족 관리</button> <br><button class="link" id="howto">시작 안내 다시 보기</button> · <button class="link" id="reset">처음부터 다시</button></p>
+<p id="appver" style="text-align:center;font-size:12px;opacity:.55;margin:6px 0 calc(18px + env(safe-area-inset-bottom))"></p>
 </main>
 
 <style>
@@ -1513,7 +1514,8 @@ const def=()=>({resolved:false,last:0,strokes:{},my:[],done:false,fresh:false,fl
 let S=def();
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const sync=()=>{if(U)S.pos[U.key]=S.last};
-let svT=0;const saveNow=()=>{if(svT){clearTimeout(svT);svT=0}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let svT=0;const DEVK=['sound','snd','vol','mbSnd','flip'];const devSave=()=>{try{const o={};DEVK.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});localStorage.setItem('eden-dev',JSON.stringify(o))}catch(e){}};const devLoad=()=>{try{return JSON.parse(localStorage.getItem('eden-dev'))||null}catch(e){return null}};
+const saveNow=()=>{if(svT){clearTimeout(svT);svT=0}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}devSave()};
 const save=()=>{sync();S.ts=Date.now();if(!svT)svT=setTimeout(saveNow,400);window.famPush&&famPush()};addEventListener('pagehide',()=>svT&&saveNow());document.addEventListener('visibilitychange',()=>{if(document.hidden&&svT)saveNow()});
 
 let wt;function warn(m,sub,ic){const w=$('#warn');w.querySelector('b').textContent=ic||'✋';w.querySelector('span').textContent=m;w.querySelector('small').textContent=sub||'';w.classList.remove('on');void w.offsetWidth;w.classList.add('on');clearTimeout(wt);wt=setTimeout(()=>w.classList.remove('on'),2200)}
@@ -1861,11 +1863,13 @@ const ovDone=new Set();function ovPage(){requestAnimationFrame(()=>{const p=page
 function jump(i){const b=$('#book');b.classList.add('none');go(i,true);void b.offsetWidth;applyFlip()}
 const pageOf=v=>Math.max(0,pages.findIndex(p=>p.v.includes(v)));
 const VOL=()=>Math.max(0,Math.min(100,S.vol??30))/100;const SKF=[,,'snd/flip1.mp3','snd/flip2.mp3','snd/flip3.mp3','snd/flip1s.mp3'],SKB=[];
-function rustle(kk){const k=kk||+S.snd||3;if(k===1)return rustleSyn();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const b=SKB[k];
+function rustle(kk){const k=kk||+S.snd||3;if(k===1)return rustleSyn();try{if(!acOk())return;const b=SKB[k];
 if(b&&b.getChannelData){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=.96+Math.random()*.08;g.gain.value=.3*VOL();s.connect(g).connect(ac.destination);s.start();return}
 if(!b){skLoad(k)}rustleSyn()}catch(e){}}
 function skLoad(k,cb){if(SKB[k]||!SKF[k])return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}SKB[k]=1;fetch(SKF[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(x=>{SKB[k]=x;cb&&cb()}).catch(()=>{SKB[k]=0})}
-let ac;function rustleSyn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+let ac;function acOk(){try{if(ac&&(ac.state==='closed'||ac.state==='interrupted'||ac.__stale)){try{ac.close()}catch(e){}ac=null}ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});return ac}catch(e){return null}}
+{const un=()=>{if(ac&&ac.state==='running'&&!ac.__stale)return;acOk();try{const b=ac.createBuffer(1,1,22050),x=ac.createBufferSource();x.buffer=b;x.connect(ac.destination);x.start(0)}catch(e){}};['touchend','pointerup','keydown'].forEach(t=>addEventListener(t,un,{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)ac.__stale=1})}
+function rustleSyn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
 const sr=ac.sampleRate,t0=ac.currentTime+.01,v=.85+Math.random()*.3,D=.5*v,out=ac.createGain();out.gain.value=.5*VOL();out.connect(ac.destination);
 const buf=(d,fn)=>{const n=Math.floor(sr*d),b=ac.createBuffer(1,n,sr),c=b.getChannelData(0);for(let k=0;k<n;k++)c[k]=fn(k/n,k);const s=ac.createBufferSource();s.buffer=b;return s};
 /* 1 종이가 공기를 가르는 스르륵 */
@@ -2050,8 +2054,9 @@ $('#segFmt').addEventListener('click',e=>{const b=e.target.closest('[data-m]');i
 $('#copyV').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`${cardT} (${cardB} ${cardC}:${cardV})`);toast('구절을 복사했습니다')}catch(e){toast('복사가 막혀 있어요. 길게 눌러 선택해 주세요')}});
 
 /* 시작 */
+{const v=window.APP_VER||'';const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const e=document.getElementById('appver');if(e&&m){const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));const p=n=>String(n).padStart(2,'0');e.textContent='말씀의 동산 버전 2 · '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+' 업데이트'}}
 const hot=window.claude?.hot;
-function start(d){S=Object.assign(def(),load(),d&&d.S?d.S:{});if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;saveNow()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];useUnit(S.unit||'d0');renderGarden();renderHome();setTool('hand')}
+function start(d){const dv=devLoad();S=Object.assign(def(),load(),d&&d.S?d.S:{},dv||{});if(!dv)devSave();if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;saveNow()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];useUnit(S.unit||'d0');renderGarden();renderHome();setTool('hand')}
 hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 const AB8='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');function whereAt(X){X=X||S;const k=X.unit||'d0';let u;try{u=unitOf(k)}catch(e){return{}}const last=(X.pos||{})[k]||0;let acc=0;for(const [b,c,f,t] of u.segs){const n=t-f+1;if(last<acc+n)return{day:k[0]==='d'?+k.slice(1)+1:null,at:AB8[b]+' '+c+(b===18?'편':'장')};acc+=n}return{day:k[0]==='d'?+k.slice(1)+1:null,at:'완료'}}
