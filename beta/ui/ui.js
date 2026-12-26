@@ -58,7 +58,7 @@ function setTab(k) {
   tab = k; document.body.dataset.tab = k; zoomOff();
   $$('#utabs button').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
-  if (S.resolved && (k === 'today' || k === 'garden')) renderGarden();
+  if (S.resolved && (k === 'today' || k === 'garden')) refitGarden();
 }
 $('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; turn(k, () => { if (k === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(k); }); });
 hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
@@ -75,9 +75,17 @@ function turn(to, act = () => setTab(to)) {
     act(); document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); return;
   }
   root.classList.remove('cubeL', 'cubeR'); root.classList.add('cube', k > 0 ? 'cubeL' : 'cubeR');
-  const v = cube = document.startViewTransition(act);
+  /* 도는 동안 되풀이되는 반짝임은 멈추고, 한 번 나타나는 효과는 끝내 둔다. 매 순간 다시 그리지 않아야 매끄럽다. */
+  let held = [];
+  const v = cube = document.startViewTransition(() => {
+    act();
+    document.getAnimations().forEach((a) => {
+      if (!a.effect || a.playState !== 'running') return;
+      if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); held.push(a); } else a.finish();
+    });
+  });
   v.ready.catch(() => {}); /* 돌아가는 중에 또 옮기면 앞의 것은 건너뛴다 */
-  v.finished.finally(() => { if (cube === v) { cube = null; root.classList.remove('cube', 'cubeL', 'cubeR'); } });
+  v.finished.finally(() => { held.forEach((a) => { if (a.playState === 'paused') a.play(); }); if (cube === v) { cube = null; root.classList.remove('cube', 'cubeL', 'cubeR'); } });
 }
 document.addEventListener('pointerdown', (e) => {
   tabSwiped = false; ts = null;
@@ -184,8 +192,15 @@ renderGarden = function (pop) {
   if (Math.abs(k - WK) > 0.004) { WK = k; paintBG(); }
   extendBG(); garden0(pop); base = box.split(' ').map(Number);
   if (!view || baseKey !== box) zoomOff();
-  baseKey = box; showView();
+  baseKey = box; showView(); drawn = doneList().join();
 };
+/* 메뉴만 옮길 때는 스티커가 그대로면 보이는 범위만 맞춘다. 그림을 통째로 다시 그리면 화면 전환이 늦게 출발한다. */
+let drawn = null;
+function refitGarden() {
+  const { k, box } = hero.clientHeight ? fitBox() : { k: 0 };
+  if (drawn !== doneList().join() || Math.abs(k - WK) > 0.004) { renderGarden(); return; }
+  base = box.split(' ').map(Number); baseKey = box; zoomOff(); showView();
+}
 new ResizeObserver(() => { if (S.resolved && hero.clientHeight && baseKey !== fitBox().box) renderGarden(); }).observe(hero);
 
 /* 오늘 카드 */

@@ -12,9 +12,11 @@ body.ui[data-tab=mine] main>:not([data-t=mine]),body.ui[data-tab=share] main>:no
 /* 위 줄 */
 #utop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;padding-top:max(4px,env(safe-area-inset-top));background:var(--bg)}
 #utop b{font:700 20px/1.2 "Gowun Batang",serif}
-#utop button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+/* 더보기: 앱 이름 글자의 위아래 선에 맞춘 높이. 누르는 자리는 ::after로 넓게 둔다 */
+#utop button{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:20px;min-height:0;margin-bottom:13px;padding:0 9px;border-radius:999px;border:0;background:#bfe3c1;color:#123d22;font-size:13px;line-height:1}
+#utop button::after{content:"";position:absolute;inset:-12px -10px}
 #utop svg,#utabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#utop svg{width:18px;height:18px}
+#utop svg{width:14px;height:14px;stroke-width:2.2}
 
 /* 아래 메뉴 다섯 칸 */
 #utabs{position:fixed;inset:auto 0 0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sab)}
@@ -345,20 +347,22 @@ body.ui #noteList .nb.open{display:block}
 /* 좌우로 밀어 메뉴 넘기기 */
 body.ui:not(.intro) :is(main,#hero,#ugh,#utop),body.ui:not(.intro) :is(main,#hero) *{touch-action:pan-y}
 /* 메뉴를 옮길 때 큐브가 돌아가는 효과. 위 줄과 아래 메뉴는 제자리에 있고 그 사이의 화면이 돈다 */
-.cube{--half:50vw;--far:260vw}
+.cube{--half:50vw;--far:260vw;--turn:.68s cubic-bezier(.4,.05,.2,1) both}
 .cube #utop{view-transition-name:utop}.cube #utabs{view-transition-name:utabs}
-.cube::view-transition{pointer-events:none;background:light-dark(#cfdccb,#050b07)}
-.cube::view-transition-group(*){animation-duration:.55s}
+.cube::view-transition{pointer-events:none;background:light-dark(#b9c8b5,#050b07)}
+.cube::view-transition-group(*){animation-duration:.68s}
 .cube::view-transition-image-pair(root){isolation:auto}
-.cube::view-transition-old(root),.cube::view-transition-new(root){mix-blend-mode:normal;backface-visibility:hidden;animation:.55s cubic-bezier(.45,.05,.25,1) both}
+.cube::view-transition-old(root),.cube::view-transition-new(root){mix-blend-mode:normal;backface-visibility:hidden;will-change:transform,opacity}
 .cube::view-transition-old(utop),.cube::view-transition-old(utabs){display:none}
 .cube::view-transition-new(utop),.cube::view-transition-new(utabs){animation:none;mix-blend-mode:normal}
-.cubeL::view-transition-old(root){animation-name:cubeOutL}.cubeL::view-transition-new(root){animation-name:cubeInR}
-.cubeR::view-transition-old(root){animation-name:cubeOutR}.cubeR::view-transition-new(root){animation-name:cubeInL}
-@keyframes cubeOutL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(-45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));filter:brightness(.45)}}
-@keyframes cubeInR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));filter:brightness(.45)}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}}
-@keyframes cubeOutR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));filter:brightness(.45)}}
-@keyframes cubeInL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));filter:brightness(.45)}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(-45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}}
+/* 회전은 처음부터 끝까지 한 흐름으로, 살짝 물러났다 다가오는 움직임은 따로 겹친다 */
+.cubeL::view-transition-old(root){animation:cubeOutL var(--turn),cubeDip .68s ease-in-out}.cubeL::view-transition-new(root){animation:cubeInR var(--turn),cubeDip .68s ease-in-out}
+.cubeR::view-transition-old(root){animation:cubeOutR var(--turn),cubeDip .68s ease-in-out}.cubeR::view-transition-new(root){animation:cubeInL var(--turn),cubeDip .68s ease-in-out}
+@keyframes cubeDip{50%{scale:.9}}
+@keyframes cubeOutL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half));opacity:1}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));opacity:0.45}}
+@keyframes cubeInR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));opacity:0.45}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half));opacity:1}}
+@keyframes cubeOutR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half));opacity:1}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));opacity:0.45}}
+@keyframes cubeInL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));opacity:0.45}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half));opacity:1}}
 /* 옛 기기: 다음 화면만 옆면에서 돌아 들어온다 */
 body.ui:is(.tabL,.tabR):not(.intro) :is(main,#hero,#ugh){transform-origin:50% 50% -50vw;animation:turnR .45s cubic-bezier(.2,.6,.3,1)}
 body.ui.tabR:not(.intro) :is(main,#hero,#ugh){animation-name:turnL}
@@ -445,7 +449,7 @@ body.ui #gsvg{transform-origin:0 0}
 body.ui[data-tab=garden] #hero.zoom #gfull{display:block}
 body.ui[data-tab=garden] #hero.zoom #vow{display:none}
 /* 위 줄의 이름과 버전 */
-#utop>div{min-width:0;line-height:1.2}#utop b{white-space:nowrap}#utop em{font-style:normal;color:light-dark(#a8720c,#f2c230)}#utop small{display:block;font-size:11px;color:var(--mute);letter-spacing:.02em}
+#utop>div{min-width:0;line-height:1.2}#utop b{white-space:nowrap}#utop em{font-style:normal;color:light-dark(#a8720c,#f2c230)}#utop small{display:block;font-size:11px;line-height:13px;color:var(--mute);letter-spacing:.02em}
 #umenu .note{font-size:13px;line-height:1.6}#umenu .note:empty,#umenu .note br{display:none}#umenu #appver{margin:4px 0 0!important;font-size:13px!important;opacity:.75!important}
 /* 알림 안내 띠는 아래 메뉴 위로 */
 @media(max-width:900px){#osbar{bottom:calc(var(--tabh) + 26px + var(--sab))!important}}
@@ -474,7 +478,7 @@ body.ui .today{padding-inline:26px!important}
   body.ui[data-tab=today]:not(.intro) #hero{flex-basis:130px}
   body.ui[data-tab=today]:not(.intro) main{gap:8px;padding-top:10px}
   #uweek .wh{min-height:0;margin:0}#uweek .wh button{min-height:34px}#uweek .wd7{margin-top:2px}#uweek .wd7 button{min-height:48px;padding:3px 0}
-  body.ui #ufam{padding:7px 14px;min-height:0}#ufam span{display:none}
+  body.ui #ufam{padding:7px 14px;min-height:46px;align-content:center}#ufam span{display:none}#ufam::after{grid-area:1/2;line-height:1}
 }
 /* 오늘 읽을 하루 판에서 사방으로 은은하게 퍼지는 금빛. 지난 날과 앞날의 판에는 넣지 않는다 */
 body.ui .today:not(.tpast):not(.tlock){box-shadow:0 0 0 1.5px rgba(255,214,110,.55),0 0 16px 2px rgba(255,205,90,.38)}
