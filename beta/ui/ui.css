@@ -147,3 +147,6 @@ body.ui #tools [data-tool]{order:-2}body.ui #tools #undo{order:-1}
   body.ui #toast{bottom:24px}
 }
 @media(min-width:901px) and (max-height:860px){body.ui[data-tab=today] main{gap:10px}#uday{gap:10px}#uday .ps button{min-height:46px}}
+body.ui #ugo.wait{background:rgba(255,255,255,.14);color:#fff}
+body.ui #done #doneLk.enc~#nextCh{border:1.5px solid #2f7d4a;color:#1f4d2b!important;font-weight:700;text-decoration:none;min-height:52px}
+#uring{order:2}

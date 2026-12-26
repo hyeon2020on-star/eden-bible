@@ -55,11 +55,12 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const next = ps.find((x) => x.got < x.all);
-  const [go, sub] = lock ? ['아직 열리지 않았어요', '앞의 분량을 먼저 마치면 열립니다']
+  const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
+  const [go, sub] = wait ? [`${whenTxt(wait.until)}에 열려요`, wait.why === 'max' ? '오늘은 2일치를 다 읽었습니다' : '오늘 말씀을 마쳤습니다'] : lock ? ['아직 열리지 않았어요', '앞의 분량을 먼저 마치면 열립니다']
     : got === all ? ['다시 읽기', ''] : got ? ['이어서 읽기', `${next.name}부터 · 오늘 남은 ${all - got}절`] : ['읽기 시작', ''];
   $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span></div>
     <div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i>${esc(x.name)}<em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got} / ${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
-    <button id="ugo" ${lock ? 'disabled' : ''}>${go}${sub ? `<small>${esc(sub)}</small>` : ''}</button>
+    <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}${sub ? `<small>${esc(sub)}</small>` : ''}</button>
     ${other ? `<button id="uback">오늘 분량으로 돌아가기</button>` : U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }
 function paintWeek() {
@@ -87,7 +88,7 @@ $('#ufam').addEventListener('click', () => setTab('share'));
 let want = null;
 sec.addEventListener('click', (e) => {
   const p = e.target.closest('[data-part]');
-  if (p) { want = +p.dataset.part; $('#go').click(); }
+  if (p) { want = +p.dataset.part; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
   if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
   if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); } else if (e.target.closest('#uback')) { VD = null; renderHome(); }
 });
@@ -97,6 +98,8 @@ document.addEventListener('click', (e) => {
   const w = e.target.closest('#uweek [data-wk]');
   if (w) { const t = today(), k = Math.floor((VD ?? t) / 7) + +w.dataset.wk; showDay(Math.floor(t / 7) === k ? t : k * 7); }
 });
+
+document.addEventListener('click', (e) => { if (e.target.closest('#lkm [data-lk=my]')) { $('#lkm').classList.remove('on'); if (rd.classList.contains('on')) closeReader(); setTab('mine'); e.stopPropagation(); } }, true);
 
 /* 읽기 화면 */
 const rd = $('#reader');
