@@ -162,6 +162,7 @@ body.ui #done #doneLk.enc~#nextCh{border:1.5px solid #2f7d4a;color:#1f4d2b!impor
 }
 /* 말씀 성벽: 설명은 왼쪽, 그래프는 오른쪽 */
 #whd{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:12px}#whd p{margin:4px 0 0;word-break:keep-all}
+body.ui #wallMeta{display:none} /* 목사님 요청으로 숨김. 앱이 글을 채우는 자리라 요소는 남긴다. */
 body.ui #wallBody .gwl{display:flex;flex-direction:row;gap:18px;font-size:15px}
 body.ui #wring .wdn{width:108px;height:108px;margin:0}
 @media(min-width:641px){body.ui[data-tab=mine] main>.wall{grid-column:1/-1}}
