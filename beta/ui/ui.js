@@ -31,6 +31,8 @@ $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
 /* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
 $('#noteList').addEventListener('touchstart', (e) => { if ($('#noteList').scrollTop > 0) e.stopPropagation(); }, { passive: true });
+/* 나눔 글은 두 줄까지만 보이고, 누르면 끝까지 펼친다 */
+$('#noteList').addEventListener('click', (e) => { const n = e.target.closest('.nb'); if (n) n.classList.toggle('open'); });
 $('.treasure h3').after(mk('<span id="sopen"></span>'));
 $('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
 const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
@@ -50,6 +52,26 @@ function setTab(k) {
 }
 $('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(b.dataset.tab); });
 hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) setTab('garden'); });
+/* 화면을 좌우로 밀면 옆 메뉴로. 하루 판(날짜 넘기기)과 여러 쪽인 나의 구절(구절 넘기기)은 원래 밀기를 그대로 쓴다. */
+const ORDER = TABS.map((t) => t[0]);
+let ts = null, tabSwiped = false;
+const slide = (k) => { document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); };
+document.addEventListener('pointerdown', (e) => {
+  tabSwiped = false; ts = null;
+  if (!S.resolved || !e.isPrimary || !e.target.closest('main,#hero,#ugh,#utop') || e.target.closest('.today,input,textarea')) return;
+  if (e.target.closest('#myList .myv') && $('#myList [data-mp]')) return;
+  ts = { x: e.clientX, y: e.clientY };
+});
+document.addEventListener('pointercancel', () => { ts = null; });
+document.addEventListener('pointerup', (e) => {
+  if (!ts) return;
+  const dx = e.clientX - ts.x, dy = e.clientY - ts.y, k = dx < 0 ? 1 : -1; ts = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
+  const to = ORDER[ORDER.indexOf(tab) + k];
+  if (to) { setTab(to); slide(k); }
+});
+document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 const garden0 = renderGarden;
 /* 그림을 자리의 비율에 맞춰 그린다: 나무가 잘리지 않고 가운데 오도록 하늘과 풀밭을 위아래로 더 그린다. */
 window.edenFit = true; /* 원래의 그림 폭 계산을 끈다 */
@@ -198,6 +220,16 @@ function paintRead() {
   if (box.scrollWidth > box.clientWidth + 1) draw(shortRef); /* 좁은 폰에서는 약어로 */
   $('#uread').textContent = cur === pages.length - 1 && S.last === V.length ? '동산으로 가기' : '여기까지 읽음';
 }
+/* 모래시계(남은 최소 읽기 시간)는 책장 아래 가운데, 쪽수는 그 오른쪽 끝. 책장마다 넣어 넘길 때 함께 넘어간다. */
+const hg0 = hgPaint;
+hgPaint = function () {
+  hg0(); const h = $('#hg'), t = h.hidden ? '' : h.textContent;
+  for (const i of [cur - 1, cur, cur + 1]) {
+    const el = pages[i]?.el; if (!el) continue;
+    const g = el.querySelector('.hgp') || el.querySelector('.pf').insertAdjacentElement('afterend', mk('<div class="hgp"><span></span></div>'));
+    g.hidden = !t; g.firstChild.textContent = t;
+  }
+};
 const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
 const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); };
 $('#uparts').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) go(pageOf(V.findIndex((x) => x.part === +b.dataset.up) + 1)); });

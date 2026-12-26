@@ -332,3 +332,31 @@ body.ui #famList .fr.me b{color:var(--leaf)}
   body.ui[data-tab=share]:not(.intro) main{grid-template-rows:auto minmax(150px,1fr)}
   body.ui #famList .fr{padding:5px 0;gap:3px 6px}
 }
+/* 폰 성벽: 벽돌을 넓히고, 이름 글자를 벽돌 폭에 맞춰 네 글자가 한 줄에 다 들어가게 */
+@media(max-width:640px){
+  body.ui[data-tab=wall] main{padding-inline:8px}
+  body.ui #wall{--bw:calc((100vw - 16px - 18px - 24px)/6.5);padding-inline:8px}
+  body.ui #wall #whd{padding-inline:6px}
+  body.ui #wall .bw{column-gap:2px}
+  body.ui #wall .bk{font-size:min(calc(var(--bw)/4.2),16px);letter-spacing:0;padding:0}
+  body.ui #wall .bk span{line-height:1.12}
+  body.ui #wall .bk span.l{font-size:min(calc(var(--bw)/5.3),13px);letter-spacing:0}
+}
+/* 나눔 글은 두 줄까지 */
+body.ui #noteList .nb{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}
+body.ui #noteList .nb.open{display:block}
+@media(max-width:640px){body.ui #noteList .nt{padding:8px 12px;margin-top:4px}body.ui #noteList .nb{font-size:15px;line-height:1.5;margin-top:2px}}
+/* 좌우로 밀어 메뉴 넘기기 */
+body.ui:not(.intro) :is(main,#hero,#ugh,#utop),body.ui:not(.intro) :is(main,#hero) *{touch-action:pan-y}
+body.ui.tabL:not(.intro) :is(main,#hero,#ugh){animation:tabL .28s ease-out}
+body.ui.tabR:not(.intro) :is(main,#hero,#ugh){animation:tabR .28s ease-out}
+body.ui:is(.tabL,.tabR){overflow-x:clip}
+@keyframes tabL{from{transform:translateX(56px);opacity:.2}}
+@keyframes tabR{from{transform:translateX(-56px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){body.ui:is(.tabL,.tabR) :is(main,#hero,#ugh){animation:none!important}}
+/* 읽기 화면: 모래시계는 책장 아래 가운데, 쪽수는 아래 오른쪽 */
+body.ui #hg,body.ui .navc #pno{display:none!important}
+body.ui .page .pf{text-align:right;right:var(--mr,46px);font-size:13px;color:#857a63}
+.hgp{position:absolute;bottom:calc(var(--mb,58px)*.36 - 5px);left:0;right:0;text-align:center;pointer-events:none;line-height:1}
+.hgp[hidden]{display:none}
+.hgp span{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;line-height:1.1;color:#7a5410;background:#fbeec4;border:1px solid #e3c878;font-variant-numeric:tabular-nums}

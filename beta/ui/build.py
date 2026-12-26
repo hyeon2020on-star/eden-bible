@@ -26,7 +26,7 @@ if (!EDEN.S.resolved) {
   const q = s => document.querySelector(s), row = (n, d, b, ok) => `<div class="fr"><b>${n}</b><div class="fb2"><i style="width:${d / 1.47}%"></i></div><span class="fs${ok ? ' ok' : ''}">${ok ? '오늘 읽음 ✓' : '어제 읽음'}</span><div class="fd">${d}일 / 147일 · 다 읽은 책 ${b}권</div></div>`;
   q('#famCard').hidden = q('#noteCard').hidden = false;
   q('#famList').innerHTML = row('나', 18, 15, false) + row('믿음', 19, 16, true) + row('소망', 19, 16, true) + row('사랑', 17, 14, false);
-  q('#noteList').innerHTML = '<div class="nt"><div class="nh"><b>소망</b><span>18일차</span></div><div class="nb">(예시 글) 오늘 시편을 읽으며 마음이 차분해졌습니다. 다음 주에도 함께 읽어요.</div></div>';
+  q('#noteList').innerHTML = '<div class="nt"><div class="nh"><b>소망</b><span>18일차</span></div><div class="nb">(예시 글) 오늘 시편을 읽으며 마음이 차분해졌습니다. 함께 읽어요.</div></div>';
   q('#noteW').onclick = () => EDEN.toast('샘플에서는 글을 저장하지 않습니다');
 }
 bootOff();
