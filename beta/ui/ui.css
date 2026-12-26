@@ -81,21 +81,33 @@ body.ui .mybk button{min-height:36px;font-size:14px}
 #umenu .sheet>button[hidden]{display:none}#umenu #reset{color:light-dark(#a33a2a,#f0a092)}
 #umenu .row{padding-bottom:12px}
 
+/* 마무리 창 */
+#ubye{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:rgba(8,22,13,.72)}#ubye.on{display:grid}
+#ubye>div{width:100%;max-width:400px;padding:30px 24px 20px;border-radius:24px;background:light-dark(#fff,#16281d);text-align:center;display:grid;gap:10px}
+#ubye h2{font-size:28px}#ubye p{margin:0;font-size:16px;color:var(--mute)}#ubye .at{font-size:20px;color:var(--ink);word-break:keep-all}
+#ubye .ok{margin:10px 0;font-size:18px;color:var(--leaf);font-weight:700}#ubye .ubar{height:10px}
+#ubye button{min-height:54px;border:0;border-radius:16px;background:#c4e6b8;color:#16381f;font-size:18px;font-weight:700}#ubye [data-more]{background:none;color:var(--ink);font-weight:400;min-height:46px;text-decoration:underline;text-underline-offset:4px}
+
+/* 성경 전체 원형 그래프 */
+#uring{flex:none;display:flex;align-items:center;gap:8px;height:100%;border:0;background:none;color:#fff;padding:0 14px 8px 6px;line-height:1.15;text-align:left}
+#uring svg{width:42px;height:42px;transform:rotate(-90deg)}#uring circle{fill:none;stroke:rgba(255,255,255,.2);stroke-width:5}#uring .v{stroke:#a9dc98;transition:stroke-dasharray .6s}
+#uring small{display:block;font-size:13px;opacity:.85}#uring b{font-size:17px}
+
 /* 읽기 화면: 줄 높이는 지금 앱과 똑같이 둔다. 높이가 달라지면 전에 쓴 필기가 안 보인다. */
-#row2{height:52px;flex:none;overflow:hidden}
+#row2{height:52px;flex:none;overflow:hidden;display:flex}body.ui #tools{flex:1}
 body.ui .rbar{height:60px;flex:none;gap:8px}body.ui .nav{height:62px;flex:none}
 body.ui #tools{height:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 body.ui #reader:not(.wr) #tools,body.ui #reader.wr #uparts,body.ui #tools [data-tool=hand],body.ui :is(#pgPrev,#pgNext,.nl,#gear){display:none!important}
-#uparts{display:flex;gap:8px;height:100%;padding:0 10px 8px;justify-content:center;overflow-x:auto;scrollbar-width:none}
-#uparts button{flex:0 1 220px;min-width:max-content;border:0;border-bottom:3px solid transparent;background:none;color:#dfe9df;font-size:16px;padding:0 10px;white-space:nowrap}
+#uparts{display:flex;gap:8px;height:100%;flex:1;padding:0 10px 8px;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+#uparts button{flex:none;padding:0 14px!important;min-width:max-content;border:0;border-bottom:3px solid transparent;background:none;color:#dfe9df;font-size:16px;padding:0 10px;white-space:nowrap}
 #uparts button.on{color:#fff;font-weight:700;border-color:var(--gold)}#uparts button.ok::before{content:"✓ ";color:var(--gold)}
 body.ui .rbar .pill{min-height:44px;flex:none;white-space:nowrap;font-size:16px}body.ui .rbar .pill span{display:inline}
 #uclose{width:auto;display:flex;align-items:center;gap:4px;padding:0 14px 0 8px;font-size:16px;border-radius:999px}
 body.ui #pno{font-size:15px;opacity:.9;margin:0;white-space:nowrap}
 body.ui .rbar .t{font-size:18px}
 body.ui .navc{display:flex!important;justify-content:center;gap:14px}
-#uread{min-height:44px;flex:0 1 320px;border:0;border-radius:999px;background:var(--gold);color:#1d1a10;font-size:17px;font-weight:700;padding:0 16px;white-space:nowrap}
-#uread.nx1{background:rgba(255,255,255,.16);color:#fff}
+#uread{min-height:44px;flex:0 1 320px;border:0;border-radius:999px;background:#c4e6b8;color:#16381f;font-size:17px;font-weight:700;padding:0 16px;white-space:nowrap}
+
 body.ui #prog{font-size:15px;white-space:nowrap;min-width:76px;text-align:right}
 body.ui .nav>.ib{width:auto;min-width:44px;padding:0 12px;display:flex;align-items:center;gap:2px;font-size:16px}
 body.ui #fontp{bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 58px);left:auto;right:10px;transform:none;max-height:calc(100% - 130px);width:min(350px,calc(100% - 20px))}
@@ -109,14 +121,14 @@ body.ui #toast{bottom:calc(var(--tabh) + 20px + env(safe-area-inset-bottom));top
 @media(max-width:640px){
   body.ui .rbar{height:44px;gap:6px}#row2{height:38px}body.ui .nav{height:48px}
   body.ui .rbar .pill,#uclose{min-height:38px;height:38px!important;font-size:15px;padding:0 11px}body.ui #uclose{width:auto;padding:0 11px 0 5px}
-  body.ui .rbar .t{font-size:16px}#uparts{justify-content:space-around;gap:2px;padding:0 6px 4px}#uparts button{flex:0 1 auto;font-size:15px;padding:0 8px}
+  body.ui .rbar .t{font-size:16px}#uparts{gap:0;padding:0 0 4px 4px}#uparts button{font-size:15px;padding:0 7px!important}
   #uread{min-height:40px;font-size:16px}body.ui .navc{gap:8px}body.ui .nav>.ib{height:40px;padding:0 6px}body.ui #prog,body.ui #pno{font-size:14px}body.ui #prog{min-width:66px}
   body.ui #fontp{top:calc(max(4px,env(safe-area-inset-top)) + 44px)}
 }
 body.ui #fontp>h3:first-of-type{padding-right:40px}
 body.ui .pchips,body.ui .pchips i.done::before{visibility:hidden} /* 위의 성경 이름 줄과 겹친다. 자리는 남겨 쪽 나눔이 바뀌지 않게 한다. */
 body.ui #tools [data-tool]{order:-2}body.ui #tools #undo{order:-1}
-@media(max-width:640px){body.ui .navc #pno{display:none}body.ui #reader.wr .rbar .t{color:transparent}}
+@media(max-width:640px){body.ui .navc #pno{display:none}body.ui #reader.wr .rbar .t{color:transparent}#uring{padding:0 8px 4px 2px;gap:5px}#uring svg{width:32px;height:32px}#uring small{font-size:11px}#uring b{font-size:14px}#reader.wr #uring{display:none}}
 @media(max-width:400px){body.ui .nav>.ib span{display:none}}
 @media(min-width:641px) and (max-width:900px){body.ui main{gap:18px;padding-top:20px}body.ui[data-tab=today]:not(.intro) #hero{height:min(34vh,400px)}}
 

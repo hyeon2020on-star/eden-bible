@@ -107,7 +107,7 @@ $('#uclose').addEventListener('click', () => $('#back').click());
 const pen = mk(`<button class="pill" id="upen">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>')}<span>필기</span></button>`);
 $('.rbar').append($('#aa'), pen);
 $('#aa').querySelector('span').textContent = '글자';
-const row2 = mk('<div id="row2"><div id="uparts"></div></div>');
+const row2 = mk('<div id="row2"><div id="uparts"></div><button id="uring"></button></div>');
 $('#tools').before(row2); row2.append($('#tools'));
 $('.navc').append(mk('<button id="uread"></button>'), $('#pno'));
 $('.navc').prepend($('#prog'));
@@ -123,27 +123,60 @@ pen.addEventListener('click', () => { setTool(tool === 'hand' ? lastDraw : 'hand
 const jump0 = jump;
 jump = function (i) { if (want != null) { const k = V.findIndex((x) => x.part === want); want = null; if (k >= 0) { const e = V.findIndex((x, j) => x.part === V[k].part && !isCk(j + 1)); i = pageOf((e < 0 ? k : e) + 1); } } jump0(i); };
 const here = () => (pages[cur] ? pages[cur].v : []);
-const left = () => here().filter((n) => !isCk(n));
+/* 성경 전체에서 읽은 장: 이미 마친 장 + 오늘 분량에서 방금 다 체크한 장 */
+function chapters() {
+  const done = new Set(Object.entries(S.cd).flatMap(([b, a]) => a.map((c) => b + '_' + c)));
+  let k = 0;
+  U.segs.forEach(([b, c, f, t]) => { const n = t - f + 1, a = k; k += n; if (n === clen(b, c) && V.slice(a, k).every((x, i) => isCk(a + i + 1))) done.add(b + '_' + c); });
+  return done.size;
+}
 function paintRead() {
   if (!pages.length) return;
   const ids = [...new Set(V.map((x) => x.part))], now = curPart();
   $('#rtitle').textContent = U.title;
-  $('#uparts').innerHTML = ids.map((p, k) => `<button data-up="${p}" class="${p === now ? 'on' : ''} ${V.every((x, i) => x.part !== p || isCk(i + 1)) ? 'ok' : ''}">${esc(U.parts[k])}</button>`).join('');
-  const b = $('#uread'), end = cur === pages.length - 1, n = left().length;
-  b.textContent = n ? '여기까지 읽음' : end ? '동산으로 가기' : '다음 쪽으로'; b.classList.toggle('nx1', !n && !end);
+  const box = $('#uparts'), draw = (f) => { box.innerHTML = ids.map((p, k) => `<button data-up="${p}" class="${p === now ? 'on' : ''} ${V.every((x, i) => x.part !== p || isCk(i + 1)) ? 'ok' : ''}">${esc(f(U.parts[k]))}</button>`).join(''); };
+  draw((x) => x);
+  if (box.scrollWidth > box.clientWidth + 1) draw(shortRef); /* 좁은 폰에서는 약어로 */
+  const ch = chapters(), pc = (ch / 1189) * 100;
+  $('#uring').innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span>`;
+  $('#uring').setAttribute('aria-label', `성경 전체 1,189장 중 ${ch}장 읽음`);
+  $('#uread').textContent = cur === pages.length - 1 && S.last === V.length ? '동산으로 가기' : '여기까지 읽음';
 }
 const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
 const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); };
 $('#uparts').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) go(pageOf(V.findIndex((x) => x.part === +b.dataset.up) + 1)); });
+$('#uring').addEventListener('click', () => toast($('#uring').getAttribute('aria-label')));
+
+/* 여기까지 읽음: 펼친 쪽의 마지막 절까지(보고 있는 성경 안에서만) 체크하고, 메인으로 나가 마무리 창을 띄운다. */
+const bye = mk('<div id="ubye" role="dialog" aria-modal="true" aria-label="읽기 마무리"><div></div></div>');
+document.body.append(bye);
+const byeOff = () => { if (!bye.classList.contains('on')) return; bye.classList.remove('on'); document.body.style.overflow = ''; };
+const busy0 = window.edenBusy;
+window.edenBusy = () => bye.classList.contains('on') || busy0();
 $('#uread').addEventListener('click', () => {
-  const page = cur, l = left();
-  if (l.length) {
-    const n = here().at(-1), el = $(`#book .v[data-v="${n}"] .chk`);
-    if (isCk(n)) { XK().push(...l.filter((x) => !XK().includes(x))); ckNorm(); save(); paintChecks(); if (S.last === V.length) finishUnit(); } else el.click();
-    if (left().length) return;
-  } else if (page === pages.length - 1) { $('#book [data-home]')?.click(); return; }
-  if (page < pages.length - 1) go(page + 1);
+  if (cur === pages.length - 1 && S.last === V.length) { $('#book [data-home]').click(); return; }
+  const n = here().at(-1), at = V[n - 1], part = at.part, first = V.findIndex((x) => x.part === part) + 1, add = [];
+  for (let i = first; i <= n; i++) if (!isCk(i)) add.push(i);
+  if (add.length) {
+    if (V.every((x, i) => x.part !== part || i < n || isCk(i + 1)) && rtBlock(part)) return;
+    XK().push(...add); ckNorm(); save(); paintChecks();
+    if (S.last === V.length) { finishUnit(); return; } /* 오늘 분량을 다 마치면 원래의 완료 창과 스티커로 이어진다 */
+  }
+  const got = ckN(), all = V.length, where = `${NB[at.b]} ${at.c}${unit(at.b)} ${at.v}절`, was = RET;
+  if (was) toast(`${where}까지 읽음으로 저장했습니다`);
+  closeReader(); setTab('today'); saveNow();
+  if (was) return; /* 지난 날을 다시 읽던 중이면 메인으로만 돌아간다 */
+  bye.firstChild.innerHTML = `<h2>오늘은 여기까지</h2><p class="at">${esc(where)}까지 읽었습니다</p>
+    <div class="ubar"><i style="width:${(got / all) * 100}%"></i></div><p>오늘 분량 ${all}절 중 ${got}절</p>
+    <p class="ok">읽은 곳을 저장했습니다.<br>이제 앱을 닫으셔도 됩니다.</p>
+    <button data-main>메인 화면 보기</button><button data-more>이어서 더 읽기</button>`;
+  bye.classList.add('on'); document.body.style.overflow = 'hidden';
 });
+bye.addEventListener('click', (e) => { if (e.target.closest('[data-main]')) byeOff(); if (e.target.closest('[data-more]')) { byeOff(); want = null; $('#go').click(); } });
+/* 앱을 내렸다가 다시 열면 메인 화면부터 보인다 */
+let hid = false;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hid = bye.classList.contains('on'); else if (hid) { hid = false; byeOff(); } });
+
 /* 한 권을 마쳐 스티커가 날아갈 때는 동산 화면에서 보여 준다 */
 $('#toGarden').textContent = '동산으로 가기';
 const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.isArray(S.pfx)) setTab('garden'); else if (tab !== 'today') setTab('today'); };
