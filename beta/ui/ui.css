@@ -380,10 +380,10 @@ body.ui .page .pf{text-align:right;right:var(--mr,46px);font-size:13px;color:#85
 body.ui #count{font-size:12px;padding:3px 10px;left:10px}
 body.ui[data-tab=garden] #vow{left:104px}
 @media(min-width:641px){body.ui #count{font-size:14px;padding:4px 12px;left:14px}body.ui[data-tab=garden] #vow{left:126px}}
-/* 자막은 스티커 개수와 같은 줄에, 아래쪽을 맞춰서 */
+/* 자막은 스티커 개수와 같은 줄에, 위아래 가운데를 맞춰서 */
 body.ui[data-tab=garden] #count{line-height:18px}
 body.ui[data-tab=garden] #vow{top:0;padding:12px 0 24px;font-size:16px;line-height:24px}
-body.ui[data-tab=garden] #vow span{padding-top:3px}
+body.ui[data-tab=garden] #vow span{margin-top:-.5px}
 @media(min-width:641px){body.ui[data-tab=garden] #count{line-height:20px}body.ui[data-tab=garden] #vow{font-size:20px;line-height:28px}}
 
 /* 폰 나의 구절: 판 높이는 구절 두 줄 기준으로 고정, 넘치면 …으로. 패드는 화면을 채우는 배치를 그대로 쓴다 */
@@ -396,3 +396,6 @@ body.ui[data-tab=garden] #vow span{padding-top:3px}
   #umy #myList:not(.myw):has(.mv)::after{content:"";display:block;height:40px}
   #umy #myList .myl:not(:has(.mypg))::after{content:"";height:30px}
 }
+/* 오늘 화면의 스티커 개수도 왼쪽 위에 */
+body.ui[data-tab=today] #count{top:12px;bottom:auto;line-height:18px}
+@media(min-width:641px){body.ui[data-tab=today] #count{line-height:20px}}
