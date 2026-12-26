@@ -27,6 +27,7 @@ put('wall', $('#wall'));
 $('#umine').append($('.pcard'), $('#myList').closest('.card'));
 $('#myList').closest('.card').id = 'umy';
 $('#wall').prepend(mk('<div id="whd"><div></div><div id="wring"></div></div>'));
+$('#wall .wsub').textContent = '성경을 읽고 말씀의 성벽을 쌓아보세요';
 $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
 /* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
