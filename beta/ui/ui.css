@@ -94,7 +94,7 @@ body.ui .mybk button{min-height:36px;font-size:14px}
 
 /* 읽기 화면: 줄 높이는 지금 앱과 똑같이 둔다. 높이가 달라지면 전에 쓴 필기가 안 보인다. */
 #row2{height:52px;flex:none;overflow:hidden;display:flex}body.ui #tools{flex:1}
-body.ui .rbar{height:60px;flex:none;gap:8px}body.ui .nav{height:62px;flex:none}
+body.ui .rbar{height:calc(52px + max(8px,env(safe-area-inset-top)));flex:none;gap:8px}body.ui .nav{height:calc(52px + max(10px,env(safe-area-inset-bottom)));flex:none}
 body.ui #tools{height:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 body.ui #reader:not(.wr) #tools,body.ui #reader.wr #uparts,body.ui #tools [data-tool=hand],body.ui :is(#pgPrev,#pgNext,.nl,#gear){display:none!important}
 #uparts{display:flex;gap:8px;height:100%;flex:1;padding:0 10px 8px;justify-content:center;overflow-x:auto;scrollbar-width:none}
@@ -118,7 +118,7 @@ body.ui #done #noteBtn{order:2}body.ui #done :is(#nextCh,#stay){order:3;backgrou
 body.ui #toast{bottom:calc(var(--tabh) + 20px + var(--sab));top:auto}
 
 @media(max-width:640px){
-  body.ui .rbar{height:44px;gap:6px}#row2{height:38px}body.ui .nav{height:48px}
+  body.ui .rbar{height:calc(40px + max(4px,env(safe-area-inset-top)));gap:6px}#row2{height:38px}body.ui .nav{height:calc(42px + max(6px,env(safe-area-inset-bottom)))}
   body.ui .rbar .pill,#uclose{min-height:38px;height:38px!important;font-size:15px;padding:0 11px}body.ui #uclose{width:auto;padding:0 11px 0 5px}
   body.ui .rbar .t{font-size:16px}#uparts{justify-content:space-around;gap:2px;padding:0 6px 4px}#uparts button{flex:0 1 auto;font-size:15px;padding:0 8px}
   #uread{min-height:40px;font-size:16px}body.ui .navc{gap:8px}body.ui .nav>.ib{height:40px;padding:0 6px}body.ui #prog,body.ui #pno{font-size:14px}body.ui #prog{min-width:66px}
@@ -344,11 +344,27 @@ body.ui #noteList .nb.open{display:block}
 @media(max-width:640px){body.ui #noteList .nt{padding:8px 12px;margin-top:4px}body.ui #noteList .nb{font-size:15px;line-height:1.5;margin-top:2px}}
 /* 좌우로 밀어 메뉴 넘기기 */
 body.ui:not(.intro) :is(main,#hero,#ugh,#utop),body.ui:not(.intro) :is(main,#hero) *{touch-action:pan-y}
-body.ui.tabL:not(.intro) :is(main,#hero,#ugh){animation:tabL .28s ease-out}
-body.ui.tabR:not(.intro) :is(main,#hero,#ugh){animation:tabR .28s ease-out}
+/* 메뉴를 옮길 때 큐브가 돌아가는 효과. 위 줄과 아래 메뉴는 제자리에 있고 그 사이의 화면이 돈다 */
+.cube{--half:50vw;--far:260vw}
+.cube #utop{view-transition-name:utop}.cube #utabs{view-transition-name:utabs}
+.cube::view-transition{pointer-events:none;background:light-dark(#cfdccb,#050b07)}
+.cube::view-transition-group(*){animation-duration:.55s}
+.cube::view-transition-image-pair(root){isolation:auto}
+.cube::view-transition-old(root),.cube::view-transition-new(root){mix-blend-mode:normal;backface-visibility:hidden;animation:.55s cubic-bezier(.45,.05,.25,1) both}
+.cube::view-transition-old(utop),.cube::view-transition-old(utabs){display:none}
+.cube::view-transition-new(utop),.cube::view-transition-new(utabs){animation:none;mix-blend-mode:normal}
+.cubeL::view-transition-old(root){animation-name:cubeOutL}.cubeL::view-transition-new(root){animation-name:cubeInR}
+.cubeR::view-transition-old(root){animation-name:cubeOutR}.cubeR::view-transition-new(root){animation-name:cubeInL}
+@keyframes cubeOutL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(-45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));filter:brightness(.45)}}
+@keyframes cubeInR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));filter:brightness(.45)}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}}
+@keyframes cubeOutR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));filter:brightness(.45)}}
+@keyframes cubeInL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));filter:brightness(.45)}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(-45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}}
+/* 옛 기기: 다음 화면만 옆면에서 돌아 들어온다 */
+body.ui:is(.tabL,.tabR):not(.intro) :is(main,#hero,#ugh){transform-origin:50% 50% -50vw;animation:turnR .45s cubic-bezier(.2,.6,.3,1)}
+body.ui.tabR:not(.intro) :is(main,#hero,#ugh){animation-name:turnL}
 body.ui:is(.tabL,.tabR){overflow-x:clip}
-@keyframes tabL{from{transform:translateX(56px);opacity:.2}}
-@keyframes tabR{from{transform:translateX(-56px);opacity:.2}}
+@keyframes turnR{from{transform:perspective(260vw) rotateY(80deg);opacity:.3}}
+@keyframes turnL{from{transform:perspective(260vw) rotateY(-80deg);opacity:.3}}
 @media(prefers-reduced-motion:reduce){body.ui:is(.tabL,.tabR) :is(main,#hero,#ugh){animation:none!important}}
 /* 읽기 화면: 모래시계는 책장 아래 가운데, 쪽수는 아래 오른쪽 */
 body.ui #hg,body.ui .navc #pno{display:none!important}
@@ -395,11 +411,11 @@ body.ui[data-tab=garden] #vow span{margin-top:-.5px}
   body.ui #wall .bw{flex:1;grid-auto-rows:minmax(27px,1fr)}
   body.ui #wall :is(.bk,.bh){height:auto}
 }
-/* 폰 나의 구절: 판 높이는 늘 같고, 글자 크기와 줄 수(--vf, --ml)는 ui.js의 fitVerse가 남는 높이에 맞춘다. 넘치면 …으로 */
+/* 폰 나의 구절: 판 높이는 늘 같고, 글자 크기도 17px로 같다. 줄 수(--ml)는 ui.js의 fitVerse가 남는 높이에 맞춘다. 넘치면 …으로 */
 @media(max-width:640px){
   body.ui #umine{grid-template-rows:auto auto 1fr}
   #umy #myList .mv{display:flex;flex-direction:column;height:auto}
-  #umy #myList .mv p{font-size:var(--vf,17px)!important;line-height:1.6!important;-webkit-line-clamp:var(--ml,2)!important;flex:none}
+  #umy #myList .mv p{font-size:17px!important;line-height:1.6!important;-webkit-line-clamp:var(--ml,2)!important;flex:none}
   #umy #myList .mv .row{margin-top:auto}
   #umy #myList .mybk{height:0;min-height:100%;max-height:none}
   /* 오늘: 그림이 남는 높이를 채워 이번 주까지 한 화면에 */
@@ -433,7 +449,7 @@ body.ui[data-tab=garden] #hero.zoom #vow{display:none}
 #umenu .note{font-size:13px;line-height:1.6}#umenu .note:empty,#umenu .note br{display:none}#umenu #appver{margin:4px 0 0!important;font-size:13px!important;opacity:.75!important}
 /* 알림 안내 띠는 아래 메뉴 위로 */
 @media(max-width:900px){#osbar{bottom:calc(var(--tabh) + 26px + var(--sab))!important}}
-@media(max-width:340px){#uday .d1{gap:6px}#uday .d1 h2{font-size:20px}#uday .d1 span{font-size:13px}#uday #ugo.wait{font-size:12px;padding:4px 10px}}
+@media(max-width:340px){#uday .d1{gap:6px}#uday .d1 h2{font-size:23px}#uday .d1 span{font-size:14px}#uday #ugo.wait{font-size:14px;padding:4px 14px}#uday #uring{width:72px;height:72px}#uday #uring small{font-size:11px}#uday #uring b{font-size:17px}}
 /* 창을 내려 읽어도 제목과 닫기(×)는 위에 남는다. 격자 안에서는 고정이 안 되어 세로 배치로 바꾼다 */
 body.ui .modal>.sheet{display:flex;flex-direction:column}body.ui .modal>.sheet>*{flex:none}
 body.ui .sheet>.row:has(>.x){position:sticky;top:-20px;z-index:3;margin:-20px -20px 0;padding:14px 20px 8px;background:var(--bg)}
@@ -441,3 +457,22 @@ body.ui .sheet>.row>.x{flex:none;background:var(--card)}
 body.ui .pkt{top:46px;z-index:2}
 body.ui .pkg button{word-break:keep-all;letter-spacing:-.02em}
 body.ui #segFmt button:not(.on){background:light-dark(#fff,#1b2f23);color:var(--ink);border-color:light-dark(#cfd9cc,#33503d)}
+/* 하루 판 양쪽의 반투명 꺾쇠: 좌우로 넘길 수 있다는 표시. 눌러도 넘어간다 */
+body.ui .today{padding-inline:26px!important}
+#uday [data-mv]{position:absolute;top:0;bottom:0;width:26px;padding:0;border:0;background:none;color:inherit;opacity:.5;display:grid;place-items:center;z-index:1}
+#uday [data-mv][hidden]{display:none}
+#uday [data-mv="-1"]{left:0}#uday [data-mv="1"]{right:0}
+#uday [data-mv] svg{width:22px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+@media(prefers-reduced-motion:no-preference){#uday [data-mv="-1"] svg{animation:mvL 2.6s ease-in-out infinite}#uday [data-mv="1"] svg{animation:mvR 2.6s ease-in-out infinite}}
+@keyframes mvL{50%{transform:translateX(-2px)}}@keyframes mvR{50%{transform:translateX(2px)}}
+@media(max-width:640px) and (max-height:680px){#umy #myList .mv p{font-size:15px!important}}
+/* 날마다 글자 크기가 달라 보이지 않게, 가장 긴 구절 이름도 들어가는 크기로 */
+@media(max-width:400px){#uday .ps button{font-size:15px}#uday .ps em{font-size:12.5px}}
+@media(max-width:380px){#uday .ps button{font-size:14px}#uday .ps em{font-size:12px}}
+/* 작은 폰: 이번 주와 가족 줄까지 한 화면에 */
+@media(max-width:640px) and (max-height:720px){
+  body.ui[data-tab=today]:not(.intro) #hero{flex-basis:130px}
+  body.ui[data-tab=today]:not(.intro) main{gap:8px;padding-top:10px}
+  #uweek .wh{min-height:0;margin:0}#uweek .wh button{min-height:34px}#uweek .wd7{margin-top:2px}#uweek .wd7 button{min-height:48px;padding:3px 0}
+  body.ui #ufam{padding:7px 14px;min-height:0}#ufam span{display:none}
+}

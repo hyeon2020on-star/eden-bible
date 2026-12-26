@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226160843';
+(function(){const APP_VER=window.APP_VER='20261226161735';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2136,14 +2136,28 @@ function setTab(k) {
   scrollTo(0, 0);
   if (S.resolved && (k === 'today' || k === 'garden')) renderGarden();
 }
-$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(b.dataset.tab); });
-hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) setTab('garden'); });
+$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; turn(k, () => { if (k === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(k); }); });
+hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
 /* 화면을 좌우로 밀면 옆 메뉴로. 하루 판(날짜 넘기기)과 여러 쪽인 나의 구절(구절 넘기기)은 원래 밀기를 그대로 쓴다. */
 const ORDER = TABS.map((t) => t[0]);
 let ts = null, tabSwiped = false;
-const slide = (k) => { document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); };
+/* 메뉴를 옮길 때 큐브가 돌아가듯: 지금 화면이 한 면, 다음 화면이 옆면이다. 화면을 사진처럼 떠 두고 돌려서 그림이 많아도 가볍다.
+   이 기능이 없는 옛 기기(iOS 17 이하)에서는 다음 화면만 옆면에서 돌아 들어온다. */
+let cube = null;
+function turn(to, act = () => setTab(to)) {
+  const k = ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
+  if (!k || matchMedia('(prefers-reduced-motion:reduce)').matches) { act(); return; }
+  if (!document.startViewTransition) {
+    act(); document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); return;
+  }
+  root.classList.remove('cubeL', 'cubeR'); root.classList.add('cube', k > 0 ? 'cubeL' : 'cubeR');
+  const v = cube = document.startViewTransition(act);
+  v.ready.catch(() => {}); /* 돌아가는 중에 또 옮기면 앞의 것은 건너뛴다 */
+  v.finished.finally(() => { if (cube === v) { cube = null; root.classList.remove('cube', 'cubeL', 'cubeR'); } });
+}
 document.addEventListener('pointerdown', (e) => {
   tabSwiped = false; ts = null;
+  if (cube && e.isPrimary) { cube.skipTransition(); ts = { x: e.clientX, y: e.clientY, mid: 1 }; return; } /* 돌아가는 중에 누르거나 밀어도 바로 받는다 */
   if (!S.resolved || !e.isPrimary || !e.target.closest('main,#hero,#ugh,#utop') || e.target.closest('.today,input,textarea')) return;
   if (zoomed() && e.target.closest('#hero')) return; /* 확대한 동안의 한 손가락 밀기는 그림 옮기기 */
   if (e.target.closest('#myList .myv') && $('#myList [data-mp]')) return;
@@ -2152,11 +2166,12 @@ document.addEventListener('pointerdown', (e) => {
 document.addEventListener('pointercancel', () => { ts = null; });
 document.addEventListener('pointerup', (e) => {
   if (!ts) return;
-  const dx = e.clientX - ts.x, dy = e.clientY - ts.y, k = dx < 0 ? 1 : -1; ts = null;
+  const dx = e.clientX - ts.x, dy = e.clientY - ts.y, k = dx < 0 ? 1 : -1, mid = ts.mid; ts = null;
+  if (mid && Math.hypot(dx, dy) < 10) { document.elementFromPoint(e.clientX, e.clientY)?.closest('button')?.click(); return; }
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
   const to = ORDER[ORDER.indexOf(tab) + k];
-  if (to) { setTab(to); slide(k); }
+  if (to) turn(to);
 });
 document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 const garden0 = renderGarden;
@@ -2263,12 +2278,13 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
-  const go = wait ? `${whenTxt(wait.until)}<br>열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${whenTxt(wait.until).replace(/ (\S+)$/, '<br>$1')} 열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
+    ${[[-1, '이전 날', '15 4 7 12 15 20'], [1, '다음 날', '9 4 17 12 9 20']].map(([k, n, d]) => `<button class="mv${k}" data-mv="${k}" aria-label="${n}" ${PLAN[(VD ?? today()) + k] ? '' : 'hidden'}>${ic(`<polyline points="${d}"/>`)}</button>`).join('')}
     ${!other && U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }
 function paintWeek() {
@@ -2294,29 +2310,27 @@ function paintLines() {
 }
 const today0 = renderToday;
 renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
-/* 하루 판: 구절 이름이 길어 오른쪽 그래프에 닿으면 그만큼 글자를 줄인다 */
+/* 하루 판: 글자 크기는 날마다 같게 두고, 이름이 길어 오른쪽 그래프에 닿는 줄은 절수를 뺀다. 그래도 닿으면 줄인다 */
 function fitDay() {
   const ps = $('#uday .ps');
   if (!ps || !ps.clientWidth) return;
-  const parts = [...ps.querySelectorAll('b,em')];
-  parts.forEach((e) => { e.style.fontSize = ''; });
-  const over = () => Math.max(...[...ps.querySelectorAll('em')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; })) - ps.getBoundingClientRect().right;
-  const size = parts.map((e) => parseFloat(getComputedStyle(e).fontSize));
-  for (let k = 0.95; over() > 0 && k > 0.7; k -= 0.05) parts.forEach((e, i) => { e.style.fontSize = `${size[i] * k}px`; });
+  const edge = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; };
+  const end = ps.getBoundingClientRect().right;
+  ps.querySelectorAll('button').forEach((row) => {
+    const b = row.querySelector('b'), em = row.querySelector('em');
+    b.style.fontSize = ''; em.hidden = false;
+    if (edge(em) > end) em.hidden = true;
+    for (let f = parseFloat(getComputedStyle(b).fontSize); edge(b) > end && f > 10; f -= 0.5) b.style.fontSize = `${f}px`;
+  });
 }
-/* 폰: 나의 구절을 남는 높이에 맞춘다. 짧은 구절은 크게, 긴 구절은 17px로 들어가는 줄까지만. */
+/* 폰: 나의 구절은 글자 크기를 늘 같게 두고, 남는 높이에 들어가는 줄까지 보여 준다. */
 function fitVerse() {
   const list = $('#myList'), mv = list.querySelector('.mv');
   if (!mv || !mv.offsetHeight || innerWidth > 640) return;
-  const p = mv.querySelector('p'), set = (f, n) => { list.style.setProperty('--vf', `${f}px`); list.style.setProperty('--ml', n); };
-  const base = innerHeight > 700 ? 17 : 15;
-  set(base, 1);
+  const p = mv.querySelector('p');
+  list.style.setProperty('--ml', 1);
   const room = p.offsetHeight + mv.querySelector('.row').getBoundingClientRect().top - mv.querySelector('.ref').getBoundingClientRect().bottom - 8;
-  for (const f of [21, 19, 17, 15]) {
-    if (f < base) break;
-    set(f, Math.max(2, Math.floor(room / (f * 1.6))));
-    if (p.scrollHeight <= p.clientHeight + 2) break;
-  }
+  list.style.setProperty('--ml', Math.max(2, Math.floor(room / parseFloat(getComputedStyle(p).lineHeight))));
 }
 const fit = () => { fitDay(); fitVerse(); };
 new MutationObserver(fitVerse).observe($('#myList'), { childList: true });
@@ -2326,9 +2340,14 @@ addEventListener('resize', fit);
 document.fonts?.ready.then(fit);
 new MutationObserver(paintLines).observe($('#famList'), { childList: true });
 const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
-$('#ufam').addEventListener('click', () => setTab('share'));
+$('#ufam').addEventListener('click', () => turn('share'));
 /* 원래는 단추가 아닌 곳에서만 밀 수 있다. 판 안의 단추 위에서 시작한 밀기도 날짜를 넘기고, 그때는 눌림으로 치지 않는다. */
 let sw = null, swiped = false;
+const moveDay = (k) => {
+  const n = (VD ?? today()) + k;
+  if (n < 0 || n >= PLAN.length) return;
+  showDay(n); sec.classList.remove('slideL', 'slideR'); void sec.offsetWidth; sec.classList.add(k > 0 ? 'slideL' : 'slideR');
+};
 sec.addEventListener('pointerdown', (e) => { swiped = false; sw = e.target.closest('button') ? { x: e.clientX, y: e.clientY } : null; });
 addEventListener('pointercancel', () => { sw = null; });
 addEventListener('pointerup', (e) => {
@@ -2336,16 +2355,15 @@ addEventListener('pointerup', (e) => {
   const dx = e.clientX - sw.x, dy = e.clientY - sw.y, k = dx < 0 ? 1 : -1; sw = null;
   if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
   swiped = true; setTimeout(() => { swiped = false; }, 60);
-  const c = VD ?? today(), n = c + k;
-  if (n < 0 || n >= PLAN.length) return;
-  showDay(n); sec.classList.remove('slideL', 'slideR'); void sec.offsetWidth; sec.classList.add(k > 0 ? 'slideL' : 'slideR');
+  moveDay(k);
 });
 sec.addEventListener('click', (e) => { if (swiped) { swiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 let want = null;
 sec.addEventListener('click', (e) => {
   const p = e.target.closest('[data-part]');
   if (p) { want = +p.dataset.part; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
-  if (e.target.closest('#uring')) setTab('mine');
+  const mv = e.target.closest('[data-mv]'); if (mv) moveDay(+mv.dataset.mv);
+  if (e.target.closest('#uring')) turn('mine');
   if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
   if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); }
 });
@@ -3028,7 +3046,7 @@ body.ui .mybk button{min-height:36px;font-size:14px}
 
 /* 읽기 화면: 줄 높이는 지금 앱과 똑같이 둔다. 높이가 달라지면 전에 쓴 필기가 안 보인다. */
 #row2{height:52px;flex:none;overflow:hidden;display:flex}body.ui #tools{flex:1}
-body.ui .rbar{height:60px;flex:none;gap:8px}body.ui .nav{height:62px;flex:none}
+body.ui .rbar{height:calc(52px + max(8px,env(safe-area-inset-top)));flex:none;gap:8px}body.ui .nav{height:calc(52px + max(10px,env(safe-area-inset-bottom)));flex:none}
 body.ui #tools{height:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 body.ui #reader:not(.wr) #tools,body.ui #reader.wr #uparts,body.ui #tools [data-tool=hand],body.ui :is(#pgPrev,#pgNext,.nl,#gear){display:none!important}
 #uparts{display:flex;gap:8px;height:100%;flex:1;padding:0 10px 8px;justify-content:center;overflow-x:auto;scrollbar-width:none}
@@ -3052,7 +3070,7 @@ body.ui #done #noteBtn{order:2}body.ui #done :is(#nextCh,#stay){order:3;backgrou
 body.ui #toast{bottom:calc(var(--tabh) + 20px + var(--sab));top:auto}
 
 @media(max-width:640px){
-  body.ui .rbar{height:44px;gap:6px}#row2{height:38px}body.ui .nav{height:48px}
+  body.ui .rbar{height:calc(40px + max(4px,env(safe-area-inset-top)));gap:6px}#row2{height:38px}body.ui .nav{height:calc(42px + max(6px,env(safe-area-inset-bottom)))}
   body.ui .rbar .pill,#uclose{min-height:38px;height:38px!important;font-size:15px;padding:0 11px}body.ui #uclose{width:auto;padding:0 11px 0 5px}
   body.ui .rbar .t{font-size:16px}#uparts{justify-content:space-around;gap:2px;padding:0 6px 4px}#uparts button{flex:0 1 auto;font-size:15px;padding:0 8px}
   #uread{min-height:40px;font-size:16px}body.ui .navc{gap:8px}body.ui .nav>.ib{height:40px;padding:0 6px}body.ui #prog,body.ui #pno{font-size:14px}body.ui #prog{min-width:66px}
@@ -3278,11 +3296,27 @@ body.ui #noteList .nb.open{display:block}
 @media(max-width:640px){body.ui #noteList .nt{padding:8px 12px;margin-top:4px}body.ui #noteList .nb{font-size:15px;line-height:1.5;margin-top:2px}}
 /* 좌우로 밀어 메뉴 넘기기 */
 body.ui:not(.intro) :is(main,#hero,#ugh,#utop),body.ui:not(.intro) :is(main,#hero) *{touch-action:pan-y}
-body.ui.tabL:not(.intro) :is(main,#hero,#ugh){animation:tabL .28s ease-out}
-body.ui.tabR:not(.intro) :is(main,#hero,#ugh){animation:tabR .28s ease-out}
+/* 메뉴를 옮길 때 큐브가 돌아가는 효과. 위 줄과 아래 메뉴는 제자리에 있고 그 사이의 화면이 돈다 */
+.cube{--half:50vw;--far:260vw}
+.cube #utop{view-transition-name:utop}.cube #utabs{view-transition-name:utabs}
+.cube::view-transition{pointer-events:none;background:light-dark(#cfdccb,#050b07)}
+.cube::view-transition-group(*){animation-duration:.55s}
+.cube::view-transition-image-pair(root){isolation:auto}
+.cube::view-transition-old(root),.cube::view-transition-new(root){mix-blend-mode:normal;backface-visibility:hidden;animation:.55s cubic-bezier(.45,.05,.25,1) both}
+.cube::view-transition-old(utop),.cube::view-transition-old(utabs){display:none}
+.cube::view-transition-new(utop),.cube::view-transition-new(utabs){animation:none;mix-blend-mode:normal}
+.cubeL::view-transition-old(root){animation-name:cubeOutL}.cubeL::view-transition-new(root){animation-name:cubeInR}
+.cubeR::view-transition-old(root){animation-name:cubeOutR}.cubeR::view-transition-new(root){animation-name:cubeInL}
+@keyframes cubeOutL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(-45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));filter:brightness(.45)}}
+@keyframes cubeInR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));filter:brightness(.45)}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}}
+@keyframes cubeOutR{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(90deg) translateZ(var(--half));filter:brightness(.45)}}
+@keyframes cubeInL{from{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(-90deg) translateZ(var(--half));filter:brightness(.45)}50%{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1.7)) rotateY(-45deg) translateZ(var(--half));filter:brightness(.8)}to{transform:perspective(var(--far)) translateZ(calc(var(--half)*-1)) rotateY(0deg) translateZ(var(--half))}}
+/* 옛 기기: 다음 화면만 옆면에서 돌아 들어온다 */
+body.ui:is(.tabL,.tabR):not(.intro) :is(main,#hero,#ugh){transform-origin:50% 50% -50vw;animation:turnR .45s cubic-bezier(.2,.6,.3,1)}
+body.ui.tabR:not(.intro) :is(main,#hero,#ugh){animation-name:turnL}
 body.ui:is(.tabL,.tabR){overflow-x:clip}
-@keyframes tabL{from{transform:translateX(56px);opacity:.2}}
-@keyframes tabR{from{transform:translateX(-56px);opacity:.2}}
+@keyframes turnR{from{transform:perspective(260vw) rotateY(80deg);opacity:.3}}
+@keyframes turnL{from{transform:perspective(260vw) rotateY(-80deg);opacity:.3}}
 @media(prefers-reduced-motion:reduce){body.ui:is(.tabL,.tabR) :is(main,#hero,#ugh){animation:none!important}}
 /* 읽기 화면: 모래시계는 책장 아래 가운데, 쪽수는 아래 오른쪽 */
 body.ui #hg,body.ui .navc #pno{display:none!important}
@@ -3329,11 +3363,11 @@ body.ui[data-tab=garden] #vow span{margin-top:-.5px}
   body.ui #wall .bw{flex:1;grid-auto-rows:minmax(27px,1fr)}
   body.ui #wall :is(.bk,.bh){height:auto}
 }
-/* 폰 나의 구절: 판 높이는 늘 같고, 글자 크기와 줄 수(--vf, --ml)는 ui.js의 fitVerse가 남는 높이에 맞춘다. 넘치면 …으로 */
+/* 폰 나의 구절: 판 높이는 늘 같고, 글자 크기도 17px로 같다. 줄 수(--ml)는 ui.js의 fitVerse가 남는 높이에 맞춘다. 넘치면 …으로 */
 @media(max-width:640px){
   body.ui #umine{grid-template-rows:auto auto 1fr}
   #umy #myList .mv{display:flex;flex-direction:column;height:auto}
-  #umy #myList .mv p{font-size:var(--vf,17px)!important;line-height:1.6!important;-webkit-line-clamp:var(--ml,2)!important;flex:none}
+  #umy #myList .mv p{font-size:17px!important;line-height:1.6!important;-webkit-line-clamp:var(--ml,2)!important;flex:none}
   #umy #myList .mv .row{margin-top:auto}
   #umy #myList .mybk{height:0;min-height:100%;max-height:none}
   /* 오늘: 그림이 남는 높이를 채워 이번 주까지 한 화면에 */
@@ -3367,7 +3401,7 @@ body.ui[data-tab=garden] #hero.zoom #vow{display:none}
 #umenu .note{font-size:13px;line-height:1.6}#umenu .note:empty,#umenu .note br{display:none}#umenu #appver{margin:4px 0 0!important;font-size:13px!important;opacity:.75!important}
 /* 알림 안내 띠는 아래 메뉴 위로 */
 @media(max-width:900px){#osbar{bottom:calc(var(--tabh) + 26px + var(--sab))!important}}
-@media(max-width:340px){#uday .d1{gap:6px}#uday .d1 h2{font-size:20px}#uday .d1 span{font-size:13px}#uday #ugo.wait{font-size:12px;padding:4px 10px}}
+@media(max-width:340px){#uday .d1{gap:6px}#uday .d1 h2{font-size:23px}#uday .d1 span{font-size:14px}#uday #ugo.wait{font-size:14px;padding:4px 14px}#uday #uring{width:72px;height:72px}#uday #uring small{font-size:11px}#uday #uring b{font-size:17px}}
 /* 창을 내려 읽어도 제목과 닫기(×)는 위에 남는다. 격자 안에서는 고정이 안 되어 세로 배치로 바꾼다 */
 body.ui .modal>.sheet{display:flex;flex-direction:column}body.ui .modal>.sheet>*{flex:none}
 body.ui .sheet>.row:has(>.x){position:sticky;top:-20px;z-index:3;margin:-20px -20px 0;padding:14px 20px 8px;background:var(--bg)}
@@ -3375,4 +3409,23 @@ body.ui .sheet>.row>.x{flex:none;background:var(--card)}
 body.ui .pkt{top:46px;z-index:2}
 body.ui .pkg button{word-break:keep-all;letter-spacing:-.02em}
 body.ui #segFmt button:not(.on){background:light-dark(#fff,#1b2f23);color:var(--ink);border-color:light-dark(#cfd9cc,#33503d)}
+/* 하루 판 양쪽의 반투명 꺾쇠: 좌우로 넘길 수 있다는 표시. 눌러도 넘어간다 */
+body.ui .today{padding-inline:26px!important}
+#uday [data-mv]{position:absolute;top:0;bottom:0;width:26px;padding:0;border:0;background:none;color:inherit;opacity:.5;display:grid;place-items:center;z-index:1}
+#uday [data-mv][hidden]{display:none}
+#uday [data-mv="-1"]{left:0}#uday [data-mv="1"]{right:0}
+#uday [data-mv] svg{width:22px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+@media(prefers-reduced-motion:no-preference){#uday [data-mv="-1"] svg{animation:mvL 2.6s ease-in-out infinite}#uday [data-mv="1"] svg{animation:mvR 2.6s ease-in-out infinite}}
+@keyframes mvL{50%{transform:translateX(-2px)}}@keyframes mvR{50%{transform:translateX(2px)}}
+@media(max-width:640px) and (max-height:680px){#umy #myList .mv p{font-size:15px!important}}
+/* 날마다 글자 크기가 달라 보이지 않게, 가장 긴 구절 이름도 들어가는 크기로 */
+@media(max-width:400px){#uday .ps button{font-size:15px}#uday .ps em{font-size:12.5px}}
+@media(max-width:380px){#uday .ps button{font-size:14px}#uday .ps em{font-size:12px}}
+/* 작은 폰: 이번 주와 가족 줄까지 한 화면에 */
+@media(max-width:640px) and (max-height:720px){
+  body.ui[data-tab=today]:not(.intro) #hero{flex-basis:130px}
+  body.ui[data-tab=today]:not(.intro) main{gap:8px;padding-top:10px}
+  #uweek .wh{min-height:0;margin:0}#uweek .wh button{min-height:34px}#uweek .wd7{margin-top:2px}#uweek .wd7 button{min-height:48px;padding:3px 0}
+  body.ui #ufam{padding:7px 14px;min-height:0}#ufam span{display:none}
+}
 </style>

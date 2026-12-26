@@ -60,14 +60,28 @@ function setTab(k) {
   scrollTo(0, 0);
   if (S.resolved && (k === 'today' || k === 'garden')) renderGarden();
 }
-$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(b.dataset.tab); });
-hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) setTab('garden'); });
+$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; turn(k, () => { if (k === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(k); }); });
+hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
 /* 화면을 좌우로 밀면 옆 메뉴로. 하루 판(날짜 넘기기)과 여러 쪽인 나의 구절(구절 넘기기)은 원래 밀기를 그대로 쓴다. */
 const ORDER = TABS.map((t) => t[0]);
 let ts = null, tabSwiped = false;
-const slide = (k) => { document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); };
+/* 메뉴를 옮길 때 큐브가 돌아가듯: 지금 화면이 한 면, 다음 화면이 옆면이다. 화면을 사진처럼 떠 두고 돌려서 그림이 많아도 가볍다.
+   이 기능이 없는 옛 기기(iOS 17 이하)에서는 다음 화면만 옆면에서 돌아 들어온다. */
+let cube = null;
+function turn(to, act = () => setTab(to)) {
+  const k = ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
+  if (!k || matchMedia('(prefers-reduced-motion:reduce)').matches) { act(); return; }
+  if (!document.startViewTransition) {
+    act(); document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); return;
+  }
+  root.classList.remove('cubeL', 'cubeR'); root.classList.add('cube', k > 0 ? 'cubeL' : 'cubeR');
+  const v = cube = document.startViewTransition(act);
+  v.ready.catch(() => {}); /* 돌아가는 중에 또 옮기면 앞의 것은 건너뛴다 */
+  v.finished.finally(() => { if (cube === v) { cube = null; root.classList.remove('cube', 'cubeL', 'cubeR'); } });
+}
 document.addEventListener('pointerdown', (e) => {
   tabSwiped = false; ts = null;
+  if (cube && e.isPrimary) { cube.skipTransition(); ts = { x: e.clientX, y: e.clientY, mid: 1 }; return; } /* 돌아가는 중에 누르거나 밀어도 바로 받는다 */
   if (!S.resolved || !e.isPrimary || !e.target.closest('main,#hero,#ugh,#utop') || e.target.closest('.today,input,textarea')) return;
   if (zoomed() && e.target.closest('#hero')) return; /* 확대한 동안의 한 손가락 밀기는 그림 옮기기 */
   if (e.target.closest('#myList .myv') && $('#myList [data-mp]')) return;
@@ -76,11 +90,12 @@ document.addEventListener('pointerdown', (e) => {
 document.addEventListener('pointercancel', () => { ts = null; });
 document.addEventListener('pointerup', (e) => {
   if (!ts) return;
-  const dx = e.clientX - ts.x, dy = e.clientY - ts.y, k = dx < 0 ? 1 : -1; ts = null;
+  const dx = e.clientX - ts.x, dy = e.clientY - ts.y, k = dx < 0 ? 1 : -1, mid = ts.mid; ts = null;
+  if (mid && Math.hypot(dx, dy) < 10) { document.elementFromPoint(e.clientX, e.clientY)?.closest('button')?.click(); return; }
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
   const to = ORDER[ORDER.indexOf(tab) + k];
-  if (to) { setTab(to); slide(k); }
+  if (to) turn(to);
 });
 document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 const garden0 = renderGarden;
@@ -187,12 +202,13 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
-  const go = wait ? `${whenTxt(wait.until)}<br>열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${whenTxt(wait.until).replace(/ (\S+)$/, '<br>$1')} 열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
+    ${[[-1, '이전 날', '15 4 7 12 15 20'], [1, '다음 날', '9 4 17 12 9 20']].map(([k, n, d]) => `<button class="mv${k}" data-mv="${k}" aria-label="${n}" ${PLAN[(VD ?? today()) + k] ? '' : 'hidden'}>${ic(`<polyline points="${d}"/>`)}</button>`).join('')}
     ${!other && U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }
 function paintWeek() {
@@ -218,29 +234,27 @@ function paintLines() {
 }
 const today0 = renderToday;
 renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
-/* 하루 판: 구절 이름이 길어 오른쪽 그래프에 닿으면 그만큼 글자를 줄인다 */
+/* 하루 판: 글자 크기는 날마다 같게 두고, 이름이 길어 오른쪽 그래프에 닿는 줄은 절수를 뺀다. 그래도 닿으면 줄인다 */
 function fitDay() {
   const ps = $('#uday .ps');
   if (!ps || !ps.clientWidth) return;
-  const parts = [...ps.querySelectorAll('b,em')];
-  parts.forEach((e) => { e.style.fontSize = ''; });
-  const over = () => Math.max(...[...ps.querySelectorAll('em')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; })) - ps.getBoundingClientRect().right;
-  const size = parts.map((e) => parseFloat(getComputedStyle(e).fontSize));
-  for (let k = 0.95; over() > 0 && k > 0.7; k -= 0.05) parts.forEach((e, i) => { e.style.fontSize = `${size[i] * k}px`; });
+  const edge = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; };
+  const end = ps.getBoundingClientRect().right;
+  ps.querySelectorAll('button').forEach((row) => {
+    const b = row.querySelector('b'), em = row.querySelector('em');
+    b.style.fontSize = ''; em.hidden = false;
+    if (edge(em) > end) em.hidden = true;
+    for (let f = parseFloat(getComputedStyle(b).fontSize); edge(b) > end && f > 10; f -= 0.5) b.style.fontSize = `${f}px`;
+  });
 }
-/* 폰: 나의 구절을 남는 높이에 맞춘다. 짧은 구절은 크게, 긴 구절은 17px로 들어가는 줄까지만. */
+/* 폰: 나의 구절은 글자 크기를 늘 같게 두고, 남는 높이에 들어가는 줄까지 보여 준다. */
 function fitVerse() {
   const list = $('#myList'), mv = list.querySelector('.mv');
   if (!mv || !mv.offsetHeight || innerWidth > 640) return;
-  const p = mv.querySelector('p'), set = (f, n) => { list.style.setProperty('--vf', `${f}px`); list.style.setProperty('--ml', n); };
-  const base = innerHeight > 700 ? 17 : 15;
-  set(base, 1);
+  const p = mv.querySelector('p');
+  list.style.setProperty('--ml', 1);
   const room = p.offsetHeight + mv.querySelector('.row').getBoundingClientRect().top - mv.querySelector('.ref').getBoundingClientRect().bottom - 8;
-  for (const f of [21, 19, 17, 15]) {
-    if (f < base) break;
-    set(f, Math.max(2, Math.floor(room / (f * 1.6))));
-    if (p.scrollHeight <= p.clientHeight + 2) break;
-  }
+  list.style.setProperty('--ml', Math.max(2, Math.floor(room / parseFloat(getComputedStyle(p).lineHeight))));
 }
 const fit = () => { fitDay(); fitVerse(); };
 new MutationObserver(fitVerse).observe($('#myList'), { childList: true });
@@ -250,9 +264,14 @@ addEventListener('resize', fit);
 document.fonts?.ready.then(fit);
 new MutationObserver(paintLines).observe($('#famList'), { childList: true });
 const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
-$('#ufam').addEventListener('click', () => setTab('share'));
+$('#ufam').addEventListener('click', () => turn('share'));
 /* 원래는 단추가 아닌 곳에서만 밀 수 있다. 판 안의 단추 위에서 시작한 밀기도 날짜를 넘기고, 그때는 눌림으로 치지 않는다. */
 let sw = null, swiped = false;
+const moveDay = (k) => {
+  const n = (VD ?? today()) + k;
+  if (n < 0 || n >= PLAN.length) return;
+  showDay(n); sec.classList.remove('slideL', 'slideR'); void sec.offsetWidth; sec.classList.add(k > 0 ? 'slideL' : 'slideR');
+};
 sec.addEventListener('pointerdown', (e) => { swiped = false; sw = e.target.closest('button') ? { x: e.clientX, y: e.clientY } : null; });
 addEventListener('pointercancel', () => { sw = null; });
 addEventListener('pointerup', (e) => {
@@ -260,16 +279,15 @@ addEventListener('pointerup', (e) => {
   const dx = e.clientX - sw.x, dy = e.clientY - sw.y, k = dx < 0 ? 1 : -1; sw = null;
   if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
   swiped = true; setTimeout(() => { swiped = false; }, 60);
-  const c = VD ?? today(), n = c + k;
-  if (n < 0 || n >= PLAN.length) return;
-  showDay(n); sec.classList.remove('slideL', 'slideR'); void sec.offsetWidth; sec.classList.add(k > 0 ? 'slideL' : 'slideR');
+  moveDay(k);
 });
 sec.addEventListener('click', (e) => { if (swiped) { swiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 let want = null;
 sec.addEventListener('click', (e) => {
   const p = e.target.closest('[data-part]');
   if (p) { want = +p.dataset.part; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
-  if (e.target.closest('#uring')) setTab('mine');
+  const mv = e.target.closest('[data-mv]'); if (mv) moveDay(+mv.dataset.mv);
+  if (e.target.closest('#uring')) turn('mine');
   if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
   if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); }
 });
