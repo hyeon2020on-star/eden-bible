@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226162954';
+(function(){const APP_VER=window.APP_VER='20261226163411';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2305,16 +2305,18 @@ function partsOf(day) {
     return { p, name: u.parts[k], all, got };
   });
 }
+const LOCK = ic('<path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path class="kh" d="M12 14.6v2.8"/>');
 function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
-  const go = wait ? `${whenTxt(wait.until).replace(/ (\S+)$/, '<br>$1')} 열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${LOCK}<span>${whenTxt(wait.until).replace(/ (\S+)$/, '<br>$1')} 열림</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
+    ${lock ? `<div class="veil0"></div>` : ''}
     ${[[-1, '이전 날', '15 4 7 12 15 20'], [1, '다음 날', '9 4 17 12 9 20']].map(([k, n, d]) => `<button class="mv${k}" data-mv="${k}" aria-label="${n}" ${PLAN[(VD ?? today()) + k] ? '' : 'hidden'}>${ic(`<polyline points="${d}"/>`)}</button>`).join('')}
     ${!other && U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }
@@ -3472,4 +3474,13 @@ body.ui .today:not(.tpast):not(.tlock)::after{box-shadow:0 0 34px 0 rgba(255,222
 @keyframes dayWave{0%{transform:none;opacity:0}25%{opacity:.7}100%{transform:scale(1.06,1.14);opacity:0}}
 @media(prefers-reduced-motion:reduce){body.ui .today::before,body.ui .today::after{animation:none!important}body.ui .today::after{display:none}}
 body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
+
+/* 잠긴 날: 판 전체에 반투명 막을 덮고 단추 자리에 자물쇠. 며칠째인지와 꺾쇠는 막 위에 보인다 */
+.today.tlock .veil0{position:absolute;inset:0;z-index:1;border-radius:20px;background:rgba(24,33,27,.55);pointer-events:none}
+#ugo svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.today.tlock #uday .d1 :is(h2,span){position:relative;z-index:2;color:#fff}
+.today.tlock #uday #ugo{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:4px 18px 4px 14px;background:rgba(18,27,21,.9);border:1.5px solid rgba(255,255,255,.45);color:#fff;opacity:1}.today.tlock #ugo svg{width:26px;height:26px}.today.tlock #uday #ugo span{font:inherit;opacity:1}
+.today.tlock #uday [data-mv]{z-index:2;color:#fff}
+#ugo.wait{display:inline-flex;align-items:center;justify-content:center;gap:5px}#ugo.wait svg{width:18px;height:18px;flex:none}#uday #ugo.wait span{color:inherit;font:inherit;line-height:inherit}
+@media(max-width:340px){#uday .d1{column-gap:4px}#uday .d1 #ugo.wait{padding:4px 7px;gap:2px}#uday #ugo.wait svg{width:14px;height:14px}}
 </style>

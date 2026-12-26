@@ -213,16 +213,18 @@ function partsOf(day) {
     return { p, name: u.parts[k], all, got };
   });
 }
+const LOCK = ic('<path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path class="kh" d="M12 14.6v2.8"/>');
 function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
-  const go = wait ? `${whenTxt(wait.until).replace(/ (\S+)$/, '<br>$1')} 열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${LOCK}<span>${whenTxt(wait.until).replace(/ (\S+)$/, '<br>$1')} 열림</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
+    ${lock ? `<div class="veil0"></div>` : ''}
     ${[[-1, '이전 날', '15 4 7 12 15 20'], [1, '다음 날', '9 4 17 12 9 20']].map(([k, n, d]) => `<button class="mv${k}" data-mv="${k}" aria-label="${n}" ${PLAN[(VD ?? today()) + k] ? '' : 'hidden'}>${ic(`<polyline points="${d}"/>`)}</button>`).join('')}
     ${!other && U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }

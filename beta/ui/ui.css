@@ -489,3 +489,12 @@ body.ui .today:not(.tpast):not(.tlock)::after{box-shadow:0 0 34px 0 rgba(255,222
 @keyframes dayWave{0%{transform:none;opacity:0}25%{opacity:.7}100%{transform:scale(1.06,1.14);opacity:0}}
 @media(prefers-reduced-motion:reduce){body.ui .today::before,body.ui .today::after{animation:none!important}body.ui .today::after{display:none}}
 body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
+
+/* 잠긴 날: 판 전체에 반투명 막을 덮고 단추 자리에 자물쇠. 며칠째인지와 꺾쇠는 막 위에 보인다 */
+.today.tlock .veil0{position:absolute;inset:0;z-index:1;border-radius:20px;background:rgba(24,33,27,.55);pointer-events:none}
+#ugo svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.today.tlock #uday .d1 :is(h2,span){position:relative;z-index:2;color:#fff}
+.today.tlock #uday #ugo{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:4px 18px 4px 14px;background:rgba(18,27,21,.9);border:1.5px solid rgba(255,255,255,.45);color:#fff;opacity:1}.today.tlock #ugo svg{width:26px;height:26px}.today.tlock #uday #ugo span{font:inherit;opacity:1}
+.today.tlock #uday [data-mv]{z-index:2;color:#fff}
+#ugo.wait{display:inline-flex;align-items:center;justify-content:center;gap:5px}#ugo.wait svg{width:18px;height:18px;flex:none}#uday #ugo.wait span{color:inherit;font:inherit;line-height:inherit}
+@media(max-width:340px){#uday .d1{column-gap:4px}#uday .d1 #ugo.wait{padding:4px 7px;gap:2px}#uday #ugo.wait svg{width:14px;height:14px}}
