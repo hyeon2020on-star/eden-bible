@@ -422,6 +422,55 @@ const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.i
 new MutationObserver(() => { const on = rd.classList.contains('on'); if (!on && rd.dataset.was) { rd.dataset.was = ''; if (tab === 'today') renderGarden(); } if (on) rd.dataset.was = 1; }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const close0 = closeReader; closeReader = function () { reward(); close0(); };
 for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
+/* 처음 쓰는 분께만, 그 순간이 왔을 때 한 가지씩 비추어 알려 준다. S.co = 본 안내의 번호, S.coOff = 그만 보기.
+   첫 안내는 아직 하루도 읽지 않은 사람에게만 나오고, 나머지는 앞의 안내를 본 사람에게만 나온다. 이미 읽던 분께는 나오지 않는다. */
+const seen = (n) => (S.co || []).includes(n), inRd = () => rd.classList.contains('on');
+/* 화면 안에 온전히 보이는 첫 번째 것 */
+const vis = (q) => $$(q).find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; });
+const COACH = [
+  { n: 1, t: '여기서 시작해요', s: '누르면 오늘 읽을 말씀이 펼쳐집니다.', el: () => !S.dd.length && tab === 'today' && VD == null && !inRd() && vis('#ugo:not(.wait):not(:disabled)') },
+  { n: 2, t: '읽은 절에 체크해요', s: '동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
+  { n: 3, t: '마칠 때는 여기를 눌러요', s: '읽은 곳을 저장하고 나갑니다. 다음에 이어서 읽습니다.', el: () => seen(2) && !S.dd.length && ckN() && inRd() && vis('#uread') },
+  { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && tab === 'garden' && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
+  { n: 5, t: '마음에 닿는 구절은 꾹', s: '손가락으로 꾹 누르고 있으면 황금 상자에 담겨 내 기록에 모입니다.', el: () => seen(2) && S.dd.length && !(S.gold || []).length && inRd() && vis('#book .v') },
+];
+const coach = mk('<div id="ucoach" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="uct" hidden><i></i><div class="cb"><b id="uct"></b><p></p><div><button data-off>그만 보기</button><button data-ok>알겠어요</button></div></div></div>');
+document.body.append(coach);
+let now = null, aim = null, calm = 0;
+const busy1 = window.edenBusy;
+window.edenBusy = () => !!now || busy1();
+function coachAt() {
+  const r = aim.getBoundingClientRect(), pad = 7, h = coach.firstChild.style, b = coach.lastChild;
+  h.left = `${r.left - pad}px`; h.top = `${r.top - pad}px`; h.width = `${r.width + pad * 2}px`; h.height = `${r.height + pad * 2}px`;
+  const below = r.bottom + 20 + b.offsetHeight < innerHeight - 12;
+  b.style.top = `${below ? r.bottom + 20 : Math.max(12, r.top - 20 - b.offsetHeight)}px`;
+  b.style.left = `${Math.max(16, Math.min(innerWidth - b.offsetWidth - 16, r.left + r.width / 2 - b.offsetWidth / 2))}px`;
+}
+function coachOff(all) {
+  if (!now) return;
+  S.co = [...(S.co || []), now.n]; if (all) S.coOff = 1;
+  now = aim = null; calm = 0; coach.hidden = true; saveNow();
+}
+/* 다른 창이나 효과가 떠 있거나 필기 중이면 기다린다 */
+const other = () => window.__fxRun || document.body.classList.contains('wrev') || (inRd() && rd.dataset.tool && rd.dataset.tool !== 'hand')
+  || document.querySelector(':is(#fx,#pfx,#smodal,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#sets,#story,#mybook,#ubye,#tipw,#warn).on,#gate,#wst,#bootc,#osm,#icontip');
+setInterval(() => {
+  if (now) { if (!aim.isConnected || !aim.getBoundingClientRect().width) { now = aim = null; coach.hidden = true; } else coachAt(); return; }
+  if (S.coOff || !S.resolved || !S.guided || document.hidden || cube) { calm = 0; return; }
+  if (seen(1) ? COACH.every((c) => seen(c.n)) : S.dd.length) return;
+  const c = !other() && COACH.find((x) => !seen(x.n) && x.el());
+  if (!c) { calm = 0; return; }
+  if (++calm < 3) return; /* 화면이 자리를 잡고 1초쯤 뒤에 */
+  now = c; aim = c.el();
+  coach.querySelector('b').textContent = c.t; coach.querySelector('p').textContent = c.s;
+  coach.hidden = false; coachAt(); coach.focus({ preventScroll: true });
+}, 400);
+coach.addEventListener('click', (e) => {
+  const r = coach.firstChild.getBoundingClientRect(), inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+  const hit = now && now.n < 4 && inside && !e.target.closest('.cb') && aim; /* 비춘 단추를 바로 누르면 그대로 눌린다 */
+  coachOff(!!e.target.closest('[data-off]')); if (hit) hit.click();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && now) { e.stopPropagation(); coachOff(); } }, true);
 document.body.dataset.tab = tab;
 queueMicrotask(() => setTab('today'));
 }

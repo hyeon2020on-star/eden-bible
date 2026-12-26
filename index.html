@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226164854';
+(function(){const APP_VER=window.APP_VER='20261226170056';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -433,25 +433,12 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 #manual .mhead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px 22px;border-bottom:1px solid #e8dcc0}
 #manual .mhead h2{font-family:"Gowun Batang",serif;font-size:22px;color:#1f4d2b}
 #manual .mx{width:44px;height:44px;border-radius:50%;border:0;background:#ece2c8;color:#5a4a2a;font-size:22px;cursor:pointer}
-#manual .mtoc{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid #eee3ca;scrollbar-width:none}
-#manual .mtoc button{flex:none;border:1.5px solid #d8cba8;background:#fff;color:#5a4a2a;border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer}
 #manual .mbody{overflow-y:auto;padding:6px 20px 30px;-webkit-overflow-scrolling:touch}
-#manual section,#tipw section{padding:18px 0 8px;border-bottom:1px dashed #e2d5b6}
-#manual section:last-child,#tipw section:last-child{border-bottom:0}
 #manual h3,#tipw h3{font-family:"Gowun Batang",serif;font-size:20px;color:#1f4d2b;margin-bottom:10px;display:flex;gap:8px;align-items:center}
-#manual figure,#tipw figure{margin:0 0 12px;border-radius:14px;overflow:hidden;box-shadow:0 3px 14px rgba(60,40,10,.18);background:#fff}
-#manual figure img,#tipw figure img{display:block;width:100%;height:auto}
-#manual ol,#tipw ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-#manual ol li,#tipw ol li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15.5px;line-height:1.6;color:#3a3224}
-#manual ol li em,#tipw ol li em{font-style:normal;width:26px;height:26px;border-radius:50%;background:#ff5230;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;margin-top:1px}
-#manual ol li b,#tipw ol li b{color:#1f4d2b}
-#manual ul.gest,#tipw ul.gest{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-#manual ul.gest li,#tipw ul.gest li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:#f3ead6;border-radius:14px;padding:10px 12px;font-size:15.5px;line-height:1.55}
-#manual ul.gest li i,#tipw ul.gest li i{font-style:normal;font-size:26px;text-align:center}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:99;transform:translate(-50%,20px);background:#17261c;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div id="guide" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="gcard"><div class="gtop"><span id="gstep">1 / 6</span><button class="gskip" id="gskip">건너뛰기</button></div><div id="gbody"></div><div class="gdots" id="gdots"></div><div class="gnav"><button class="gprev" id="gprev">이전</button><button class="gnext" id="gnext">다음</button></div></div></div><div id="manual" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="msheet"><div class="mhead"><h2>📘 말씀의 동산 사용법</h2><button class="mx" id="mclose" aria-label="닫기">✕</button></div><div class="mtoc" id="mtoc"></div><div class="mbody" id="mbody"></div></div></div><div id="toast" role="status"></div><div id="warn" role="alert"><b>✋</b><span></span><small></small></div>
+<div id="guide" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="gcard"><div class="gtop"><span id="gstep">1 / 2</span><button class="gskip" id="gskip">건너뛰기</button></div><div id="gbody"></div><div class="gdots" id="gdots"></div><div class="gnav"><button class="gprev" id="gprev">이전</button><button class="gnext" id="gnext">다음</button></div></div></div><div id="manual" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="msheet"><div class="mhead"><h2>사용법</h2><button class="mx" id="mclose" aria-label="닫기">✕</button></div><div class="mbody" id="mbody"></div></div></div><div id="toast" role="status"></div><div id="warn" role="alert"><b>✋</b><span></span><small></small></div>
 
 <script src="bible.js"></script>
 <script>
@@ -1663,8 +1650,7 @@ $('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(myP,myP+1
 
 const GUIDE=[
 ['🌱','말씀을 읽는다는 것',`<p>성경 읽기는 지식을 쌓는 일이기 전에, 날마다 하나님 앞에 서서 그분의 음성을 듣는 일입니다. 하루 분량을 꾸준히 읽으면 약 4개월 만에 성경 전체를 한 번 읽게 됩니다.</p><blockquote>주의 말씀은 내 발에 등이요 내 길에 빛이니이다<small>시편 119:105</small></blockquote><p>오늘 결심한 이 걸음이, 말씀으로 가꾸는 하나의 동산이 됩니다.</p>`],
-['📖','이렇게 읽습니다',`<ul><li><i>🗓️</i><span>하루 분량은 <b>본문 + 시편 + 지혜서</b> 세 부분입니다.</span></li><li><i>⭕</i><span>한 절을 읽을 때마다 절 앞의 <b>동그라미</b>를 눌러 체크합니다. 앞 절까지 한꺼번에 체크됩니다.</span></li><li><i>🌳</i><span>오늘 분량 끝에서 <b>동산으로 가기</b>를 누르면 메인으로 돌아옵니다.</span></li></ul><p style="font-size:14.5px;color:#7a6a4a">펜 쓰기, 형광펜, 스와이프 같은 자세한 기능은 오른쪽 위 <b>더보기</b>의 <b>사용법 보기</b>에서 그림과 함께 볼 수 있습니다.</p>`],
-['🙏','이제 함께 시작합니다',`<p>완벽하게 읽지 못한 날이 있어도 괜찮습니다. 다시 펼치는 그날이 새로운 시작입니다. 날마다 조금씩, 말씀이 마음에 심기고 자라 가기를 바랍니다.</p><blockquote>너희는 여호와의 선하심을 맛보아 알지어다<small>시편 34:8</small></blockquote><p style="font-size:14px;color:#8a7a5a">기록은 이 기기에만 저장됩니다. 자세한 사용법은 오른쪽 위 <b>더보기</b>의 <b>사용법 보기</b>에서 언제든 볼 수 있습니다.</p>`]];
+['🙏','이제 함께 시작합니다',`<p>완벽하게 읽지 못한 날이 있어도 괜찮습니다. 다시 펼치는 그날이 새로운 시작입니다. 날마다 조금씩, 말씀이 마음에 심기고 자라 가기를 바랍니다.</p><blockquote>너희는 여호와의 선하심을 맛보아 알지어다<small>시편 34:8</small></blockquote><p style="font-size:14px;color:#8a7a5a">처음 며칠은 필요한 순간에 짧은 안내가 나옵니다. 자세한 사용법은 오른쪽 위 <b>더보기</b>의 <b>사용법 보기</b>에서 언제든 볼 수 있습니다.</p>`]];
 let gi=0;function gRender(dir){const [ic,t,b]=GUIDE[gi];$('#gbody').innerHTML=`<div class="gpage" style="--gdx:${dir<0?'-24px':'24px'}"><div class="gic">${ic}</div><h2>${t}</h2>${b}</div>`;
 $('#gstep').textContent=`${gi+1} / ${GUIDE.length}`;$('#gdots').innerHTML=GUIDE.map((_,i)=>`<i class="${i===gi?'on':''}"></i>`).join('');
 $('#gprev').disabled=gi===0;const n=$('#gnext');n.textContent=gi===GUIDE.length-1?'동산으로 들어가기 🌳':'다음';n.classList.toggle('last',gi===GUIDE.length-1);$('#gskip').style.visibility=gi===GUIDE.length-1?'hidden':''}
@@ -1677,36 +1663,52 @@ $('#gskip').addEventListener('click',closeGuide);$('#howto').addEventListener('c
 {let gx=null,gy=0;const g=$('#guide .gcard');g.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;gx=e.clientX;gy=e.clientY});g.addEventListener('pointerup',e=>{if(gx==null)return;const dx=e.clientX-gx,dy=e.clientY-gy;gx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){if(dx<0&&gi<GUIDE.length-1){gi++;gRender(1)}else if(dx>0&&gi>0){gi--;gRender(-1)}}});}
 addEventListener('keydown',e=>{if(!$('#guide').classList.contains('on'))return;if(e.key==='ArrowRight')$('#gnext').click();if(e.key==='ArrowLeft')$('#gprev').click();if(e.key==='Escape')closeGuide()});
 
+/* 사용법: 맨 위는 꼭 필요한 세 걸음, 그 아래는 "하고 싶은 일"로 찾는 질문 목록.
+   MAN = [열쇠말, 질문, 답, 그림(없으면 ''), 찾기에만 쓰는 말]. 열쇠말은 매주 한 가지 알려 주기(checkTip)에서도 쓴다. */
+const STEPS=[['읽기 시작을 누르세요','오늘 읽을 말씀이 바로 펼쳐집니다.',['s1'],75.3,25],['읽은 절에 체크하세요','절 앞의 동그라미를 누르면 앞 절까지 한 번에 체크됩니다.',['s2','s2b'],8.5,76.3],['여기까지 읽음으로 마치세요','읽은 곳을 저장하고 나갑니다. 다음에 그다음 절부터 이어집니다.',['s3'],60.5,91.7]];
 const MAN=[
-['check','✅','읽기 체크가 중요한 이유',null,null,`<ul class="gest"><li><i>⭕</i><span>한 절을 읽을 때마다 절 앞의 <b>동그라미</b>를 눌러 체크합니다. 앞 절까지 한꺼번에 체크됩니다.</span></li><li><i>📍</i><span>읽다가 멈추고 나중에 다시 들어오면, <b>마지막으로 체크한 곳 바로 다음</b>부터 이어서 읽을 수 있습니다. 체크하지 않으면 어디까지 읽었는지 기억하지 못합니다.</span></li><li><i>👍</i><span>동그라미를 하나씩 누르지 않아도, 읽기 화면 아래의 <b>여기까지 읽음</b>을 누르면 펼친 쪽의 마지막 절까지 한 번에 체크되고 메인 화면으로 나갑니다.</span></li><li><i>📊</i><span><b>체크해야 읽은 분량으로 계산됩니다.</b> 체크한 만큼 오늘의 원 그래프, 성경 전체 진행도, 말씀 성벽이 채워집니다.</span></li><li><i>🌳</i><span>한 권의 마지막 절까지 체크하면 동산에 스티커가 붙고 이야기 책 한 장이 열립니다.</span></li><li><i>📱</i><span>체크한 기록은 저장되어 핸드폰, 패드, 컴퓨터 어디서든 이어집니다.</span></li></ul>`],
-['menu','🧭','화면 고르기','아래 메뉴',['<b>동산</b> · 스티커가 붙는 동산과 이야기 책을 봅니다.','<b>내 기록</b> · 읽기 진행도와 나의 구절이 있습니다.','<b>오늘</b> · 오늘 읽을 분량입니다. 앱을 열면 이 화면부터 나옵니다.','<b>성벽</b> · 다 읽은 책만큼 벽돌이 쌓입니다.','<b>함께</b> · 가족의 읽기와 은혜 나눔을 봅니다.'],`<ul class="gest"><li><i>👈</i><span>화면을 <b>좌우로 밀어도</b> 옆 메뉴로 넘어갑니다. 패드를 가로로 놓으면 메뉴가 왼쪽에 섭니다.</span></li><li><i>☰</i><span>오른쪽 위 <b>더보기</b>에는 사용법, 시작 안내, 가족 관리, 버전 표시가 있습니다.</span></li></ul>`],
-['today','📖','오늘의 읽기','오늘',['<b>읽기 시작</b> · 오늘 분량을 엽니다. 읽던 중이면 <b>이어서 읽기</b>로 바뀝니다.','<b>오늘 읽을 성경</b> · 이름을 누르면 그 성경부터 펼쳐집니다. 동그라미가 읽은 만큼 채워집니다.','<b>성경 전체</b> · 1,189장 가운데 읽은 비율입니다.','<b>이번 주</b> · 요일을 누르면 그날 분량이 나옵니다. 지난 날은 <b>다시 읽기</b>로 필기를 고칠 수 있습니다.','<b>전체 읽기표</b> · 147일 읽기표를 보거나, 원하는 책과 장을 골라 자유롭게 읽습니다.'],`<ul class="gest"><li><i>👉</i><span>판을 <b>오른쪽으로 밀면</b> 지난 읽기, <b>왼쪽으로 밀면</b> 다음 읽기가 나옵니다. 가운데 <b>오늘</b> 단추를 누르면 오늘 분량으로 돌아옵니다.</span></li><li><i>🌙</i><span>다음 날 분량은 <b>전날 밤 10시</b>에 열립니다.</span></li></ul>`],
-['nav','가','읽기 화면','읽기 화면 아래 막대',['<b>모래시계</b> · 이 성경을 읽었다고 체크하려면 더 머물러야 하는 시간입니다. 다 되면 사라집니다.','<b>쪽수</b> · 지금 쪽과 전체 쪽수입니다.','<b>이전 쪽</b>으로 넘깁니다.','오늘 분량 가운데 <b>체크한 절 수</b>입니다.','<b>여기까지 읽음</b> · 펼친 쪽의 마지막 절까지 체크하고 메인 화면으로 나갑니다.','<b>다음 쪽</b>으로 넘깁니다.'],`<ul class="gest"><li><i>가</i><span>위쪽의 <b>글자</b>를 누르면 글자 크기, 글꼴, 줄 간격과 책장 넘김 효과, 소리를 고릅니다.</span></li></ul>`],
-['verse','⭕','본문 체크와 형광펜','본문',['절 앞의 <b>동그라미</b>를 누르면 그 절까지 체크됩니다. 앞 절까지 한꺼번에 체크되고, 다시 누르면 취소됩니다.','<b>형광펜</b>으로 그은 절은 내 기록의 <b>나의 구절</b>에 모입니다.']],
-['tools','✏️','쓰기 도구','읽기 화면 위쪽 도구줄',['<b>나가기</b> · 메인 화면으로 돌아갑니다.','<b>필기</b> · 누르면 아래 도구줄이 나옵니다. 다 쓰고 <b>필기 끝</b>을 누르면 손가락으로 책장을 넘길 수 있습니다.','<b>볼펜</b> · 또렷한 선으로 밑줄과 메모를 씁니다.','<b>연필</b> · 색연필처럼 부드러운 질감으로 씁니다.','<b>형광펜</b> · 그은 절이 <b>나의 구절</b>에 저절로 모이고, 지우면 함께 빠집니다.','<b>지우개</b> · 문지른 필기를 지웁니다.','<b>되돌리기</b> · 방금 쓴 획을 하나씩 지웁니다.','<b>색</b> · 펜 색을 고릅니다.','<b>굵기</b> · 다섯 단계로 굵기를 고릅니다.','<b>모두 지우기</b> · 이 쪽 필기를 한꺼번에 지웁니다. 한 번 더 눌러야 지워집니다.']],
-['gest','👆','손가락과 펜슬 동작',null,null,`<ul class="gest"><li><i>👆👆</i><span>화면을 <b>두 번 톡톡</b> → 지우개로 바뀝니다. 다시 두 번 톡톡 하면 돌아옵니다.</span></li><li><i>✌️</i><span><b>두 손가락으로 톡</b> → 방금 쓴 것을 되돌립니다.</span></li><li><i>🤏</i><span><b>두 손가락으로 벌리거나 오므리면</b> → 글자 크기가 바뀝니다.</span></li><li><i>✍️</i><span>애플/갤럭시 펜 등으로 한 번 쓰면, 그다음부터 <b>손가락은 넘기기 전용</b>이 됩니다.</span></li><li><i>✋</i><span>펜이나 지우개 모드에서 넘기려고 밀면 넘어가지 않고 <b>화면 가운데에 안내</b>가 뜹니다. 넘길 때는 <b>필기 끝</b>을 누르세요.</span></li></ul>`],
-['gold','✨','숨은 기능 · 황금 상자',null,null,`<ul class="gest"><li><i>👆⏳</i><span>마음에 드는 구절을 <b>손가락으로 꾹 누르고 잠시 기다리면</b> 그 절 전체가 <b>황금색 상자</b>로 표시되고, 내 기록의 <b>나의 구절</b>에 자동으로 담깁니다.</span></li><li><i>🔁</i><span>황금 상자를 <b>한 번 더 꾹 누르면</b> 풀립니다.</span></li><li><i>✋</i><span><b>필기</b>를 켜지 않았을 때 작동합니다. 펜슬을 쓰는 중이라면 손가락으로 누르면 됩니다.</span></li></ul>`],
-['end','🌳','오늘 분량 마치기','오늘 분량의 마지막 쪽',['마지막 절까지 체크하면 오늘 읽기가 끝납니다. <b>동산으로 가기</b>를 누르면 메인 화면으로 돌아옵니다.']],
-['garden','🍎','동산 가꾸기','동산',['지금까지 모은 <b>스티커 수</b>입니다.','결심한 날부터 며칠째인지 알려 주는 문구입니다.','성경 <b>한 권을 다 읽으면</b> 그 책의 스티커가 붙습니다. 누르면 어느 책인지 보입니다.','<b>흐린 그림자</b>는 아직 읽지 않은 책의 자리입니다. 누르면 어느 책의 자리인지 보입니다.','<b>이야기 책 펼치기</b> · 다 읽은 책마다 열린 동산 이야기를 읽습니다. 왼쪽 숫자가 읽은 순서입니다.'],`<ul class="gest"><li><i>🤏</i><span>그림을 <b>두 손가락으로 벌리면</b> 크게 볼 수 있고, 밀어서 옮길 수 있습니다. <b>전체 보기</b>를 누르면 원래대로 돌아옵니다.</span></li></ul>`],
-['cards','💛','내 기록','내 기록',['<b>읽기 진행도</b> · 성경 전체 1,189장 가운데 읽은 비율입니다.','<b>전체 읽기표 보기</b> · 147일 읽기표를 엽니다.','<b>카드 만들기</b> · 나의 구절을 그림 카드로 만들어 간직하고 나눕니다.','<b>빼기</b> · 나의 구절에서 지웁니다.','<b>성경 이름</b> · 누르면 그 성경에서 모은 구절을 책처럼 모두 봅니다.']],
-['wall','🧱','말씀 성벽','성벽',['<b>다 읽은 책</b>은 벽돌이 진하게 칠해집니다. 구약은 초록, 신약은 황토색입니다.','<b>읽는 중인 책</b>은 읽은 장만큼 옅게 차오릅니다.','66권 가운데 읽은 분량입니다.']],
-['share','👪','함께','함께',['<b>가족의 읽기</b> · 며칠을 읽었는지, 다 읽은 성경이 몇 권인지, 오늘 읽었는지 보입니다.','<b>오늘의 은혜 적기</b> · 깨달은 말씀과 은혜를 가족과 나눕니다.','<b>나눔 글</b> · 두 줄까지 보이고, 누르면 끝까지 펼쳐집니다.']]];
-let mBuilt=false;function buildManual(){if(mBuilt)return;mBuilt=true;
-$('#mtoc').innerHTML=MAN.map(m=>`<button data-mt="${m[0]}">${m[1]} ${m[2]}</button>`).join('');
-$('#mbody').innerHTML=MAN.map(([k,ic,t,alt,items,extra])=>`<section id="m-${k}"><h3>${ic} ${t}</h3>${items?`<figure><img src="howto/${k}.jpg?v=3" alt="${alt} 화면" loading="lazy"></figure><ol>${items.map((x,i)=>`<li><em>${i+1}</em><span>${x}</span></li>`).join('')}</ol>`:''}${extra||''}</section>`).join('')}
-function openManual(k){buildManual();$('#manual').classList.add('on');document.body.style.overflow='hidden';if(k)$('#m-'+k)?.scrollIntoView();else $('#mbody').scrollTop=0}
+['check','어디까지 읽었는지 남기고 싶어요','읽은 절 앞의 <b>동그라미</b>를 누르세요. 앞 절까지 함께 체크되고, 다시 누르면 취소됩니다. 체크해야 진행도와 성벽, 스티커에 반영되고 핸드폰과 패드에서 이어 읽을 수 있습니다.','check','저장 이어서 진행도'],
+['end','오늘 읽기를 마치고 싶어요','<b>여기까지 읽음</b>을 누르면 펼친 쪽의 마지막 절까지 체크하고 나갑니다. 오늘 분량을 끝까지 읽으면 단추가 <b>동산으로 가기</b>로 바뀝니다.','end','저장 나가기 끝'],
+['font','글자를 크게 보고 싶어요','읽기 화면 위쪽의 <b>글자</b>를 누르거나, 본문을 <b>두 손가락으로 벌리세요</b>. 글꼴과 줄 간격, 책장 넘기는 소리도 여기서 바꿉니다.','font','크기 확대 글씨 글꼴 소리 줄간격'],
+['past','지난 말씀을 다시 읽고 싶어요','<b>요일</b>을 누르거나 초록 판을 <b>오른쪽으로 미세요</b>. 가운데 <b>오늘</b>을 누르면 오늘 분량으로 돌아옵니다.','past','이전 어제 다시 읽기 날짜'],
+['lock','자물쇠와 숫자는 무엇인가요?','다음 분량이 열릴 때까지 <b>남은 시간</b>입니다. 다음 날 분량은 전날 밤 10시에 열리고, 밀린 분량은 하루에 이틀 치까지 읽을 수 있습니다.','lock','잠김 열림 10시 시간'],
+['glass','모래시계는 무엇인가요?','말씀을 천천히 읽도록 돕는 시간입니다. 시간이 다 되어 모래시계가 사라지면 그 성경의 마지막 절까지 체크할 수 있습니다.','glass','시간 체크가 안 돼요'],
+['pick','원하는 성경을 골라 읽고 싶어요','<b>전체 읽기표</b>를 누르면 147일 읽기표를 보거나, 열린 책과 장을 골라 읽을 수 있습니다. 아직 차례가 안 된 곳은 자물쇠가 보입니다.','pick','목록 자유 읽기 장'],
+['garden','스티커는 언제 붙나요?','성경 <b>한 권을 끝까지 체크하면</b> 동산에 하나씩 붙고, 이야기 책도 한 장 열립니다. 흐린 그림자는 아직 읽지 않은 책의 자리입니다.','sticker','동산 이야기 책 그림자 66'],
+['wall','성벽은 어떻게 쌓이나요?','다 읽은 책은 벽돌이 <b>진하게</b> 칠해지고, 읽는 중인 책은 읽은 만큼 옅게 차오릅니다. 구약은 초록, 신약은 황토색입니다.','wall','벽돌 진행'],
+['share','가족과 은혜를 나누고 싶어요','아래 <b>함께</b>에서 <b>오늘의 은혜 적기</b>를 누르세요. 가족이 오늘 읽었는지도 볼 수 있습니다.','share','나눔 글 함께'],
+/* 여기부터 더 알고 싶을 때 */
+['gold','마음에 닿는 구절을 간직하고 싶어요','구절을 <b>손가락으로 꾹 누르고 잠시 기다리세요</b>. 황금 상자가 생기고 <b>내 기록</b>의 나의 구절에 담깁니다. 한 번 더 꾹 누르면 풀립니다. 형광펜으로 그은 절도 함께 담깁니다.','gold','황금 상자 숨은 기능 나의 구절 저장'],
+['cards','말씀 카드를 만들어 보내고 싶어요','아래 <b>내 기록</b>의 나의 구절에서 <b>카드 만들기</b>를 누르세요. 오른쪽 성경 이름을 누르면 그 성경에서 모은 구절만 볼 수 있습니다.','card','그림 공유 나의 구절'],
+['tools','밑줄을 긋고 메모하고 싶어요','읽기 화면 위쪽의 <b>필기</b>를 누르면 볼펜, 색연필, 형광펜과 색, 굵기가 나옵니다. 다 쓰면 <b>필기 끝</b>을 누르세요.','pen','펜 연필 형광펜 색 굵기 펜슬'],
+['erase','잘못 쓴 것을 지우고 싶어요','<b>지우개</b>로 문지르거나 <b>되돌리기</b>를 누르세요. 필기 중에 화면을 <b>두 번 톡톡</b> 하면 지우개로 바뀌고, <b>두 손가락으로 톡</b> 하면 방금 쓴 획이 지워집니다.','pen','지우개 되돌리기 취소 모두 지우기'],
+['flip','필기 중에 책장이 안 넘어가요','<b>필기 끝</b>을 누르면 손가락으로 넘길 수 있습니다. 펜슬로 한 번 쓴 뒤에는 필기는 펜슬로, 넘기기는 손가락으로 합니다.','','넘기기 쪽 펜슬'],
+['zoom','동산을 크게 보고 싶어요','아래 <b>동산</b>에서 그림을 <b>두 손가락으로 벌리세요</b>. 밀어서 옮길 수 있고, <b>전체 보기</b>를 누르면 돌아옵니다.','','확대 스티커'],
+['menu','다른 화면으로 가고 싶어요','아래 메뉴를 누르거나 화면을 <b>좌우로 미세요</b>. 오른쪽 위 <b>더보기</b>에는 사용법과 시작 안내가 있습니다.','menu','메뉴 이동 밀기 더보기']];
+let mBuilt=false,stI=0,stT;
+function stShow(i,auto){const s=STEPS[stI=i],b=$('#mst');clearTimeout(stT);b.querySelectorAll('.sb button').forEach((e,k)=>{e.classList.toggle('on',k===i);e.setAttribute('aria-pressed',k===i)});
+b.querySelector('.sc').innerHTML=`<b>${i+1}. ${s[0]}</b><span>${s[1]}</span>`;b.querySelector('.sp').innerHTML=s[2].map((n,k)=>`<img src="howto/v4/${n}.jpg" alt="${k?'':s[0]}"${k?' class="aft"':''}>`).join('')+`<i style="left:${s[3]}%;top:${s[4]}%"></i>`;
+if(auto&&i<2&&!matchMedia('(prefers-reduced-motion:reduce)').matches)stT=setTimeout(()=>{if($('#manual').classList.contains('on'))stShow(i+1,true)},5000)}
+function buildManual(){if(mBuilt)return;mBuilt=true;
+const q=m=>`<details id="m-${m[0]}" data-w="${m[4]}"><summary>${m[1]}</summary><div><p>${m[2]}</p>${m[3]?`<img src="howto/v4/${m[3]}.jpg" alt="" loading="lazy">`:''}</div></details>`,cutAt=MAN.findIndex(m=>m[0]==='gold');
+$('#mbody').innerHTML=`<div id="mst"><div class="sb">${STEPS.map((_,i)=>`<button data-st="${i}" aria-label="${i+1}번째 걸음">${i+1}</button>`).join('')}</div><div class="sc" aria-live="polite"></div><button class="sp" aria-label="다음 걸음 보기"></button></div>
+<h3>무엇을 하고 싶으세요?</h3><input id="mq" type="search" placeholder="찾기: 글자, 지우개" aria-label="사용법 찾기" autocomplete="off"><div class="mg"><h4>자주 찾는 것</h4>${MAN.slice(0,cutAt).map(q).join('')}</div><div class="mg"><h4>더 알고 싶을 때</h4>${MAN.slice(cutAt).map(q).join('')}</div><p id="mno" hidden>찾는 말이 없습니다. 다른 말로 찾아 보세요.</p>`;
+$('#mst').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)stShow(+b.dataset.st);else if(e.target.closest('.sp'))stShow((stI+1)%3)});
+$('#mq').addEventListener('input',e=>{const v=e.target.value.replace(/\s/g,'');let n=0;$$('#mbody details').forEach(d=>{const ok=!v||(d.textContent+d.dataset.w).replace(/\s/g,'').includes(v);d.hidden=!ok;n+=ok});$$('#mbody .mg').forEach(g=>g.hidden=!g.querySelector('details:not([hidden])'));$('#mst').hidden=!!v;$('#mno').hidden=n>0})}
+function openManual(k){buildManual();$('#manual').classList.add('on');document.body.style.overflow='hidden';const q=$('#mq');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}
+$$('#mbody details').forEach(d=>d.open=d.id==='m-'+k);if(k&&$('#m-'+k)){stShow(0);$('#m-'+k).scrollIntoView({block:'center'})}else{$('#mbody').scrollTop=0;stShow(0,true)}}
 
 window.edenBusy=()=>{const f=document.getElementById('fam');return !!(window.__fxRun||document.querySelector('#fx.on,#pfx.on,#smodal.on,#reader.on,#manual.on,#guide.on,#gate,#wst,#bootc,#done.on,#notem.on,#osm,#icontip')||document.body.classList.contains('wrev')||(f&&f.classList.contains('on')))};
 function checkTip(){try{if(!S.resolved||!S.guided)return;if(edenBusy()){clearTimeout(checkTip.t);checkTip.t=setTimeout(checkTip,1500);return}const w=Math.floor((S.dd||[]).length/7);if(w<1||w<=(S.tipW||0))return;
- const keys=MAN.map(m=>m[0]);if(!Array.isArray(S.tipBag)||!S.tipBag.length){const a=keys.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[a.length-1]===S.tipLast&&a.length>1)[a[0],a[a.length-1]]=[a[a.length-1],a[0]];S.tipBag=a}
+ const keys=MAN.map(m=>m[0]);if(Array.isArray(S.tipBag))S.tipBag=S.tipBag.filter(k=>keys.includes(k));if(!Array.isArray(S.tipBag)||!S.tipBag.length){const a=keys.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[a.length-1]===S.tipLast&&a.length>1)[a[0],a[a.length-1]]=[a[a.length-1],a[0]];S.tipBag=a}
  if(!S.tipGold){S.tipGold=1;if(!S.tipBag.includes('gold'))S.tipBag.push('gold')}const k=S.tipBag.pop();S.tipLast=k;S.tipW=w;save();buildManual();const sec=$('#m-'+k);if(!sec)return;
  let t=$('#tipw');if(!t){t=document.createElement('div');t.id='tipw';document.body.appendChild(t)}
  t.innerHTML='<div class="tipc"><div class="tiph">💡 이번 주 사용법 한 가지 <small>'+w+'주차 분량을 마쳤어요</small></div><div class="tipb"></div><div class="tipf"><button class="btn" data-tall>사용법 전체 보기</button><button class="btn mini ystory" data-tx>확인</button></div></div>';
- const c=sec.cloneNode(true);c.removeAttribute('id');t.querySelector('.tipb').appendChild(c);t.classList.add('on');
+ const c=sec.cloneNode(true);c.removeAttribute('id');c.open=true;c.hidden=false;t.querySelector('.tipb').appendChild(c);t.classList.add('on');
  t.onclick=e=>{if(e.target===t||e.target.closest('[data-tx]'))t.classList.remove('on');if(e.target.closest('[data-tall]')){t.classList.remove('on');openManual(k)}}}catch(e){}}
-function closeManual(){$('#manual').classList.remove('on');document.body.style.overflow=''}
+function closeManual(){clearTimeout(stT);$('#manual').classList.remove('on');document.body.style.overflow=''}
 $('#howto2').addEventListener('click',()=>openManual());$('#mclose').addEventListener('click',closeManual);
-$('#manual').addEventListener('click',e=>{if(e.target.id==='manual')closeManual();const t=e.target.closest('[data-mt]');if(t)$('#m-'+t.dataset.mt).scrollIntoView({behavior:'smooth',block:'start'})});
+$('#manual').addEventListener('click',e=>{if(e.target.id==='manual')closeManual()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#manual').classList.contains('on'))closeManual()});
 $('#resolve').addEventListener('click',()=>{if(S.resolved)return;try{window.TREASURE&&TREASURE($('#resolve'))}catch(e){}S.resolved=true;S.resolvedAt=ymd(new Date());S.vi=0;save();const b=$('#burst');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
 $('#gsvg').classList.remove('gray');$('#veil').classList.add('off');
@@ -2514,6 +2516,55 @@ const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.i
 new MutationObserver(() => { const on = rd.classList.contains('on'); if (!on && rd.dataset.was) { rd.dataset.was = ''; if (tab === 'today') renderGarden(); } if (on) rd.dataset.was = 1; }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const close0 = closeReader; closeReader = function () { reward(); close0(); };
 for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
+/* 처음 쓰는 분께만, 그 순간이 왔을 때 한 가지씩 비추어 알려 준다. S.co = 본 안내의 번호, S.coOff = 그만 보기.
+   첫 안내는 아직 하루도 읽지 않은 사람에게만 나오고, 나머지는 앞의 안내를 본 사람에게만 나온다. 이미 읽던 분께는 나오지 않는다. */
+const seen = (n) => (S.co || []).includes(n), inRd = () => rd.classList.contains('on');
+/* 화면 안에 온전히 보이는 첫 번째 것 */
+const vis = (q) => $$(q).find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; });
+const COACH = [
+  { n: 1, t: '여기서 시작해요', s: '누르면 오늘 읽을 말씀이 펼쳐집니다.', el: () => !S.dd.length && tab === 'today' && VD == null && !inRd() && vis('#ugo:not(.wait):not(:disabled)') },
+  { n: 2, t: '읽은 절에 체크해요', s: '동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
+  { n: 3, t: '마칠 때는 여기를 눌러요', s: '읽은 곳을 저장하고 나갑니다. 다음에 이어서 읽습니다.', el: () => seen(2) && !S.dd.length && ckN() && inRd() && vis('#uread') },
+  { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && tab === 'garden' && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
+  { n: 5, t: '마음에 닿는 구절은 꾹', s: '손가락으로 꾹 누르고 있으면 황금 상자에 담겨 내 기록에 모입니다.', el: () => seen(2) && S.dd.length && !(S.gold || []).length && inRd() && vis('#book .v') },
+];
+const coach = mk('<div id="ucoach" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="uct" hidden><i></i><div class="cb"><b id="uct"></b><p></p><div><button data-off>그만 보기</button><button data-ok>알겠어요</button></div></div></div>');
+document.body.append(coach);
+let now = null, aim = null, calm = 0;
+const busy1 = window.edenBusy;
+window.edenBusy = () => !!now || busy1();
+function coachAt() {
+  const r = aim.getBoundingClientRect(), pad = 7, h = coach.firstChild.style, b = coach.lastChild;
+  h.left = `${r.left - pad}px`; h.top = `${r.top - pad}px`; h.width = `${r.width + pad * 2}px`; h.height = `${r.height + pad * 2}px`;
+  const below = r.bottom + 20 + b.offsetHeight < innerHeight - 12;
+  b.style.top = `${below ? r.bottom + 20 : Math.max(12, r.top - 20 - b.offsetHeight)}px`;
+  b.style.left = `${Math.max(16, Math.min(innerWidth - b.offsetWidth - 16, r.left + r.width / 2 - b.offsetWidth / 2))}px`;
+}
+function coachOff(all) {
+  if (!now) return;
+  S.co = [...(S.co || []), now.n]; if (all) S.coOff = 1;
+  now = aim = null; calm = 0; coach.hidden = true; saveNow();
+}
+/* 다른 창이나 효과가 떠 있거나 필기 중이면 기다린다 */
+const other = () => window.__fxRun || document.body.classList.contains('wrev') || (inRd() && rd.dataset.tool && rd.dataset.tool !== 'hand')
+  || document.querySelector(':is(#fx,#pfx,#smodal,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#sets,#story,#mybook,#ubye,#tipw,#warn).on,#gate,#wst,#bootc,#osm,#icontip');
+setInterval(() => {
+  if (now) { if (!aim.isConnected || !aim.getBoundingClientRect().width) { now = aim = null; coach.hidden = true; } else coachAt(); return; }
+  if (S.coOff || !S.resolved || !S.guided || document.hidden || cube) { calm = 0; return; }
+  if (seen(1) ? COACH.every((c) => seen(c.n)) : S.dd.length) return;
+  const c = !other() && COACH.find((x) => !seen(x.n) && x.el());
+  if (!c) { calm = 0; return; }
+  if (++calm < 3) return; /* 화면이 자리를 잡고 1초쯤 뒤에 */
+  now = c; aim = c.el();
+  coach.querySelector('b').textContent = c.t; coach.querySelector('p').textContent = c.s;
+  coach.hidden = false; coachAt(); coach.focus({ preventScroll: true });
+}, 400);
+coach.addEventListener('click', (e) => {
+  const r = coach.firstChild.getBoundingClientRect(), inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+  const hit = now && now.n < 4 && inside && !e.target.closest('.cb') && aim; /* 비춘 단추를 바로 누르면 그대로 눌린다 */
+  coachOff(!!e.target.closest('[data-off]')); if (hit) hit.click();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && now) { e.stopPropagation(); coachOff(); } }, true);
 document.body.dataset.tab = tab;
 queueMicrotask(() => setTab('today'));
 }
@@ -3501,4 +3552,33 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 @media(min-width:641px){#uday .d1 .dt span{font-size:15px}#uday .d1 .dt h2{font-size:27px}}
 /* 요일 줄 위의 흐린 안내 한 줄. 있던 여백 안에 넣어 화면 높이를 거의 늘리지 않는다 */
 #uweek .wkn{margin:-6px 0 -4px;font-size:12px;line-height:16px;color:var(--mute);opacity:.75;text-align:center;white-space:nowrap}
+
+/* 사용법: 위는 움직이는 세 걸음, 아래는 질문 목록 */
+#manual .msheet{grid-template-rows:auto 1fr;background:light-dark(#fff,#16241b);color:var(--ink)}
+#manual .mhead{border-color:var(--line)}#manual .mhead h2,#manual h3{color:var(--ink)}#manual .mx{background:light-dark(#e6efe2,#22382a);color:var(--ink)}
+#manual .mbody{padding:14px 18px 34px}#manual h3{font-size:22px;margin:26px 0 12px}
+#manual h4,.tipb h4{margin:18px 0 2px;font-size:14px;font-weight:400;color:var(--mute)}
+#mst .sb{display:flex;gap:8px}#mst .sb button{flex:1;height:44px;border:0;background:none;color:var(--mute);font-size:0;display:grid;align-items:center}
+#mst .sb button::before{content:"";height:5px;border-radius:5px;background:var(--line)}#mst .sb .on::before{background:var(--gold)}
+#mst .sc{min-height:88px}#mst .sc b{display:block;font:700 23px/1.3 "Gowun Batang",serif}#mst .sc span{display:block;margin:5px 0 12px;font-size:16px;line-height:1.5}
+#mst .sp{position:relative;display:block;width:100%;max-width:460px;margin:auto;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;aspect-ratio:390/300;background:#fbf7ec}
+#mst .sp img{position:absolute;inset:0;width:100%;height:100%;display:block}#mst .aft{animation:mAft .01s 2.2s both}@keyframes mAft{from{opacity:0}to{opacity:1}}
+#mst .sp i{position:absolute;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(237,166,58,.22);border:3px solid #fff;box-shadow:0 0 0 2px #e08d12;animation:mTap 1.4s ease-in-out infinite}@keyframes mTap{0%,100%{transform:scale(1.2)}50%{transform:scale(.78)}}
+#mq{width:100%;height:48px;padding:0 18px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:inherit;font:16px "Gowun Dodum",sans-serif}
+#manual details{border-bottom:1px solid var(--line)}#manual summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;font-size:17px;line-height:1.35;cursor:pointer;word-break:keep-all}
+#manual summary::-webkit-details-marker,.tipb summary::-webkit-details-marker{display:none}#manual summary::after{content:"+";flex:none;font-size:24px;color:var(--mute)}#manual [open]>summary::after{content:"−"}
+#manual details p,.tipb p{margin:0 0 12px;font-size:16px;line-height:1.6;word-break:keep-all}#manual details img,.tipb img{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 16px;border-radius:14px;border:1px solid light-dark(#dfe7dc,#2c4233)}
+.tipb summary{list-style:none;pointer-events:none;font:700 20px/1.35 "Gowun Batang",serif;margin:8px 0 10px;word-break:keep-all}
+#manual [hidden]{display:none!important}#mno{padding:20px 0;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){#mst .sp i,#mst .aft{animation:none}}
+
+#mst .sc{min-height:112px;word-break:keep-all}@media(min-width:641px){#mst .sc{min-height:80px}}
+#tipw .tipc{background:light-dark(#fff,#16241b);color:var(--ink)}#tipw .tiph small{color:var(--mute)}
+/* 처음 쓰는 분께 한 가지씩 비추는 안내 */
+#ucoach{position:fixed;inset:0;z-index:95;overflow:hidden;touch-action:none}#ucoach:focus{outline:none}#ucoach[hidden]{display:none}
+#ucoach>i{position:absolute;border-radius:20px;border:2.5px solid #ffd66e;box-shadow:0 0 0 200vmax rgba(5,16,10,.72),0 0 22px 4px rgba(255,214,110,.6)}
+#ucoach .cb{position:absolute;width:min(330px,calc(100vw - 32px));padding:18px 20px 14px;border-radius:20px;background:light-dark(#fff,#22382a);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+#ucoach b{font:700 20px/1.3 "Gowun Batang",serif}#ucoach p{margin:6px 0 12px;font-size:16px;line-height:1.55;word-break:keep-all}
+#ucoach .cb div{display:flex;justify-content:space-between;align-items:center}#ucoach button{min-height:44px;border:0;border-radius:999px;font:16px "Gowun Dodum",sans-serif;background:none;color:var(--mute);padding:0 4px}
+#ucoach [data-ok]{background:#2f7d4a;color:#fff;padding:0 22px;font-weight:700}
 </style>
