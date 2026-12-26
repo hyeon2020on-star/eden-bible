@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226163536';
+(function(){const APP_VER=window.APP_VER='20261226164211';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2306,14 +2306,25 @@ function partsOf(day) {
   });
 }
 const LOCK = ic('<path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path class="kh" d="M12 14.6v2.8"/>');
+/* 다음 분량이 열리는 밤 10시까지 남은 시간. 하루가 넘으면 날수를 앞에 붙이고 초는 뺀다 */
+function leftTxt(until) {
+  const s = Math.max(0, Math.ceil((until - NOWD()) / 1000)), d = Math.floor(s / 86400), two = (n) => String(n).padStart(2, '0');
+  const hm = `${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}`;
+  return d ? `${d}일 ${hm}` : `${hm}:${two(s % 60)}`;
+}
+setInterval(() => {
+  const e = $('#uleft');
+  if (!e || document.hidden) return;
+  if (NOWD() >= +e.dataset.t) { paintDay(); fitDay(); paintWeek(); } else e.textContent = leftTxt(+e.dataset.t);
+}, 1000);
 function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
-  const go = wait ? `${LOCK}<span>${whenTxt(wait.until).replace(/ (\S+)$/, '<br>$1')} 열림</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
-  $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
-      <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
+  $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(u.sub)}</span><h2>${esc(u.title)}</h2></div>
+      <button id="ugo" class="${wait ? 'wait' : ''}" ${wait ? `aria-label="${whenTxt(wait.until)}에 열립니다"` : ''} ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
     ${lock ? `<div class="veil0"></div>` : ''}
@@ -3481,6 +3492,11 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 .today.tlock #uday .d1 :is(h2,span){position:relative;z-index:2;color:#fff}
 .today.tlock #uday #ugo{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:4px 18px 4px 14px;background:rgba(18,27,21,.9);border:1.5px solid rgba(255,255,255,.45);color:#fff;opacity:1}.today.tlock #ugo svg{width:26px;height:26px}.today.tlock #uday #ugo span{font:inherit;opacity:1}
 .today.tlock #uday [data-mv]{z-index:2;color:#fff}
-#ugo.wait{display:inline-flex;align-items:center;justify-content:center;gap:5px}#ugo.wait svg{width:18px;height:18px;flex:none}#uday #ugo.wait span{color:inherit;font:inherit;line-height:inherit}
-@media(max-width:340px){#uday .d1{column-gap:4px}#uday .d1 #ugo.wait{padding:4px 7px;gap:2px}#uday #ugo.wait svg{width:14px;height:14px}}
+/* 하루 판 머리: 몇 주차 무슨 요일은 작게 위에, 며칠째는 크게 아래에, 왼쪽 선을 맞춘 한 묶음 */
+#uday .d1 .dt{min-width:0;display:grid;gap:2px}
+#uday .d1 .dt span{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#uday .d1 .dt h2{font-size:25px;line-height:1.1}
+/* 아직 열리지 않은 날: 자물쇠와 밤 10시까지 남은 시간 */
+#uday .d1 #ugo.wait{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:4px 16px 4px 13px;font-size:18px}
+#uday #ugo.wait svg{width:20px;height:20px;flex:none}#uday #ugo.wait span{font:inherit;font-variant-numeric:tabular-nums;color:inherit;opacity:1;white-space:nowrap}
+@media(min-width:641px){#uday .d1 .dt span{font-size:15px}#uday .d1 .dt h2{font-size:27px}}
 </style>
