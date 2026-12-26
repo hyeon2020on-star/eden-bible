@@ -17,8 +17,10 @@ document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.ma
 const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
 sec.append(mk('<div id="uday"></div>'));
 put('today', sec, mk('<section id="uweek" aria-label="이번 주 읽기"></section>'), mk('<button class="uline" id="ufam" hidden></button>'));
-put('garden', mk('<h2 class="uh">나의 동산<small>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다. 흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</small></h2>'), $('.treasure'), $('#wall'));
-put('mine', mk('<h2 class="uh">내 기록</h2>'), $('.pcard'), $('#myList').closest('.card'));
+put('garden', mk('<h2 class="uh">나의 동산<small>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다. 흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</small></h2>'), $('.treasure'));
+put('mine', mk('<h2 class="uh">내 기록</h2>'), $('.pcard'), $('#myList').closest('.card'), $('#wall'));
+$('#wall').prepend(mk('<div id="whd"><div></div><div id="wring"></div></div>'));
+$('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
 $('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
 const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
@@ -75,6 +77,8 @@ function paintWeek() {
   $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><div class="wd7">${h}</div>`;
 }
 function paintLines() {
+  const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
+  if (ring) $('#wring').replaceChildren(ring);
   $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b> / 1,189장<br>읽은 날 ${S.dd.length} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
   const fr = $$('#famList .fr'), f = $('#ufam');
   f.hidden = !fr.length;

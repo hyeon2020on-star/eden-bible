@@ -160,4 +160,9 @@ body.ui #done #doneLk.enc~#nextCh{border:1.5px solid #2f7d4a;color:#1f4d2b!impor
   body.ui .pcard h3,body.ui .pcard .btn{grid-column:1/-1;justify-self:stretch}
   body.ui .pcard #ameta{text-align:left!important;font-size:16px;line-height:1.7}
 }
+/* 말씀 성벽: 설명은 왼쪽, 그래프는 오른쪽 */
+#whd{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:12px}#whd p{margin:4px 0 0;word-break:keep-all}
+body.ui #wallBody .gwl{display:flex;flex-direction:row;gap:18px;font-size:15px}
+body.ui #wring .wdn{width:108px;height:108px;margin:0}
+@media(min-width:641px){body.ui[data-tab=mine] main>.wall{grid-column:1/-1}}
 @media(max-width:380px){body.ui .pcard{column-gap:14px}body.ui .pcard .dbox.big{width:108px;height:108px}body.ui .pcard #ameta{font-size:15px;white-space:nowrap}}
