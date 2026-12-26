@@ -23,7 +23,7 @@ body.ui[data-tab=mine] main>:not([data-t=mine]),body.ui[data-tab=share] main>:no
 #utabs button.on svg{fill:color-mix(in srgb,var(--leaf) 18%,transparent);stroke-width:2.2}
 
 /* 동산 그림 */
-body.ui[data-tab=today]:not(.intro) #hero{height:clamp(120px,21vh,260px);min-height:0;cursor:pointer;transition:none}
+body.ui[data-tab=today]:not(.intro) #hero{height:clamp(200px,37vh,340px);min-height:0;cursor:pointer;transition:none}
 body.ui[data-tab=garden]:not(.intro) #hero{transition:none}
 body.ui[data-tab=today]:not(.intro) :is(#vow,#gpop){display:none}
 body.ui[data-tab=today]:not(.intro) #gsvg *{pointer-events:none}
@@ -129,7 +129,7 @@ body.ui .pchips,body.ui .pchips i.done::before{visibility:hidden} /* 위의 성�
 body.ui #tools [data-tool]{order:-2}body.ui #tools #undo{order:-1}
 @media(max-width:640px){#uday .pg{gap:10px}#uday .ps button{gap:10px;font-size:18px;min-height:54px}#uday .ps b{display:block;white-space:normal;word-break:keep-all;margin:0}#uring{width:118px;height:118px}#uring small{font-size:13px}#uring b{font-size:23px}body.ui .navc #pno{display:none}body.ui #reader.wr .rbar .t{color:transparent}}
 @media(max-width:400px){body.ui .nav>.ib span{display:none}}
-@media(min-width:641px) and (max-width:900px){body.ui main{gap:18px;padding-top:20px}body.ui[data-tab=today]:not(.intro) #hero{height:min(34vh,400px)}}
+@media(min-width:641px) and (max-width:900px){body.ui main{gap:18px;padding-top:20px}body.ui[data-tab=today]:not(.intro) #hero{height:min(46vh,600px)}}
 
 /* 가로 패드·컴퓨터: 메뉴는 왼쪽, 오늘 화면은 동산과 카드를 나란히 */
 @media(min-width:901px){
@@ -137,9 +137,9 @@ body.ui #tools [data-tool]{order:-2}body.ui #tools #undo{order:-1}
   #utabs{inset:0 auto 0 0;width:var(--railw);grid-template-columns:1fr;align-content:center;gap:10px;border:0;border-right:1px solid var(--line);padding:0}
   #utabs button{height:84px;font-size:16px}#utabs svg{width:28px;height:28px}
   #utop{padding-inline:28px}
-  body.ui[data-tab=today]:not(.intro) #utop{margin-left:44vw}
-  body.ui[data-tab=today]:not(.intro) #hero{position:fixed;left:var(--railw);top:0;bottom:0;width:44vw;height:auto}
-  body.ui[data-tab=today]:not(.intro) main{margin-left:44vw;max-width:none;padding:8px 28px 28px}
+  body.ui[data-tab=today]:not(.intro) #utop{margin-left:52vw}
+  body.ui[data-tab=today]:not(.intro) #hero{position:fixed;left:var(--railw);top:0;bottom:0;width:52vw;height:auto}
+  body.ui[data-tab=today]:not(.intro) main{margin-left:52vw;max-width:none;padding:8px 28px 28px}
   body.ui[data-tab=today] main>*{max-width:620px;width:100%;justify-self:center}
   body.ui[data-tab=garden] main,body.ui[data-tab=mine] main,body.ui[data-tab=share] main{max-width:820px}
   body.ui #count{left:16px;bottom:16px;font-size:17px}
@@ -163,7 +163,33 @@ body.ui #done #doneLk.enc~#nextCh{border:1.5px solid #2f7d4a;color:#1f4d2b!impor
 /* 말씀 성벽: 설명은 왼쪽, 그래프는 오른쪽 */
 #whd{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:12px}#whd p{margin:4px 0 0;word-break:keep-all}
 body.ui #wallMeta{display:none} /* 목사님 요청으로 숨김. 앱이 글을 채우는 자리라 요소는 남긴다. */
-body.ui #wallBody .gwl{display:flex;flex-direction:row;gap:18px;font-size:15px}
-body.ui #wring .wdn{width:108px;height:108px;margin:0}
+body.ui #wallBody .wtop{display:none}
+body.ui #wring .wdn{width:84px;height:84px;margin:0}body.ui #wring .wdn b{font-size:16px;line-height:1.15}body.ui #wring .wdn small{font-size:11px}
 @media(min-width:641px){body.ui[data-tab=mine] main>.wall{grid-column:1/-1}}
 @media(max-width:380px){body.ui .pcard{column-gap:14px}body.ui .pcard .dbox.big{width:108px;height:108px}body.ui .pcard #ameta{font-size:15px;white-space:nowrap}}
+
+/* 오늘 카드 줄임: 제목과 읽기 단추를 한 줄에, 본문 세 줄 옆에 그래프 */
+body.ui .today{padding:12px 16px!important}
+#uday{gap:8px}
+#uday .d1{flex-wrap:nowrap;align-items:center;gap:8px}#uday .d1 h2{font-size:25px;white-space:nowrap}#uday .d1 span{font-size:15px;white-space:nowrap}
+#uday #ugo{margin-left:auto;min-height:44px;padding:4px 20px;border-radius:999px;font-size:18px;white-space:nowrap}#uday #ugo.wait{font-size:15px;padding:4px 14px}
+#uday .pg{padding-top:6px;gap:12px}
+#uday .ps{gap:0}#uday .ps button{grid-template-columns:22px auto 1fr;gap:9px;min-height:30px;padding:0;font-size:17px}#uday .ps b{display:block;margin:0;white-space:nowrap}#uday .ps em{font-size:14px}
+#uday .ps i{width:20px;height:20px}#uday .ps i::after{width:12px;height:12px}#uday .ps .ok i::after{font-size:12px}
+#uday #uring{width:90px;height:90px}#uday #uring small{font-size:12px}#uday #uring b{font-size:19px}
+#uday #uback{min-height:36px;font-size:15px}
+@media(min-width:641px){#uday .ps button{font-size:19px}#uday .ps em{font-size:16px}#uday .d1 h2{font-size:28px}#uday .d1 span{font-size:17px}}
+@media(max-width:380px){#uday .d1 h2{font-size:23px}#uday .d1 span{font-size:14px}#uday #ugo{padding:4px 14px;font-size:17px}#uday .ps button{font-size:15px;gap:7px}#uday .ps em{font-size:13px}#uday #uring{width:80px;height:80px}#uday .pg{gap:4px}}
+
+/* 이야기 책: 열린 장과 펼치기 단추는 오른쪽 */
+body.ui .treasure{grid-template-columns:1fr auto;align-items:center;gap:10px 16px}
+#sopen{justify-self:end;font-size:16px;font-weight:700;color:var(--leaf);white-space:nowrap}
+body.ui .treasure .btn{white-space:nowrap}
+body.ui #famList .fd{font-size:15px}
+body.ui .treasure p{word-break:keep-all}
+@media(max-width:400px){#uday .ps button{font-size:16px}#uday .ps em{font-size:13px}}
+@media(max-width:380px){#uday .ps button{font-size:15px}}
+/* 성벽 그래프 높이 = 왼쪽 글 높이 */
+#whd h3{line-height:1.2;margin:0}
+@media(max-width:640px){body.ui #wring .wdn{width:75px;height:75px}}
+@media(min-width:641px){body.ui #whd h3{font-size:24px}body.ui #whd p{font-size:17px;margin-top:8px}body.ui #wring .wdn{width:64px;height:64px}body.ui #wring .wdn b{font-size:14px}}

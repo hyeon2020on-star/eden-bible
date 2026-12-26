@@ -22,6 +22,7 @@ put('mine', mk('<h2 class="uh">내 기록</h2>'), $('.pcard'), $('#myList').clos
 $('#wall').prepend(mk('<div id="whd"><div></div><div id="wring"></div></div>'));
 $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
+$('.treasure h3').after(mk('<span id="sopen"></span>'));
 $('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
 const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
 document.body.append(menu);
@@ -56,15 +57,13 @@ function partsOf(day) {
 function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
-  const next = ps.find((x) => x.got < x.all);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
-  const [go, sub] = wait ? [`${whenTxt(wait.until)}에 열려요`, wait.why === 'max' ? '오늘은 2일치를 다 읽었습니다' : '오늘 말씀을 마쳤습니다'] : lock ? ['아직 열리지 않았어요', '앞의 분량을 먼저 마치면 열립니다']
-    : got === all ? ['다시 읽기', ''] : got ? ['이어서 읽기', `${next.name}부터 · 오늘 남은 ${all - got}절`] : ['읽기 시작', ''];
+  const go = wait ? `${whenTxt(wait.until)} 열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
-  $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span></div>
-    <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><span><b>${esc(x.name).replace(/(\S+)$/, '<u>$1</u>')}</b> <em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got} / ${x.all}절` : `${x.all}절`}</em></span></button>`).join('')}</div>
+  $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
+      <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
+    <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
-    <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}${sub ? `<small>${esc(sub)}</small>` : ''}</button>
     ${other ? `<button id="uback">오늘 분량으로 돌아가기</button>` : U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }
 function paintWeek() {
@@ -77,6 +76,10 @@ function paintWeek() {
   $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><div class="wd7">${h}</div>`;
 }
 function paintLines() {
+  $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';
+  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`;
+  /* 가족 줄은 "19일, 다 읽은 성경 15권"으로 짧게 */
+  $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
   const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
   if (ring) $('#wring').replaceChildren(ring);
   $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b> / 1,189장<br>읽은 날 ${S.dd.length} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
