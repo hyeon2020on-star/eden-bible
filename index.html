@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226164211';
+(function(){const APP_VER=window.APP_VER='20261226164854';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2338,7 +2338,7 @@ function paintWeek() {
     const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? 'td' : 'lk', i === c ? 'sel' : ''].join(' ');
     h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : i === t ? '오늘' : '잠김'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
   }
-  $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><div class="wd7">${h}</div>`;
+  $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><p class="wkn">읽기표 특성상 주간표시가 월요일부터 시작됩니다</p><div class="wd7">${h}</div>`;
 }
 function paintLines() {
   $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';
@@ -3499,4 +3499,6 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 #uday .d1 #ugo.wait{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:4px 16px 4px 13px;font-size:18px}
 #uday #ugo.wait svg{width:20px;height:20px;flex:none}#uday #ugo.wait span{font:inherit;font-variant-numeric:tabular-nums;color:inherit;opacity:1;white-space:nowrap}
 @media(min-width:641px){#uday .d1 .dt span{font-size:15px}#uday .d1 .dt h2{font-size:27px}}
+/* 요일 줄 위의 흐린 안내 한 줄. 있던 여백 안에 넣어 화면 높이를 거의 늘리지 않는다 */
+#uweek .wkn{margin:-6px 0 -4px;font-size:12px;line-height:16px;color:var(--mute);opacity:.75;text-align:center;white-space:nowrap}
 </style>

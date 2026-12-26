@@ -246,7 +246,7 @@ function paintWeek() {
     const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? 'td' : 'lk', i === c ? 'sel' : ''].join(' ');
     h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : i === t ? '오늘' : '잠김'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
   }
-  $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><div class="wd7">${h}</div>`;
+  $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><p class="wkn">읽기표 특성상 주간표시가 월요일부터 시작됩니다</p><div class="wd7">${h}</div>`;
 }
 function paintLines() {
   $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';

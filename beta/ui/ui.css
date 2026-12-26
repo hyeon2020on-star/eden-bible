@@ -503,3 +503,5 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 #uday .d1 #ugo.wait{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:4px 16px 4px 13px;font-size:18px}
 #uday #ugo.wait svg{width:20px;height:20px;flex:none}#uday #ugo.wait span{font:inherit;font-variant-numeric:tabular-nums;color:inherit;opacity:1;white-space:nowrap}
 @media(min-width:641px){#uday .d1 .dt span{font-size:15px}#uday .d1 .dt h2{font-size:27px}}
+/* 요일 줄 위의 흐린 안내 한 줄. 있던 여백 안에 넣어 화면 높이를 거의 늘리지 않는다 */
+#uweek .wkn{margin:-6px 0 -4px;font-size:12px;line-height:16px;color:var(--mute);opacity:.75;text-align:center;white-space:nowrap}
