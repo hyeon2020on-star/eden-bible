@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226162027';
+(function(){const APP_VER=window.APP_VER='20261226162211';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -3444,4 +3444,13 @@ body.ui .today{padding-inline:26px!important}
   #uweek .wh{min-height:0;margin:0}#uweek .wh button{min-height:34px}#uweek .wd7{margin-top:2px}#uweek .wd7 button{min-height:48px;padding:3px 0}
   body.ui #ufam{padding:7px 14px;min-height:0}#ufam span{display:none}
 }
+/* 오늘 읽을 하루 판에서 사방으로 은은하게 퍼지는 금빛. 지난 날과 앞날의 판에는 넣지 않는다 */
+body.ui .today:not(.tpast):not(.tlock){box-shadow:0 0 0 1.5px rgba(255,214,110,.55),0 0 16px 2px rgba(255,205,90,.38)}
+body.ui .today:not(.tpast):not(.tlock)::before,body.ui .today:not(.tpast):not(.tlock)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+body.ui .today:not(.tpast):not(.tlock)::before{box-shadow:0 0 34px 9px rgba(255,205,90,.6);animation:dayGlow 3.6s ease-in-out infinite}
+body.ui .today:not(.tpast):not(.tlock)::after{box-shadow:0 0 34px 0 rgba(255,222,140,.75);animation:dayWave 3.6s ease-out infinite}
+@keyframes dayGlow{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes dayWave{0%{transform:none;opacity:0}25%{opacity:.7}100%{transform:scale(1.06,1.14);opacity:0}}
+@media(prefers-reduced-motion:reduce){body.ui .today::before,body.ui .today::after{animation:none!important}body.ui .today::after{display:none}}
+body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 </style>
