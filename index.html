@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226043158';
+(function(){const APP_VER=window.APP_VER='20261226043900';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -287,7 +287,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <div class="navc"><div class="nl"><div class="quick" id="fsSamp"><button class="qs" data-fs="12" aria-label="작은 글자 12" title="작게 12"><i style="font-size:13px">가</i></button><input type="range" id="fsRange" min="10" max="30" step="1" aria-label="글자 크기"><button class="qs" data-fs="24" aria-label="큰 글자 24" title="크게 24"><i style="font-size:21px">가</i></button><button class="qs mid" data-fs="19" title="보통 19">보통</button></div></div><span id="prog">0 / 13절</span><div class="nr"><button class="pill" id="aa" aria-label="글자 크기와 글꼴"><b style="font-family:'Gowun Batang',serif;font-size:17px">가</b><span>글자 설정</span></button><button class="pill" id="gear" aria-label="넘김 효과와 소리"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>효과</span></button></div></div>
 <button class="ib" id="next" aria-label="다음 쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
-<div id="fontp">
+<div id="fontp"><button class="pclose" aria-label="닫기">✕</button>
 <h3>글자 크기 <b id="fsNow"></b></h3>
 <div class="fsrow"><span>숫자로 직접</span><input type="number" id="fsNum" min="10" max="30" step="1" inputmode="numeric" aria-label="글자 크기 숫자"><span>px</span></div>
 <button class="link" id="fsAuto" style="justify-self:start;color:#5b6b60">화면에 맞춘 기본 크기로</button>
@@ -295,7 +295,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 <h3>줄 간격</h3><div class="seg" id="segLh"><button data-o="tight">좁게</button><button data-o="mid">보통</button><button data-o="loose">넓게</button></div>
 <p class="hint" id="sizeInfo"></p>
 </div>
-<div id="sets">
+<div id="sets"><button class="pclose" aria-label="닫기">✕</button>
 <h3>책장 넘김 효과</h3><div class="seg" id="segFlip"><button data-f="curl">책장 넘김</button><button data-f="slide">밀어 넘기기</button><button data-f="none">끄기</button></div>
 <h3>종이 소리</h3><div class="seg" id="segSnd"><button data-s="1">켜기</button><button data-s="0">끄기</button></div><h3>소리 크기 <small id="volN" style="font-weight:400;opacity:.7"></small></h3><input type="range" id="volR" min="0" max="100" step="5" style="width:100%;accent-color:#2f6b45"><h3>소리 종류</h3><div class="seg" id="segSk" style="flex-wrap:wrap"><button data-k="1">스르륵</button><button data-k="2">펄럭</button><button data-k="3">휙</button><button data-k="4">톡</button><button data-k="5">은은</button></div>
 <h3>펜슬 화면 두 번 톡톡</h3><div class="seg" id="segDbl"><button data-o="1">지우개 전환</button><button data-o="0">끄기</button></div>
@@ -1142,46 +1142,47 @@ const POS={
  '꿀벌':[296,276,.62,0,'c'],'호랑나비':[262,246,.45,0,'c'],'흰나비':[36,200,.5,0,'c'],'무당벌레':[32,258,.5,0,'c'],'메뚜기':[160,246,.42,0,'c'],'개미':[228,291,.45,0,'c'],'반딧불이':[150,184,.5,0,'c'],'장수풍뎅이':[196,184,.5,0,'c']};
 const persp=y=>Math.max(.5,Math.min(1.35,.55+(y-180)/120*.75));
 const CATMUL={animal:2.3,flower:2,insect:1.5,water:1.7,plant:2.2,fruit:1.75,bird:1.95};
-function stickerPlace(name,i,mode){let [x,y,s0,fl,base]=POS[name];const cat=(BOOKS.find(b=>b[1]===name)||[])[2];s0*=CATMUL[cat]||1;
+let WK=1;const WTREE=new Set(['유자','살구','석류','대추야자','사과','무화과','복숭아','오디','포도','올리브','산딸기','체리','참새','꾀꼬리','부엉이','원숭이','다람쥐','장수풍뎅이']);
+function stickerPlace(name,i,mode){let [x,y,s0,fl,base]=POS[name];if(WK!==1&&!WTREE.has(name))x=+(200+(x-200)*WK).toFixed(1);const cat=(BOOKS.find(b=>b[1]===name)||[])[2];s0*=CATMUL[cat]||1;
  let s=s0,dy=0;if(base==='g'){s=s0*persp(y)}else if(base==='p'){s=s0*persp(y);dy=-9*s}else if(base==='b'){dy=0}
  const art=ART[name]?ART[name]():'';const inner=fl?`<g transform="scale(-1 1)">${art}</g>`:art;
  const cls=mode==='ghost'?'gh':'s';
  return `<g transform="translate(${x} ${(y+dy).toFixed(1)}) scale(${s.toFixed(3)})"><g class="${cls}" data-i="${i}"${mode==='ghost'?' filter="url(#ghf)"':' filter="url(#stkf)"'}>${inner}</g></g>`}
 function gardenOrder(){return BOOKS.map((b,i)=>i).sort((a,b)=>{const A=POS[BOOKS[a][1]],B=POS[BOOKS[b][1]];const la=BOOKS[a][2]==='bird'&&A[4]==='c'&&A[1]<170?0:1,lb=BOOKS[b][2]==='bird'&&B[4]==='c'&&B[1]<170?0:1;return la-lb||A[1]-B[1]})}
 
-function gardenBG(){
- const trees=[[18,166,7],[34,170,5],[58,164,6],[318,162,6],[336,166,5],[364,160,7],[390,165,5],[120,170,4],[276,168,4]];
- const tufts=[];for(let i=0;i<70;i++){const x=(i*53)%400,y=200+((i*37)%100);tufts.push(ln(`M${x} ${y}q-.6 -2 -2 -3.4M${x} ${y}q.2 -2.4 -.4 -4.4M${x} ${y}q.8 -1.8 2.2 -2.8`,i%3?'#6aae4c':'#4a8e38',.45))}
- const dots=[];for(let i=0;i<46;i++){const x=(i*71+13)%400,y=196+((i*29)%96);dots.push(c(x,y,.9+(i%3)*.3,['#fff','#f6c443','#f28fb1','#c9a2f0'][i%4],'opacity=".9"'))}
+function gardenBG(){const kw=WK,M=x=>+(200+(x-200)*kw).toFixed(1),X0=+(200-200*kw).toFixed(1),VW=+(400*kw).toFixed(1),ST=`translate(200 0) scale(${kw} 1) translate(-200 0)`,SX=M(345);
+ const trees=[[18,166,7],[34,170,5],[58,164,6],[318,162,6],[336,166,5],[364,160,7],[390,165,5],[120,170,4],[276,168,4]].map(([x,y,r])=>[M(x),y,r]);if(kw>1.05){const L=200*kw-200;for(let q=0;q<Math.round(L/22);q++){const f=(q+.5)/Math.round(L/22);trees.push([+(X0+f*L*.95).toFixed(1),162+(q*7)%10,4+(q*5)%4]);trees.push([+(400+L-f*L*.95).toFixed(1),161+(q*5)%11,4+(q*3)%4])}}
+ const tufts=[];for(let i=0;i<Math.round(70*kw);i++){const x=+(X0+((i*53)%400)*kw+(i%7)).toFixed(1),y=200+((i*37)%100);tufts.push(ln(`M${x} ${y}q-.6 -2 -2 -3.4M${x} ${y}q.2 -2.4 -.4 -4.4M${x} ${y}q.8 -1.8 2.2 -2.8`,i%3?'#6aae4c':'#4a8e38',.45))}
+ const dots=[];for(let i=0;i<Math.round(46*kw);i++){const x=+(X0+((i*71+13)%400)*kw+(i%5)).toFixed(1),y=196+((i*29)%96);dots.push(c(x,y,.9+(i%3)*.3,['#fff','#f6c443','#f28fb1','#c9a2f0'][i%4],'opacity=".9"'))}
  return `<defs>
 <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb0e6"/><stop offset=".42" stop-color="#a8daf2"/><stop offset=".62" stop-color="#fbe8c4"/></linearGradient>
-<radialGradient id="gsun" cx="345" cy="46" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff8dc"/><stop offset=".25" stop-color="#fff2c0" stop-opacity=".75"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient>
+<radialGradient id="gsun" cx="${SX}" cy="46" r="${150*Math.min(kw,1.6)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff8dc"/><stop offset=".25" stop-color="#fff2c0" stop-opacity=".75"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient>
 <radialGradient id="gglow" cx="200" cy="92" r="140" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6c8" stop-opacity=".85"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
 <linearGradient id="gmead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93cf6a"/><stop offset="1" stop-color="#4c9a3a"/></linearGradient>
 <linearGradient id="gwat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcdf0"/><stop offset="1" stop-color="#3a8fc8"/></linearGradient>
 <linearGradient id="gtrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a4228"/><stop offset=".45" stop-color="#9a6a44"/><stop offset="1" stop-color="#5a3620"/></linearGradient>
 <linearGradient id="gfar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fbfdc"/><stop offset="1" stop-color="#cfe2ec"/></linearGradient>
 ${STK_FILTER}</defs>
-<rect width="400" height="300" fill="url(#gsky)"/>
-<rect width="400" height="300" fill="url(#gsun)"/>
-<g opacity=".1" fill="#fffbe8">${[0,1,2,3,4,5].map(k=>`<path d="M345 46L${-40+k*70} 300L${-10+k*70} 300Z"/>`).join('')}</g>
-<circle cx="345" cy="46" r="20" fill="#ffe27a"/><circle cx="345" cy="46" r="15" fill="#fff0b0"/>
-<g fill="#fff">${[[66,40,1],[236,28,.8],[160,14,.6]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})" opacity=".92"><ellipse rx="30" ry="9"/><ellipse cx="12" cy="-6" rx="16" ry="10"/><ellipse cx="-12" cy="-4" rx="13" ry="8"/></g>`).join('')}</g>
-<path d="M0 166L36 138L70 152L118 112L160 144L204 126L246 148L296 108L340 140L372 124L400 136V200H0Z" fill="url(#gfar)"/>
+<rect x="${X0}" width="${VW}" height="300" fill="url(#gsky)"/>
+<rect x="${X0}" width="${VW}" height="300" fill="url(#gsun)"/>
+<g opacity=".1" fill="#fffbe8">${[0,1,2,3,4,5].map(k=>`<path d="M${SX} 46L${M(-40+k*70)} 300L${M(-10+k*70)} 300Z"/>`).join('')}</g>
+<circle cx="${SX}" cy="46" r="20" fill="#ffe27a"/><circle cx="${SX}" cy="46" r="15" fill="#fff0b0"/>
+<g fill="#fff">${[[66,40,1],[236,28,.8],[160,14,.6]].concat(kw>1.3?[[M(-60),22,.7],[M(470),30,.75]]:[]).map(([x,y,s])=>(x=M(x),0)||`<g transform="translate(${x} ${y}) scale(${s})" opacity=".92"><ellipse rx="30" ry="9"/><ellipse cx="12" cy="-6" rx="16" ry="10"/><ellipse cx="-12" cy="-4" rx="13" ry="8"/></g>`).join('')}</g>
+<g transform="${ST}"><path d="M0 166L36 138L70 152L118 112L160 144L204 126L246 148L296 108L340 140L372 124L400 136V200H0Z" fill="url(#gfar)"/>
 <path d="M118 112L128 121L122 124L114 118ZM296 108L306 118L300 121L292 115Z" fill="#fff" opacity=".85"/>
-<path d="M0 176Q50 150 110 166T230 160T330 154T400 164V220H0Z" fill="#8fbf8a" opacity=".85"/>
+<path d="M0 176Q50 150 110 166T230 160T330 154T400 164V220H0Z" fill="#8fbf8a" opacity=".85"/></g>
 ${trees.map(([x,y,r])=>c(x,y-r,r,'#4f8a46')+c(x-r*.3,y-r*1.3,r*.6,'#5f9c52')).join('')}
-<path d="M0 186Q70 162 140 176T290 170T400 176V300H0Z" fill="#a6d67e"/>
+<g transform="${ST}"><path d="M0 186Q70 162 140 176T290 170T400 176V300H0Z" fill="#a6d67e"/>
 <path d="M0 196Q100 180 200 192T400 188V300H0Z" fill="url(#gmead)"/>
-<ellipse cx="300" cy="230" rx="80" ry="14" fill="#b4e08a" opacity=".45"/><ellipse cx="90" cy="226" rx="70" ry="12" fill="#b4e08a" opacity=".4"/>
-<path d="M28 188C20 176 36 170 46 172C60 172 64 184 58 190Z" fill="#9a948a"/><path d="M36 178C40 174 48 174 52 177C46 178 42 179 36 178Z" fill="#c2bcb2"/>
-<path d="M361 257C359 243 372 235 386 235C395 236 398 246 397 257Z" fill="#9a948a"/><path d="M368 243C373 238 382 237 389 239C382 240 375 241 368 243Z" fill="#c2bcb2"/>
-<rect width="400" height="300" fill="url(#gglow)"/>
-<path d="M194 210C182 224 216 236 196 248C176 260 148 256 136 268L174 272C186 262 216 260 224 246C234 232 212 222 212 210Z" fill="url(#gwat)"/>
+<ellipse cx="300" cy="230" rx="80" ry="14" fill="#b4e08a" opacity=".45"/><ellipse cx="90" cy="226" rx="70" ry="12" fill="#b4e08a" opacity=".4"/></g>
+<g transform="translate(${M(43)-43} 0)"><path d="M28 188C20 176 36 170 46 172C60 172 64 184 58 190Z" fill="#9a948a"/><path d="M36 178C40 174 48 174 52 177C46 178 42 179 36 178Z" fill="#c2bcb2"/></g>
+<g transform="translate(${M(379)-379} 0)"><path d="M361 257C359 243 372 235 386 235C395 236 398 246 397 257Z" fill="#9a948a"/><path d="M368 243C373 238 382 237 389 239C382 240 375 241 368 243Z" fill="#c2bcb2"/></g>
+<rect x="${X0}" width="${VW}" height="300" fill="url(#gglow)"/>
+<g transform="${ST}"><path d="M194 210C182 224 216 236 196 248C176 260 148 256 136 268L174 272C186 262 216 260 224 246C234 232 212 222 212 210Z" fill="url(#gwat)"/>
 <ellipse cx="78" cy="284" rx="86" ry="22" fill="url(#gwat)"/>
 <path d="M200 226q8 -3 14 0M184 252q10 -3 18 0M40 280q14 -4 26 0M96 290q14 -4 26 0M130 278q8 -3 14 0" stroke="#fff" stroke-width=".9" fill="none" opacity=".75" stroke-linecap="round"/>
 ${[[28,288],[60,294],[150,282]].map(([x,y])=>el(x,y,5,1.8,'#4f9a3a')+p(`M${x} ${y}l4 -1.2l-1 1.6z`,'#2f7a2a')).join('')}
-${[[156,268],[162,266],[6,270],[0,276],[166,272]].map(([x,y],i)=>ln(`M${x} ${y}Q${x+1} ${y-8} ${x-1} ${y-14}`,'#4f8a3a',.7)+(i%2?el(x-1,y-12,1,2.6,'#7a4a28'):'')).join('')}
+${[[156,268],[162,266],[6,270],[0,276],[166,272]].map(([x,y],i)=>ln(`M${x} ${y}Q${x+1} ${y-8} ${x-1} ${y-14}`,'#4f8a3a',.7)+(i%2?el(x-1,y-12,1,2.6,'#7a4a28'):'')).join('')}</g>
 <path d="M190 214C184 210 172 212 164 216M210 214C218 210 230 212 238 216M196 214C194 218 188 220 182 222" stroke="#6a4228" stroke-width="3.2" stroke-linecap="round" fill="none"/>
 <path d="M188 214C192 190 190 168 182 146L194 136C198 154 200 162 204 146L216 136C210 166 208 190 214 214Z" fill="url(#gtrunk)"/>
 <path d="M194 200C195 186 194 172 190 158M206 196C206 184 208 172 210 162" stroke="#5a3620" stroke-width=".6" fill="none" opacity=".6"/>
@@ -1540,7 +1541,7 @@ S.last=Math.min(S.pos[U.key]||0,V.length);built=false;cur=0;const r=$('#rtitle')
 const dayDone=n=>S.dd.includes(n);
 const nextDay=()=>{for(let i=0;i<PLAN.length;i++)if(!dayDone(i))return i;return PLAN.length-1};
 /* 동산 */
-$('#gbg').innerHTML=gardenBG()+'<defs><filter id="ghf" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><linearGradient id="gstrip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c35e" stop-opacity="0"/><stop offset=".3" stop-color="#80bf5a"/><stop offset="1" stop-color="#74b351"/></linearGradient></defs><rect x="-60" y="293" width="520" height="60" fill="url(#gstrip)"/>';
+const paintBG=()=>{$('#gbg').innerHTML=gardenBG()+'<defs><filter id="ghf" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><linearGradient id="gstrip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c35e" stop-opacity="0"/><stop offset=".3" stop-color="#80bf5a"/><stop offset="1" stop-color="#74b351"/></linearGradient></defs><rect x="'+(200-260*WK)+'" y="293" width="'+(520*WK)+'" height="60" fill="url(#gstrip)"/>'};paintBG();
 let fxHide=new Set();
 function renderStickers(pop){const order=gardenOrder(),got=new Set(doneList());
 $('#slots').innerHTML=order.filter(i=>!got.has(i)).map(i=>stickerPlace(BOOKS[i][1],i,'ghost')).join('');
@@ -1572,7 +1573,7 @@ return `<g transform="translate(${x} ${y}) scale(1.15)"><g class="stk${pop?' pop
 <circle cx="-4.6" cy="2.4" r=".9" fill="#fff" opacity=".75"/><circle cx="2.6" cy="2.8" r=".9" fill="#fff" opacity=".75"/></g></g>`}
 function renderGarden(pop){
 $('#gsvg').classList.toggle('gray',!S.resolved);
-document.body.classList.toggle('intro',!S.resolved);$('#gsvg').setAttribute('preserveAspectRatio',S.resolved?'xMidYMid meet':'xMidYMid slice');$('#gsvg').setAttribute('viewBox',S.resolved?'0 0 400 344':'0 0 400 300');
+document.body.classList.toggle('intro',!S.resolved);$('#gsvg').setAttribute('preserveAspectRatio',S.resolved?'xMidYMid meet':'xMidYMid slice');{const hr=$('#hero'),W0=hr.clientWidth||innerWidth,H0=Math.max(260,Math.min(W0*.75,innerHeight*.68)),nk=S.resolved&&innerWidth>=641?Math.max(1,W0/H0*344/400):1;if(Math.abs(nk-WK)>.004){WK=+nk.toFixed(3);paintBG()}}$('#gsvg').setAttribute('viewBox',S.resolved?`${(200-200*WK).toFixed(1)} 0 ${(400*WK).toFixed(1)} 344`:'0 0 400 300');
 $('#vow').classList.toggle('on',S.resolved);if(S.resolved)startVow();else clearInterval(vowT);
 $('#veil').classList.toggle('off',S.resolved);
 $('#count').classList.toggle('on',S.resolved);
@@ -1678,7 +1679,8 @@ $('#mtoc').innerHTML=MAN.map(m=>`<button data-mt="${m[0]}">${m[1]} ${m[2]}</butt
 $('#mbody').innerHTML=MAN.map(([k,ic,t,alt,items,extra])=>`<section id="m-${k}"><h3>${ic} ${t}</h3>${items?`<figure><img src="howto/${k}.jpg" alt="${alt} 화면" loading="lazy"></figure><ol>${items.map((x,i)=>`<li><em>${i+1}</em><span>${x}</span></li>`).join('')}</ol>`:''}${extra||''}</section>`).join('')}
 function openManual(k){buildManual();$('#manual').classList.add('on');document.body.style.overflow='hidden';if(k)$('#m-'+k)?.scrollIntoView();else $('#mbody').scrollTop=0}
 
-function checkTip(){try{if(!S.resolved||!S.guided)return;const w=Math.floor((S.dd||[]).length/7);if(w<1||w<=(S.tipW||0))return;
+window.edenBusy=()=>{const f=document.getElementById('fam');return !!(window.__fxRun||document.querySelector('#fx.on,#pfx.on,#smodal.on,#reader.on,#manual.on,#guide.on,#gate,#wst,#bootc,#done.on,#notem.on,#osm,#icontip')||document.body.classList.contains('wrev')||(f&&f.classList.contains('on')))};
+function checkTip(){try{if(!S.resolved||!S.guided)return;if(edenBusy()){clearTimeout(checkTip.t);checkTip.t=setTimeout(checkTip,1500);return}const w=Math.floor((S.dd||[]).length/7);if(w<1||w<=(S.tipW||0))return;
  const keys=MAN.map(m=>m[0]);if(!Array.isArray(S.tipBag)||!S.tipBag.length){const a=keys.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[a.length-1]===S.tipLast&&a.length>1)[a[0],a[a.length-1]]=[a[a.length-1],a[0]];S.tipBag=a}
  if(!S.tipGold){S.tipGold=1;if(!S.tipBag.includes('gold'))S.tipBag.push('gold')}const k=S.tipBag.pop();S.tipLast=k;S.tipW=w;save();buildManual();const sec=$('#m-'+k);if(!sec)return;
  let t=$('#tipw');if(!t){t=document.createElement('div');t.id='tipw';document.body.appendChild(t)}
@@ -1889,11 +1891,12 @@ function fsHint(){let q=$('#fsSamp');if(q&&!q.offsetParent)q=$('#aa');if(!q)retu
 function openReader(){$('#reader').classList.add('on');if(S.sound)skLoad(+S.snd||3);document.body.style.overflow='hidden';if(!localStorage.getItem('eden-fshint')){localStorage.setItem('eden-fshint','1');setTimeout(fsHint,900)}
 const run=async()=>{await loadFont();if(layout())built=false;if(!built)build();fit();applyFlip();paintChecks();jump(S.last>=V.length?0:pageOf(S.last+1));setTool(tool)};
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(run))}
+document.addEventListener('click',e=>{const x=e.target.closest('.pclose');if(!x)return;e.stopPropagation();['#sets','#fontp','#aa','#gear'].forEach(q=>$(q).classList.remove('on'))},true);
 function closeReader(){if(RET){const k=RET;RET=null;save();useUnit(k);save()}$('#reader').classList.remove('on');$('#sets').classList.remove('on');$('#fontp').classList.remove('on');$('#aa').classList.remove('on');$('#gear').classList.remove('on');$('#done').classList.remove('on');document.body.style.overflow='';renderHome();setTimeout(checkTip,1800);
 if(U.n!=null&&dayDone(U.n)&&S.last===V.length){const nd=nextDay();if(nd!==U.n&&!dayDone(nd))useUnit('d'+nd)}
 const px=Array.isArray(S.pfx)?S.pfx:null;if(px){S.pfx=null;save()}
 if(Array.isArray(S.fresh)&&S.fresh.length){const fr=S.fresh;S.fresh=false;save();renderHome();
-scrollTo({top:0,behavior:'smooth'});fxHide=new Set(fr);renderGarden();setTimeout(async()=>{if(px)await progFx(px);for(const b of fr)await celebrate(b);toast(`${fr.map(b=>NB[b]).join(', ')}을(를) 마쳤습니다 · 동산에 ${fr.map(b=>BOOKS[b][1]).join(', ')}이(가) 깃들었습니다`);setTimeout(()=>openStory(true,fr),1200)},650)}else{save();renderHome();renderGarden();if(px){scrollTo({top:0,behavior:'smooth'});setTimeout(()=>progFx(px),650)}}}
+scrollTo({top:0,behavior:'smooth'});fxHide=new Set(fr);renderGarden();window.__fxRun=true;setTimeout(async()=>{try{if(px)await progFx(px);for(const b of fr)await celebrate(b)}finally{setTimeout(()=>{window.__fxRun=false},1500)}toast(`${fr.map(b=>NB[b]).join(', ')}을(를) 마쳤습니다 · 동산에 ${fr.map(b=>BOOKS[b][1]).join(', ')}이(가) 깃들었습니다`);setTimeout(()=>openStory(true,fr),1200)},650)}else{save();renderHome();renderGarden();if(px){window.__fxRun=true;scrollTo({top:0,behavior:'smooth'});setTimeout(()=>Promise.resolve(progFx(px)).finally(()=>{window.__fxRun=false}),650)}}}
 function chime(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=chime.ac||(chime.ac=new A());if(ac.state==='suspended')ac.resume();const v=(S.vol==null?.3:S.vol)*.5,t=ac.currentTime;[[1318.5,0],[1975.5,.11]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+1)})}catch(e){}}
 const BKD={};function bookDays(b){if(BKD[b])return BKD[b];const r=[];for(let i=0;i<PLAN.length;i++)if(unitOf('d'+i).segs.some(x=>x[0]===b))r.push(i);return BKD[b]=r}
 async function progFx(px){let o=$('#pfx');if(!o){o=document.createElement('div');o.id='pfx';document.body.appendChild(o)}
@@ -2055,6 +2058,7 @@ $('#copyV').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 
 /* 시작 */
 {const v=window.APP_VER||'';const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const e=document.getElementById('appver');if(e&&m){const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));const p=n=>String(n).padStart(2,'0');e.textContent='말씀의 동산 버전 2 · '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+' 업데이트'}}
+{const mz=()=>{const m=document.querySelector('main');if(!m)return;const z=innerWidth>=901?innerWidth/820:1;m.style.zoom=z===1?'':z.toFixed(3)};mz();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{mz();if(typeof renderGarden==='function'&&S.resolved)renderGarden()},200)})}
 const hot=window.claude?.hot;
 function start(d){const dv=devLoad();S=Object.assign(def(),load(),d&&d.S?d.S:{},dv||{});if(!dv)devSave();if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;saveNow()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];useUnit(S.unit||'d0');renderGarden();renderHome();setTool('hand')}
 hot?.snapshot?.(()=>({S}));
@@ -2062,7 +2066,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 const AB8='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');function whereAt(X){X=X||S;const k=X.unit||'d0';let u;try{u=unitOf(k)}catch(e){return{}}const last=(X.pos||{})[k]||0;let acc=0;for(const [b,c,f,t] of u.segs){const n=t-f+1;if(last<acc+n)return{day:k[0]==='d'?+k.slice(1)+1:null,at:AB8[b]+' '+c+(b===18?'편':'장')};acc+=n}return{day:k[0]==='d'?+k.slice(1)+1:null,at:'완료'}}
 setTimeout(checkTip,5000);
 {let y0=null,dy=0;const ind=document.createElement('div');ind.id='ptr';document.body.appendChild(ind);
-const onMain=()=>!document.querySelector('#reader.on,#mybook.on,#done.on,.on#story,.on#manual,.on#guide,.on#pick,.on#sets,.on#icontip')&&document.body.style.overflow!=='hidden';
+const onMain=()=>!document.querySelector('#smodal.on,#notem.on,#pfx.on,#fx.on,#osm,#fam.on,#reader.on,#mybook.on,#done.on,.on#story,.on#manual,.on#guide,.on#pick,.on#sets,.on#icontip')&&document.body.style.overflow!=='hidden';
 addEventListener('touchstart',e=>{y0=(scrollY<=0&&e.touches.length===1&&onMain())?e.touches[0].clientY:null;dy=0},{passive:true});
 addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<0){y0=null;ind.classList.remove('on','ready');return}if(e.cancelable)e.preventDefault();if(dy>8){const r=dy>90;ind.textContent=r?'↻ 놓으면 새로 고침':'↓ 당겨서 새로 고침';ind.classList.add('on');ind.classList.toggle('ready',r);ind.style.transform=`translate(-50%,${Math.min(dy,120)*.55}px)`}},{passive:false});
 ['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{if(y0==null)return;y0=null;ind.classList.remove('on','ready');ind.style.transform='';if(dy>90)mainRefresh()},{passive:true}))}
@@ -2120,10 +2124,10 @@ async function famLoad(){if(!famOn)return;const E=window.EDEN;
 async function notesLoad(){const C=$('#noteCard'),L=$('#noteList');if(!C||!L)return;try{const q=await getDocs(query(collection(fs,P(G,'notes')),orderBy('ts','desc'),limit(notesN+1)));C.hidden=false;const ds=q.docs.map(x=>({id:x.id,...x.data()}));const more=ds.length>notesN;
   L.innerHTML=ds.length?ds.slice(0,notesN).map(n=>{const t=new Date(n.ts||0);return `<div class="nt" data-nid="${esc(n.id)}"><div class="nh"><b>${esc(nmOf(n.name))}</b><span>${(+n.d)+1}일차 · ${t.getMonth()+1}월 ${t.getDate()}일</span>${n.h===me?`<span class="na"><button data-ne="${+n.d}">수정</button><button data-nd2="${esc(n.id)}">삭제</button></span>`:''}</div><div class="nb">${esc(n.text||'')}</div></div>`}).join('')+(more?'<button class="nmore" data-nm>더 보기</button>':''):'<p class="mute" style="margin:6px 0 0;font-size:14px">아직 나눈 글이 없어요. 오늘 읽기를 마치고 첫 은혜를 나눠 주세요.</p>';
   L.onclick=async e=>{const a=e.target.closest('[data-ne]');if(a){famNote(+a.dataset.ne);return}const d=e.target.closest('[data-nd2]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='정말 삭제?';setTimeout(()=>{d.dataset.sure='';d.textContent='삭제'},4000);return}try{await deleteDoc(doc(fs,P(G,'notes/'+d.dataset.nd2)));toast('삭제했습니다');notesLoad()}catch(x){toast('삭제하지 못했습니다')}return}if(e.target.closest('[data-nm]')){notesN+=10;notesLoad()}}}catch(e){C.hidden=true}}
-async function famNote(d){const E=window.EDEN,S0=E.S;if(d==null||!E.dayDone(d)){const dn=(S0.dd||[]).slice().sort((a,b)=>b-a)[0];if(dn==null){toast('하루 분량을 다 읽은 뒤에 적을 수 있어요');return}d=dn}
+async function famNote(d){const E=window.EDEN,S0=E.S,top=Math.min(E.PL-1,E.nextDay());if(d==null){const dn=(S0.dd||[]).slice().sort((a,b)=>b-a)[0];d=dn==null?top:dn}d=Math.max(0,Math.min(top,d));
  let m=$('#notem');if(!m){m=document.createElement('div');m.id='notem';document.body.appendChild(m)}const id=d+'_'+me;let old='';try{const o=await getDoc(doc(fs,P(G,'notes/'+id)));if(o.exists())old=o.data().text||''}catch(e){}
- const pu=E.unitOf('d'+d);m.innerHTML=`<div class="nbx"><h3>✍️ ${d+1}일차 은혜 나눔</h3><p>${esc(pu.parts.join(' · '))}<br>적은 글은 가족 모두가 이름과 함께 볼 수 있어요.</p><textarea maxlength="1000" placeholder="오늘 말씀에서 깨달은 것, 받은 은혜를 적어 보세요">${esc(old)}</textarea><div class="nrow"><small><span id="ncnt">${old.length}</span> / 1000</small><button class="no" data-c>닫기</button><button class="ok" data-s>${old?'고치기':'나누기'}</button></div></div>`;m.classList.add('on');const ta=m.querySelector('textarea');ta.oninput=()=>{$('#ncnt').textContent=ta.value.length};setTimeout(()=>ta.focus(),50);
- m.onclick=async e=>{if(e.target===m||e.target.closest('[data-c]')){m.classList.remove('on');return}if(e.target.closest('[data-s]')){const t=ta.value.trim();if(!t){toast('내용을 적어 주세요');return}try{await setDoc(doc(fs,P(G,'notes/'+id)),{d,h:me,name:myName,text:t.slice(0,1000),ts:Date.now()});m.classList.remove('on');toast('은혜를 나눴습니다 🌿');notesLoad()}catch(x){toast('저장하지 못했습니다 (관리자에게 새 보안 규칙 적용을 요청해 주세요)')}}}}
+ const pu=E.unitOf('d'+d);m.innerHTML=`<div class="nbx"><h3 class="ndh"><button class="ndn" data-nd="-1" ${d<=0?'disabled':''} aria-label="이전 날">‹</button><span>✍️ ${d+1}일차 은혜 나눔</span><button class="ndn" data-nd="1" ${d>=top?'disabled':''} aria-label="다음 날">›</button></h3><p>${esc(pu.parts.join(' · '))}<br>적은 글은 가족 모두가 이름과 함께 볼 수 있어요.</p><textarea maxlength="1000" placeholder="오늘 말씀에서 깨달은 것, 받은 은혜를 적어 보세요">${esc(old)}</textarea><div class="nrow"><small><span id="ncnt">${old.length}</span> / 1000</small><button class="no" data-c>닫기</button><button class="ok" data-s>${old?'고치기':'나누기'}</button></div></div>`;m.classList.add('on');const ta=m.querySelector('textarea');ta.oninput=()=>{$('#ncnt').textContent=ta.value.length};setTimeout(()=>ta.focus(),50);
+ m.onclick=async e=>{const nb=e.target.closest('[data-nd]');if(nb){if(!nb.disabled){if(ta.value.trim()!==old.trim()&&!confirm('적던 내용이 저장되지 않았어요. 다른 날로 옮길까요?'))return;famNote(d+ +nb.dataset.nd)}return}if(e.target===m||e.target.closest('[data-c]')){m.classList.remove('on');return}if(e.target.closest('[data-s]')){const t=ta.value.trim();if(!t){toast('내용을 적어 주세요');return}try{await setDoc(doc(fs,P(G,'notes/'+id)),{d,h:me,name:myName,text:t.slice(0,1000),ts:Date.now()});m.classList.remove('on');toast('은혜를 나눴습니다 🌿');notesLoad()}catch(x){toast('저장하지 못했습니다 (관리자에게 새 보안 규칙 적용을 요청해 주세요)')}}}}
 window.famNote=famNote;
 async function osReq(g,n){try{const u=await osUrl();if(u)fetch(u,{method:'POST',body:JSON.stringify({act:'req',g,n})}).catch(()=>{})}catch(e){}}
 function osAdm(){if(!OS_APP)return;osLoad(true);window.OneSignalDeferred.push(async OS=>{const b=document.getElementById('osAdm');try{if(OS.Notifications.permission){await OS.User.addTag('adm',AG);if(b)b.innerHTML='<small>✓ 이 기기에서 새 가족 신청 알림을 받습니다</small>'}else if(b)b.hidden=false}catch(e){}})}
@@ -2131,7 +2135,7 @@ async function osUrl(){let u=localStorage.getItem('eden-osurl');if(u)return u;tr
 async function osSend(to,t,bd){const ru=await osUrl();if(!ru||!OS_APP)return {error:'nourl'};const token=await auth.currentUser.getIdToken();const r=await fetch(ru,{method:'POST',body:JSON.stringify({token,to,t,b:bd})});return await r.json().catch(()=>({error:'응답 오류 '+r.status}))}
 function osAsk(OS){try{if(!OS.Notifications.isPushSupported()){const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(ios&&!navigator.standalone&&!localStorage.getItem('eden-osios')){localStorage.setItem('eden-osios',String(Date.now()));osBar('🔔 알림을 받으려면 사파리 공유 버튼 <svg viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-.25em;margin:0 2px;color:#0a7aff" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="공유"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8.5 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10h-2"/></svg> 또는 <b>⋯</b> 버튼 → "홈 화면에 추가"로 설치한 아이콘으로 열어 주세요.',null)}return}
  if(OS.Notifications.permission)return;const t=+localStorage.getItem('eden-osask')||0;if(Date.now()-t<3*864e5)return;osBar('🔔 가족 관리자가 보내는 응원 알림을 받으시겠어요?',async()=>{localStorage.setItem('eden-osask',String(Date.now()));try{await OS.Notifications.requestPermission()}catch(e){}})}catch(e){}}
-function osBar(msg,fn){let b=document.getElementById('osbar');if(!b){b=document.createElement('div');b.id='osbar';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:300;max-width:min(92vw,460px);background:#1f3a29;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:center';document.body.appendChild(b)}
+function osBar(msg,fn){if(window.edenBusy&&edenBusy()){setTimeout(()=>osBar(msg,fn),1500);return}let b=document.getElementById('osbar');if(!b){b=document.createElement('div');b.id='osbar';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:300;max-width:min(92vw,460px);background:#1f3a29;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:center';document.body.appendChild(b)}
  b.innerHTML='<span style="flex:1">'+msg+'</span>'+(fn?'<button data-o style="border:0;border-radius:999px;background:#f2c230;color:#3a2a00;padding:7px 12px;font:inherit;font-weight:700">허용</button>':'')+'<button data-c style="border:0;background:none;color:#cfe;font-size:18px">✕</button>';
  b.onclick=e=>{if(e.target.closest('[data-o]')&&fn)fn();if(e.target.closest('[data-o],[data-c]')){if(!fn)localStorage.setItem('eden-osios',String(Date.now()));else localStorage.setItem('eden-osask',String(Date.now()));b.remove()}}}
 const hs=v=>{let x=2166136261;for(let i=0;i<v.length;i++){x^=v.charCodeAt(i);x=Math.imul(x,16777619)}return v.length+':'+(x>>>0).toString(36)};const lskSave=()=>{try{localStorage.setItem('eden-lsk-'+G+'-'+me,JSON.stringify(lastSk))}catch(e){}};
@@ -2264,6 +2268,9 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 }
 </style>
 <style id="darkfx">
+#notem .ndh{display:flex;align-items:center;justify-content:center;gap:10px}#notem .ndn{width:34px;height:34px;border-radius:50%;border:1px solid #d8d1bd;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:#2f6b45;padding:0}#notem .ndn:disabled{opacity:.3;cursor:default}
+body .bk.done{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 0 7px rgba(255,214,110,.55)}body .bk.done:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:bkShine 3.6s ease-in-out infinite;pointer-events:none}body .bk.done:nth-child(3n):after{animation-delay:1.2s}body .bk.done:nth-child(3n+1):after{animation-delay:2.4s}@keyframes bkShine{0%,55%{left:-60%}85%,100%{left:120%}}@media (prefers-reduced-motion:reduce){body .bk.done:after{display:none}}
+#sets .pclose,#fontp .pclose{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.08);color:inherit;font-size:16px;line-height:32px;text-align:center;cursor:pointer;z-index:2;padding:0}
 body #toast{white-space:nowrap;width:max-content;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis}
 @media(max-width:380px){body #toast{font-size:13px;padding:9px 12px}}
 #book .v{position:relative}#book .fmk{position:absolute;left:100%;top:.1em;margin-left:6px;display:flex;flex-direction:column;gap:2px;pointer-events:none}#book .fmk i{font-style:normal;font-size:10px;line-height:1.25;color:#7a5a12;background:#fff1bf;border:1px solid #e6c55e;border-radius:6px;padding:0 4px;white-space:nowrap;font-family:"Gowun Dodum",sans-serif}
@@ -2410,7 +2417,7 @@ window.TREASURE=function(btn){ensure();sound();const r=btn.getBoundingClientRect
 (function(){const K='eden-icon',V='4';if(localStorage.getItem(K)===V)return;let n=0;
 const ready=()=>{const f=document.getElementById('fam');return !document.getElementById('bootc')&&!document.getElementById('wst')&&!(f&&getComputedStyle(f).display!=='none'&&f.offsetParent!==null)&&window.EDEN&&EDEN.S&&EDEN.S.resolved&&EDEN.S.guided&&!document.querySelector('#reader.on')};
 const t=setInterval(()=>{if(++n>90){clearInterval(t);return}if(!ready())return;clearInterval(t);setTimeout(show,2500)},2000);
-function show(){if(localStorage.getItem(K)===V)return;localStorage.setItem(K,V);const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
+function show(){if(localStorage.getItem(K)===V)return;if(window.edenBusy&&edenBusy()){setTimeout(show,1500);return}localStorage.setItem(K,V);const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
  const d=document.createElement('div');d.id='icontip';d.style.cssText='position:fixed;inset:0;z-index:160;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:20px;opacity:0;transition:opacity .4s';
  d.innerHTML='<div style="max-width:340px;background:#fffaf0;color:#2c2a22;border-radius:22px;padding:24px 22px 18px;text-align:center;box-shadow:0 12px 40px #0006;font-family:inherit"><img src="apple-touch-icon.png?v=4" alt="" style="width:76px;height:76px;border-radius:18px;box-shadow:0 4px 12px #0003"><h3 style="margin:14px 0 8px;font-size:19px">홈 화면 아이콘을 다시 추가해 주세요</h3><p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#5b5444">알림을 받으려면 예전 아이콘을 지우고<br>다시 추가한 아이콘으로 열어 주세요.<br>(처음 한 번은 이름과 숫자를 다시 넣어요)<br><b>'+(ios?'공유 버튼 <svg viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-.25em;margin:0 2px;color:#0a7aff" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="공유"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8.5 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10h-2"/></svg> 또는 <b>⋯</b> 버튼을 눌러<br>홈 화면에 추가':'브라우저 메뉴(⋮)를 눌러<br>홈 화면에 추가')+'</b></p><button style="width:100%;border:0;border-radius:14px;background:#1f4d2b;color:#fff;font-size:16px;padding:12px;font-family:inherit">알겠습니다</button></div>';
  document.body.appendChild(d);requestAnimationFrame(()=>d.style.opacity=1);const bt=d.querySelector('button'),cl=()=>{d.style.opacity=0;setTimeout(()=>d.remove(),400)};bt.onclick=cl;if(window.__bip){bt.textContent='홈 화면에 추가';bt.onclick=async()=>{try{window.__bip.prompt();await window.__bip.userChoice}catch(e){}window.__bip=null;cl()}}}
