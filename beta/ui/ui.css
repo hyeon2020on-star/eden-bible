@@ -385,3 +385,14 @@ body.ui[data-tab=garden] #count{line-height:18px}
 body.ui[data-tab=garden] #vow{top:0;padding:12px 0 24px;font-size:16px;line-height:24px}
 body.ui[data-tab=garden] #vow span{padding-top:3px}
 @media(min-width:641px){body.ui[data-tab=garden] #count{line-height:20px}body.ui[data-tab=garden] #vow{font-size:20px;line-height:28px}}
+
+/* 폰 나의 구절: 판 높이는 구절 두 줄 기준으로 고정, 넘치면 …으로. 패드는 화면을 채우는 배치를 그대로 쓴다 */
+@media(max-width:640px){
+  body.ui #umine{min-height:0;grid-template-rows:none}
+  #umy #myList .mv{height:auto;align-content:start}
+  #umy #myList .mv p{-webkit-line-clamp:2!important;height:3.3em;line-height:1.65!important}
+  #umy #myList .mybk{height:0;min-height:100%;max-height:none}
+  /* 구절이 하나뿐이거나 한 성경만 골라 쪽 단추가 없어도 같은 높이 */
+  #umy #myList:not(.myw):has(.mv)::after{content:"";display:block;height:40px}
+  #umy #myList .myl:not(:has(.mypg))::after{content:"";height:30px}
+}
