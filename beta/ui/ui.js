@@ -4,9 +4,10 @@ const mk = (html) => { const t = document.createElement('template'); t.innerHTML
 const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const main = $('main'), sec = $('.today'), hero = $('#hero');
 const TABS = [
-  ['today', '오늘', '<path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/>'],
   ['garden', '동산', '<path d="M12 21v-7M12 14a6 6 0 01-5.7-8 6 6 0 0111.4 0A6 6 0 0112 14zM7 21h10"/>'],
   ['mine', '내 기록', '<path d="M7 3h10v18l-5-4-5 4z"/>'],
+  ['today', '오늘', '<path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/>'],
+  ['wall', '성벽', '<path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'],
   ['share', '함께', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.3 3.3 0 010 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>'],
 ];
 document.body.classList.add('ui');
@@ -17,8 +18,14 @@ document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.ma
 const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
 sec.append(mk('<div id="uday"></div>'));
 put('today', sec, mk('<section id="uweek" aria-label="이번 주 읽기"></section>'), mk('<button class="uline" id="ufam" hidden></button>'));
-put('garden', mk('<h2 class="uh">나의 동산<small>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다. 흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</small></h2>'), $('.treasure'));
-put('mine', mk('<h2 class="uh">내 기록</h2>'), $('.pcard'), $('#myList').closest('.card'), $('#wall'));
+/* 동산: 제목과 설명은 그림 위, 이야기 책은 그림 아래 */
+hero.before(mk('<div id="ugh"><h2>나의 동산</h2><p>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다. 흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</p></div>'));
+put('garden', $('.treasure'));
+/* 내 기록: 진행도와 나의 구절이 한 화면을 채운다. 성벽은 자기 화면이 있다 */
+put('mine', mk('<div id="umine"><h2 class="uh">내 기록</h2></div>'));
+put('wall', $('#wall'));
+$('#umine').append($('.pcard'), $('#myList').closest('.card'));
+$('#myList').closest('.card').id = 'umy';
 $('#wall').prepend(mk('<div id="whd"><div></div><div id="wring"></div></div>'));
 $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
@@ -42,7 +49,32 @@ function setTab(k) {
 $('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) setTab('garden'); });
 const garden0 = renderGarden;
-renderGarden = function (pop) { garden0(pop); if (S.resolved && tab === 'today') $('#gsvg').setAttribute('preserveAspectRatio', 'xMidYMid slice'); };
+/* 그림을 자리의 비율에 맞춰 그린다: 나무가 잘리지 않고 가운데 오도록 하늘과 풀밭을 위아래로 더 그린다. */
+window.edenFit = true; /* 원래의 그림 폭 계산을 끈다 */
+const FLOOR = 308; /* 연못 바로 아래. 이 밑의 빈 풀밭은 보이지 않게 한다 */
+function fitBox() {
+  const H = hero.clientHeight, r = hero.clientWidth / H, day = tab === 'today';
+  /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다 */
+  const w = Math.max(day ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
+  const y = day ? Math.min(125 - h / 2, FLOOR - h) : FLOOR - h;
+  return { k: +Math.max(1, w / 400).toFixed(3), box: [200 - w / 2, y, w, h].map((x) => x.toFixed(1)).join(' ') };
+}
+function extendBG() {
+  for (const id of ['gsky', 'gsun', 'gglow']) { const e = $(`#gbg rect[fill="url(#${id})"]`); e.setAttribute('y', -600); e.setAttribute('height', 900); }
+  const line = (id, a, b) => { const g = $('#' + id); g.setAttribute('gradientUnits', 'userSpaceOnUse'); g.setAttribute('y1', a); g.setAttribute('y2', b); g.setAttribute('x2', 0); };
+  line('gsky', 0, 300); line('gstrip', 293, 353);
+  $('#gbg rect[fill="url(#gstrip)"]').setAttribute('height', 700);
+}
+renderGarden = function (pop) {
+  if (!S.resolved || !hero.clientHeight) return garden0(pop);
+  const { k, box } = fitBox();
+  if (Math.abs(k - WK) > 0.004) { WK = k; paintBG(); }
+  extendBG(); garden0(pop); $('#gsvg').setAttribute('viewBox', box);
+  /* 자막 자리: 하늘이 넉넉하면 나무 바로 위에 한 줄을 통째로, 좁으면 스티커 개수 옆으로 */
+  const [, y, , h] = box.split(' ').map(Number), sky = (-y / h) * hero.clientHeight, wide = sky > 120;
+  $('#vow').classList.toggle('up', wide); hero.style.setProperty('--vy', `${wide ? Math.round(Math.max(54, sky * 0.62 - 20)) : 8}px`);
+};
+new ResizeObserver(() => { if (S.resolved && hero.clientHeight && $('#gsvg').getAttribute('viewBox') !== fitBox().box) renderGarden(); }).observe(hero);
 
 /* 오늘 카드 */
 const today = () => (U.n != null ? U.n : nextDay());
@@ -92,6 +124,20 @@ renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLi
 new MutationObserver(paintLines).observe($('#famList'), { childList: true });
 const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
 $('#ufam').addEventListener('click', () => setTab('share'));
+/* 원래는 단추가 아닌 곳에서만 밀 수 있다. 판 안의 단추 위에서 시작한 밀기도 날짜를 넘기고, 그때는 눌림으로 치지 않는다. */
+let sw = null, swiped = false;
+sec.addEventListener('pointerdown', (e) => { swiped = false; sw = e.target.closest('button') ? { x: e.clientX, y: e.clientY } : null; });
+addEventListener('pointercancel', () => { sw = null; });
+addEventListener('pointerup', (e) => {
+  if (!sw) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y, k = dx < 0 ? 1 : -1; sw = null;
+  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+  swiped = true; setTimeout(() => { swiped = false; }, 60);
+  const c = VD ?? today(), n = c + k;
+  if (n < 0 || n >= PLAN.length) return;
+  showDay(n); sec.classList.remove('slideL', 'slideR'); void sec.offsetWidth; sec.classList.add(k > 0 ? 'slideL' : 'slideR');
+});
+sec.addEventListener('click', (e) => { if (swiped) { swiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 let want = null;
 sec.addEventListener('click', (e) => {
   const p = e.target.closest('[data-part]');

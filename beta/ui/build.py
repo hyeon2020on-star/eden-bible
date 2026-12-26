@@ -48,7 +48,7 @@ def page():
     h = re.sub(r'<link rel="(?:apple-touch-icon|icon|manifest)"[^>]*>|<meta property="og:[^>]*>|<meta name="twitter:[^>]*>', '', h)
     h, n = re.subn(r'<title>.*?</title>', '<title>말씀의 동산 새 화면</title>', h, count=1)
     h, m = re.subn(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="성경 읽기 앱의 새 화면 배치 샘플. 오늘, 동산, 내 기록, 함께의 네 메뉴로 나뉘고, 오늘 화면에서 하루 분량을 보고 바로 읽기를 시작합니다. 초록과 금색의 동산 그림이 있는 화면입니다. 예시 기록이 들어 있습니다.">', h, count=1)
-    for old, new in (("const KEY='eden-family-v1';", "const KEY='eden-ui-sample';"), ('/* 시작 */\n', (HERE / 'ui.js').read_text() + '/* 시작 */\n')):
+    for old, new in (("const KEY='eden-family-v1';", "const KEY='eden-ui-sample';"), ('if(Math.abs(nk-WK)>.004)', 'if(!window.edenFit&&Math.abs(nk-WK)>.004)'), ('/* 시작 */\n', (HERE / 'ui.js').read_text() + '/* 시작 */\n')):
         assert h.count(old) == 1, old
         h = h.replace(old, new)
     assert n == m == 1 and 'initializeApp' not in h and 'apiKey' not in h
