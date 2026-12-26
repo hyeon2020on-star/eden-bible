@@ -246,9 +246,6 @@ body.ui[data-tab=garden] #vow{inset:8px 0 auto 134px;padding:6px 0;font-size:19p
   body.ui .pcard .dbox.big{align-self:end}body.ui .pcard .btn{align-self:start}
 }
 @media(min-width:641px) and (max-height:700px){body.ui .pcard{gap:8px}}
-#vow.up{-webkit-mask-image:none!important;mask-image:none!important}
-body.ui[data-tab=garden] #vow{top:var(--vy,8px)}body.ui[data-tab=garden] #vow.up{left:0;font-size:22px}
-@media(min-width:641px){body.ui[data-tab=garden] #vow.up{font-size:28px}}
 
 /* 메뉴 가운데의 "오늘"은 둥근 초록 단추로 */
 #utabs{overflow:visible}
@@ -381,5 +378,10 @@ body.ui .page .pf{text-align:right;right:var(--mr,46px);font-size:13px;color:#85
 @media(min-width:901px) and (max-height:700px){body.ui #famList .fr{padding:5px 0}}
 /* 스티커 개수 표시는 작게 */
 body.ui #count{font-size:12px;padding:3px 10px;left:10px}
-body.ui[data-tab=garden] #vow:not(.up){left:104px}
-@media(min-width:641px){body.ui #count{font-size:14px;padding:4px 12px;left:14px}body.ui[data-tab=garden] #vow:not(.up){left:126px}}
+body.ui[data-tab=garden] #vow{left:104px}
+@media(min-width:641px){body.ui #count{font-size:14px;padding:4px 12px;left:14px}body.ui[data-tab=garden] #vow{left:126px}}
+/* 자막은 스티커 개수와 같은 줄에, 아래쪽을 맞춰서 */
+body.ui[data-tab=garden] #count{line-height:18px}
+body.ui[data-tab=garden] #vow{top:0;padding:12px 0 24px;font-size:16px;line-height:24px}
+body.ui[data-tab=garden] #vow span{padding-top:3px}
+@media(min-width:641px){body.ui[data-tab=garden] #count{line-height:20px}body.ui[data-tab=garden] #vow{font-size:20px;line-height:28px}}

@@ -95,9 +95,6 @@ renderGarden = function (pop) {
   const { k, box } = fitBox();
   if (Math.abs(k - WK) > 0.004) { WK = k; paintBG(); }
   extendBG(); garden0(pop); $('#gsvg').setAttribute('viewBox', box);
-  /* 자막 자리: 하늘이 넉넉하면 나무 바로 위에 한 줄을 통째로, 좁으면 스티커 개수 옆으로 */
-  const [, y, , h] = box.split(' ').map(Number), sky = (-y / h) * hero.clientHeight, wide = sky > 120;
-  $('#vow').classList.toggle('up', wide); hero.style.setProperty('--vy', `${wide ? Math.round(Math.max(54, sky * 0.62 - 20)) : 8}px`);
 };
 new ResizeObserver(() => { if (S.resolved && hero.clientHeight && $('#gsvg').getAttribute('viewBox') !== fitBox().box) renderGarden(); }).observe(hero);
 
