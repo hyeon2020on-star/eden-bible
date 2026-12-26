@@ -149,3 +149,14 @@ body.ui #tools [data-tool]{order:-2}body.ui #tools #undo{order:-1}
 body.ui #ugo.wait{background:rgba(255,255,255,.14);color:#fff}
 body.ui #done #doneLk.enc~#nextCh{border:1.5px solid #2f7d4a;color:#1f4d2b!important;font-weight:700;text-decoration:none;min-height:52px}
 #uday .ps u{text-decoration:none;white-space:nowrap}
+
+/* 내 기록: 넓은 화면은 두 카드를 나란히, 폰은 위아래로 두고 진행도 카드 안에서만 좌우로 */
+@media(min-width:641px){
+  body.ui[data-tab=mine] main{grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);align-items:stretch}
+  body.ui[data-tab=mine] main>.uh{grid-column:1/-1}
+}
+@media(max-width:640px){
+  body.ui .pcard{grid-template-columns:auto 1fr;gap:12px 20px;align-items:center;justify-items:start}
+  body.ui .pcard h3,body.ui .pcard .btn{grid-column:1/-1;justify-self:stretch}
+  body.ui .pcard #ameta{text-align:left!important;font-size:16px;line-height:1.7}
+}
