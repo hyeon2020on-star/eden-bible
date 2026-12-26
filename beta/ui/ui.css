@@ -379,3 +379,7 @@ body.ui .page .pf{text-align:right;right:var(--mr,46px);font-size:13px;color:#85
   #umine{min-height:min(calc(100dvh - 112px - var(--tabh)),800px)}
 }
 @media(min-width:901px) and (max-height:700px){body.ui #famList .fr{padding:5px 0}}
+/* 스티커 개수 표시는 작게 */
+body.ui #count{font-size:12px;padding:3px 10px;left:10px}
+body.ui[data-tab=garden] #vow:not(.up){left:104px}
+@media(min-width:641px){body.ui #count{font-size:14px;padding:4px 12px;left:14px}body.ui[data-tab=garden] #vow:not(.up){left:126px}}
