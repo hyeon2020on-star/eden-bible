@@ -19,7 +19,7 @@ const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append
 sec.append(mk('<div id="uday"></div>'));
 put('today', sec, mk('<section id="uweek" aria-label="이번 주 읽기"></section>'), mk('<button class="uline" id="ufam" hidden></button>'));
 /* 동산: 제목과 설명은 그림 위, 이야기 책은 그림 아래 */
-hero.before(mk('<div id="ugh"><h2>나의 동산</h2><p>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다. 흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</p></div>'));
+hero.before(mk('<div id="ugh"><h2>나의 동산</h2><p>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다.</p></div>'));
 put('garden', $('.treasure'));
 /* 내 기록: 진행도와 나의 구절이 한 화면을 채운다. 성벽은 자기 화면이 있다 */
 put('mine', mk('<div id="umine"><h2 class="uh">내 기록</h2></div>'));
@@ -29,6 +29,8 @@ $('#myList').closest('.card').id = 'umy';
 $('#wall').prepend(mk('<div id="whd"><div></div><div id="wring"></div></div>'));
 $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
+/* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
+$('#noteList').addEventListener('touchstart', (e) => { if ($('#noteList').scrollTop > 0) e.stopPropagation(); }, { passive: true });
 $('.treasure h3').after(mk('<span id="sopen"></span>'));
 $('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
 const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
@@ -46,7 +48,7 @@ function setTab(k) {
   scrollTo(0, 0);
   if (S.resolved && (k === 'today' || k === 'garden')) renderGarden();
 }
-$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(b.dataset.tab); });
 hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) setTab('garden'); });
 const garden0 = renderGarden;
 /* 그림을 자리의 비율에 맞춰 그린다: 나무가 잘리지 않고 가운데 오도록 하늘과 풀밭을 위아래로 더 그린다. */
@@ -96,7 +98,7 @@ function paintDay() {
       <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
-    ${other ? `<button id="uback">오늘 분량으로 돌아가기</button>` : U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
+    ${!other && U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }
 function paintWeek() {
   const t = today(), c = VD ?? t, w = Math.floor(c / 7), a = w * 7, last = Math.min(PLAN.length, a + 7);
@@ -144,7 +146,7 @@ sec.addEventListener('click', (e) => {
   if (p) { want = +p.dataset.part; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
   if (e.target.closest('#uring')) setTab('mine');
   if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
-  if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); } else if (e.target.closest('#uback')) { VD = null; renderHome(); }
+  if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); }
 });
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-plan]')) openPick();
