@@ -187,7 +187,7 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
-  const go = wait ? `${whenTxt(wait.until)} 열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${whenTxt(wait.until)}<br>열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
@@ -218,6 +218,36 @@ function paintLines() {
 }
 const today0 = renderToday;
 renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
+/* 하루 판: 구절 이름이 길어 오른쪽 그래프에 닿으면 그만큼 글자를 줄인다 */
+function fitDay() {
+  const ps = $('#uday .ps');
+  if (!ps || !ps.clientWidth) return;
+  const parts = [...ps.querySelectorAll('b,em')];
+  parts.forEach((e) => { e.style.fontSize = ''; });
+  const over = () => Math.max(...[...ps.querySelectorAll('em')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; })) - ps.getBoundingClientRect().right;
+  const size = parts.map((e) => parseFloat(getComputedStyle(e).fontSize));
+  for (let k = 0.95; over() > 0 && k > 0.7; k -= 0.05) parts.forEach((e, i) => { e.style.fontSize = `${size[i] * k}px`; });
+}
+/* 폰: 나의 구절을 남는 높이에 맞춘다. 짧은 구절은 크게, 긴 구절은 17px로 들어가는 줄까지만. */
+function fitVerse() {
+  const list = $('#myList'), mv = list.querySelector('.mv');
+  if (!mv || !mv.offsetHeight || innerWidth > 640) return;
+  const p = mv.querySelector('p'), set = (f, n) => { list.style.setProperty('--vf', `${f}px`); list.style.setProperty('--ml', n); };
+  const base = innerHeight > 700 ? 17 : 15;
+  set(base, 1);
+  const room = p.offsetHeight + mv.querySelector('.row').getBoundingClientRect().top - mv.querySelector('.ref').getBoundingClientRect().bottom - 8;
+  for (const f of [21, 19, 17, 15]) {
+    if (f < base) break;
+    set(f, Math.max(2, Math.floor(room / (f * 1.6))));
+    if (p.scrollHeight <= p.clientHeight + 2) break;
+  }
+}
+const fit = () => { fitDay(); fitVerse(); };
+new MutationObserver(fitVerse).observe($('#myList'), { childList: true });
+new MutationObserver(fitDay).observe($('#uday'), { childList: true });
+new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['data-tab', 'class'] });
+addEventListener('resize', fit);
+document.fonts?.ready.then(fit);
 new MutationObserver(paintLines).observe($('#famList'), { childList: true });
 const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
 $('#ufam').addEventListener('click', () => setTab('share'));
