@@ -49,7 +49,7 @@ $('#umore').addEventListener('click', () => menu.classList.add('on'));
 /* 화면 바꾸기 */
 let tab = 'today';
 function setTab(k) {
-  tab = k; document.body.dataset.tab = k;
+  tab = k; document.body.dataset.tab = k; zoomOff();
   $$('#utabs button').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
   if (S.resolved && (k === 'today' || k === 'garden')) renderGarden();
@@ -63,6 +63,7 @@ const slide = (k) => { document.body.classList.remove('tabL', 'tabR'); void docu
 document.addEventListener('pointerdown', (e) => {
   tabSwiped = false; ts = null;
   if (!S.resolved || !e.isPrimary || !e.target.closest('main,#hero,#ugh,#utop') || e.target.closest('.today,input,textarea')) return;
+  if (zoomed() && e.target.closest('#hero')) return; /* 확대한 동안의 한 손가락 밀기는 그림 옮기기 */
   if (e.target.closest('#myList .myv') && $('#myList [data-mp]')) return;
   ts = { x: e.clientX, y: e.clientY };
 });
@@ -93,13 +94,78 @@ function extendBG() {
   line('gsky', 0, 300); line('gstrip', 293, 353);
   $('#gbg rect[fill="url(#gstrip)"]').setAttribute('height', 700);
 }
+/* 동산 자세히 보기: 두 손가락으로 벌리고 오므리고 옮긴다. 확대한 뒤에는 한 손가락으로도 옮긴다.
+   손을 대고 있는 동안은 그림을 통째로 늘이고, 손을 떼면 그 자리를 다시 그려 또렷하게 한다. */
+const ZMAX = 5, gsvg = $('#gsvg'), fingers = new Map();
+let base = null, baseKey = '', view = null, T = { s: 1, x: 0, y: 0 }, G = null, raf = 0;
+const zoomed = () => !!view;
+const cbox = () => view || base;
+hero.append(mk('<button id="gfull" type="button">전체 보기</button>'));
+function showView() {
+  gsvg.setAttribute('viewBox', cbox().map((x) => x.toFixed(2)).join(' ')); gsvg.style.transform = '';
+  T = { s: 1, x: 0, y: 0 }; hero.classList.toggle('zoom', zoomed());
+}
+function zoomOff() { view = null; G = null; fingers.clear(); if (base) showView(); }
+$('#gfull').addEventListener('click', (e) => { e.stopPropagation(); zoomOff(); });
+/* 확대 한도와 가장자리를 넘지 않게 */
+function clampT(n) {
+  const W = hero.clientWidth, H = hero.clientHeight, c = cbox(), z = base[2] / c[2];
+  const s = Math.min(ZMAX / z, Math.max(1 / z, n.s)), k = W / c[2];
+  const lim = (v, a, len, size) => Math.min(-a * k * s, Math.max(size - (a + len) * k * s, v));
+  return { s, x: lim(n.x, base[0] - c[0], base[2], W), y: lim(n.y, base[1] - c[1], base[3], H) };
+}
+function drawT() { raf = 0; gsvg.style.transform = `translate(${T.x}px,${T.y}px) scale(${T.s})`; }
+function commitT() {
+  const c = cbox(), k = c[2] / hero.clientWidth, w = c[2] / T.s, h = c[3] / T.s;
+  view = base[2] / w < 1.02 ? null : [c[0] - (T.x / T.s) * k, c[1] - (T.y / T.s) * k, w, h];
+  cancelAnimationFrame(raf); raf = 0; showView();
+}
+const spot = () => { const r = hero.getBoundingClientRect(), a = [...fingers.values()].slice(0, 2), b = a[1] || a[0]; return { n: a.length, x: (a[0].x + b.x) / 2 - r.left, y: (a[0].y + b.y) / 2 - r.top, d: Math.hypot(a[0].x - b.x, a[0].y - b.y) }; };
+function zoomAt(s, x, y, x0 = x, y0 = y, t0 = T) {
+  const c = clampT({ s, x: 0, y: 0 }).s; /* 한도에 걸린 배율로 손가락 밑의 자리를 맞춘다 */
+  T = clampT({ s: c, x: x - ((x0 - t0.x) / t0.s) * c, y: y - ((y0 - t0.y) / t0.s) * c });
+}
+const inGarden = (e) => tab === 'garden' && S.resolved && base && !e.target.closest('#gfull');
+hero.addEventListener('pointerdown', (e) => {
+  if (!inGarden(e)) return;
+  if (e.isPrimary) fingers.clear();
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size > 1 || zoomed()) G = { ...spot(), t: { ...T }, moved: G?.moved || fingers.size > 1 };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!G) return;
+  const p = spot(); if (p.n !== G.n) return;
+  if (!G.moved && Math.hypot(p.x - G.x, p.y - G.y) < 6) return;
+  G.moved = true; zoomAt(p.n > 1 && G.d > 0 ? G.t.s * (p.d / G.d) : G.t.s, p.x, p.y, G.x, G.y, G.t);
+  if (!raf) raf = requestAnimationFrame(drawT);
+});
+const lift = (e) => {
+  if (!fingers.delete(e.pointerId) || !G) return;
+  if (fingers.size) { G = { ...spot(), t: { ...T }, moved: G.moved }; return; }
+  if (G.moved) { commitT(); tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); } /* 옮긴 자리의 그림자가 눌리지 않게 */
+  G = null;
+};
+document.addEventListener('pointerup', lift); document.addEventListener('pointercancel', lift);
+/* 컴퓨터: 트랙패드로 벌리기, Ctrl+휠 */
+hero.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey || !inGarden(e)) return;
+  e.preventDefault(); const r = hero.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top); commitT();
+}, { passive: false });
+/* 사파리의 화면 전체 확대와 당겨서 새로 고침이 끼어들지 않게 */
+for (const n of ['gesturestart', 'gesturechange']) hero.addEventListener(n, (e) => { if (tab === 'garden') e.preventDefault(); });
+hero.addEventListener('touchstart', (e) => { if (tab === 'garden' && (zoomed() || e.touches.length > 1)) e.stopPropagation(); }, { passive: true });
 renderGarden = function (pop) {
   if (!S.resolved || !hero.clientHeight) return garden0(pop);
   const { k, box } = fitBox();
   if (Math.abs(k - WK) > 0.004) { WK = k; paintBG(); }
-  extendBG(); garden0(pop); $('#gsvg').setAttribute('viewBox', box);
+  extendBG(); garden0(pop); base = box.split(' ').map(Number);
+  if (!view || baseKey !== box) zoomOff();
+  baseKey = box; showView();
 };
-new ResizeObserver(() => { if (S.resolved && hero.clientHeight && $('#gsvg').getAttribute('viewBox') !== fitBox().box) renderGarden(); }).observe(hero);
+new ResizeObserver(() => { if (S.resolved && hero.clientHeight && baseKey !== fitBox().box) renderGarden(); }).observe(hero);
 
 /* 오늘 카드 */
 const today = () => (U.n != null ? U.n : nextDay());

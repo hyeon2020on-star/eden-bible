@@ -403,3 +403,10 @@ body.ui[data-tab=today] #count{top:12px;bottom:auto;line-height:18px}
 .hgp svg,#mybook .mbs svg,.wsnd svg,.gest i svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
 .hgp svg{margin-right:4px}.hgp svg .f{fill:currentColor;stroke:none}.gest i svg .f{fill:currentColor;stroke:none}
 #mybook .mbs{display:grid;place-items:center;padding:0}#mybook .mbs svg{width:20px;height:20px}
+/* 동산 확대 */
+body.ui[data-tab=garden]:not(.intro) #hero,body.ui[data-tab=garden]:not(.intro) #hero *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(max-height:560px){body.ui[data-tab=garden]:not(.intro) #hero:not(.zoom),body.ui[data-tab=garden]:not(.intro) #hero:not(.zoom) *{touch-action:pan-y}}
+body.ui #gsvg{transform-origin:0 0}
+#gfull{display:none;position:absolute;right:10px;top:8px;z-index:3;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#1f4d2b;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+body.ui[data-tab=garden] #hero.zoom #gfull{display:block}
+body.ui[data-tab=garden] #hero.zoom #vow{display:none}
