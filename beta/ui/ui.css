@@ -13,7 +13,7 @@ body.ui[data-tab=mine] main>:not([data-t=mine]),body.ui[data-tab=share] main>:no
 #utop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;padding-top:max(4px,env(safe-area-inset-top));background:var(--bg)}
 #utop b{font:700 20px/1.2 "Gowun Batang",serif}
 /* 더보기: 앱 이름 글자의 위아래 선에 맞춘 높이. 누르는 자리는 ::after로 넓게 둔다 */
-#utop button{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:20px;min-height:0;margin-bottom:13px;padding:0 9px;border-radius:999px;border:0;background:#bfe3c1;color:#123d22;font-size:13px;line-height:1}
+#utop button{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:20px;min-height:0;margin-bottom:13px;padding:0 9px;border-radius:999px;border:0;background:light-dark(#e6efe2,#22382a);color:light-dark(#3d6349,#a9c4ae);font-size:13px;line-height:1}
 #utop button::after{content:"";position:absolute;inset:-12px -10px}
 #utop svg,#utabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #utop svg{width:14px;height:14px;stroke-width:2.2}
