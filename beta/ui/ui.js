@@ -16,7 +16,7 @@ const TABS = [
 document.body.classList.add('ui');
 
 /* 자리 옮기기 */
-hero.before(mk(`<header id="utop"><b>말씀의 동산</b><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
+hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>버전 3</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
 document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.map(([k, n, d]) => `<button data-tab="${k}">${ic(d)}${n}</button>`).join('')}</nav>`));
 const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
 sec.append(mk('<div id="uday"></div>'));
@@ -43,6 +43,12 @@ const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="ro
 document.body.append(menu);
 $('#howto2').textContent = '사용법 보기';
 menu.firstElementChild.append($('#howto2'), $('#howto'), $('#famBtn'), $('#reset'));
+while ($('#syncst').nextSibling) $('#syncst').nextSibling.remove(); /* 단추를 옮기고 남은 줄바꿈과 점 */
+menu.firstElementChild.append($('main>.note'), $('#appver'));
+/* 가족 이름이 들어간 제목을 위 줄에도 */
+const name0 = () => { const h = $('.top h1'), n = h && h.querySelector('#myname'); $('#utop b').innerHTML = n && n.textContent ? `말씀의 <em>${esc(n.textContent)}</em> 동산` : '말씀의 동산'; };
+if ($('.top h1')) new MutationObserver(name0).observe($('.top h1'), { childList: true, subtree: true, characterData: true });
+name0();
 menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#howto,#famBtn')) menu.classList.remove('on'); });
 $('#umore').addEventListener('click', () => menu.classList.add('on'));
 

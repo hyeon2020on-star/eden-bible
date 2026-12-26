@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226130909';
+(function(){const APP_VER=window.APP_VER='20261226155548';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1587,7 +1587,7 @@ return `<g transform="translate(${x} ${y}) scale(1.15)"><g class="stk${pop?' pop
 <circle cx="-4.6" cy="2.4" r=".9" fill="#fff" opacity=".75"/><circle cx="2.6" cy="2.8" r=".9" fill="#fff" opacity=".75"/></g></g>`}
 function renderGarden(pop){
 $('#gsvg').classList.toggle('gray',!S.resolved);
-document.body.classList.toggle('intro',!S.resolved);$('#gsvg').setAttribute('preserveAspectRatio',S.resolved?'xMidYMid meet':'xMidYMid slice');{const hr=$('#hero'),W0=hr.clientWidth||innerWidth,H0=Math.max(260,Math.min(W0*.75,innerHeight*.68)),nk=S.resolved&&innerWidth>=641?Math.max(1,W0/H0*344/400):1;if(Math.abs(nk-WK)>.004){WK=+nk.toFixed(3);paintBG()}}$('#gsvg').setAttribute('viewBox',S.resolved?`${(200-200*WK).toFixed(1)} 0 ${(400*WK).toFixed(1)} 344`:'0 0 400 300');
+document.body.classList.toggle('intro',!S.resolved);$('#gsvg').setAttribute('preserveAspectRatio',S.resolved?'xMidYMid meet':'xMidYMid slice');{const hr=$('#hero'),W0=hr.clientWidth||innerWidth,H0=Math.max(260,Math.min(W0*.75,innerHeight*.68)),nk=S.resolved&&innerWidth>=641?Math.max(1,W0/H0*344/400):1;if(!window.edenFit&&Math.abs(nk-WK)>.004){WK=+nk.toFixed(3);paintBG()}}$('#gsvg').setAttribute('viewBox',S.resolved?`${(200-200*WK).toFixed(1)} 0 ${(400*WK).toFixed(1)} 344`:'0 0 400 300');
 $('#vow').classList.toggle('on',S.resolved);if(S.resolved)startVow();else clearInterval(vowT);
 $('#veil').classList.toggle('off',S.resolved);
 $('#count').classList.toggle('on',S.resolved);
@@ -1663,8 +1663,8 @@ $('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(myP,myP+1
 
 const GUIDE=[
 ['🌱','말씀을 읽는다는 것',`<p>성경 읽기는 지식을 쌓는 일이기 전에, 날마다 하나님 앞에 서서 그분의 음성을 듣는 일입니다. 하루 분량을 꾸준히 읽으면 약 4개월 만에 성경 전체를 한 번 읽게 됩니다.</p><blockquote>주의 말씀은 내 발에 등이요 내 길에 빛이니이다<small>시편 119:105</small></blockquote><p>오늘 결심한 이 걸음이, 말씀으로 가꾸는 하나의 동산이 됩니다.</p>`],
-['📖','이렇게 읽습니다',`<ul><li><i>🗓️</i><span>하루 분량은 <b>본문 + 시편 + 지혜서</b> 세 부분입니다.</span></li><li><i>⭕</i><span>한 절을 읽을 때마다 절 앞의 <b>동그라미</b>를 눌러 체크합니다. 앞 절까지 한꺼번에 체크됩니다.</span></li><li><i>🌳</i><span>오늘 분량 끝에서 <b>동산으로 가기</b>를 누르면 메인으로 돌아옵니다.</span></li></ul><p style="font-size:14.5px;color:#7a6a4a">펜 쓰기, 형광펜, 스와이프 같은 자세한 기능은 메인 화면의 <b>📘 말씀의 동산 사용법</b>에서 그림과 함께 볼 수 있습니다.</p>`],
-['🙏','이제 함께 시작합니다',`<p>완벽하게 읽지 못한 날이 있어도 괜찮습니다. 다시 펼치는 그날이 새로운 시작입니다. 날마다 조금씩, 말씀이 마음에 심기고 자라 가기를 바랍니다.</p><blockquote>너희는 여호와의 선하심을 맛보아 알지어다<small>시편 34:8</small></blockquote><p style="font-size:14px;color:#8a7a5a">기록은 이 기기에만 저장됩니다. 자세한 사용법은 메인 화면의 <b>📘 말씀의 동산 사용법</b> 버튼에서 언제든 볼 수 있습니다.</p>`]];
+['📖','이렇게 읽습니다',`<ul><li><i>🗓️</i><span>하루 분량은 <b>본문 + 시편 + 지혜서</b> 세 부분입니다.</span></li><li><i>⭕</i><span>한 절을 읽을 때마다 절 앞의 <b>동그라미</b>를 눌러 체크합니다. 앞 절까지 한꺼번에 체크됩니다.</span></li><li><i>🌳</i><span>오늘 분량 끝에서 <b>동산으로 가기</b>를 누르면 메인으로 돌아옵니다.</span></li></ul><p style="font-size:14.5px;color:#7a6a4a">펜 쓰기, 형광펜, 스와이프 같은 자세한 기능은 오른쪽 위 <b>더보기</b>의 <b>사용법 보기</b>에서 그림과 함께 볼 수 있습니다.</p>`],
+['🙏','이제 함께 시작합니다',`<p>완벽하게 읽지 못한 날이 있어도 괜찮습니다. 다시 펼치는 그날이 새로운 시작입니다. 날마다 조금씩, 말씀이 마음에 심기고 자라 가기를 바랍니다.</p><blockquote>너희는 여호와의 선하심을 맛보아 알지어다<small>시편 34:8</small></blockquote><p style="font-size:14px;color:#8a7a5a">기록은 이 기기에만 저장됩니다. 자세한 사용법은 오른쪽 위 <b>더보기</b>의 <b>사용법 보기</b>에서 언제든 볼 수 있습니다.</p>`]];
 let gi=0;function gRender(dir){const [ic,t,b]=GUIDE[gi];$('#gbody').innerHTML=`<div class="gpage" style="--gdx:${dir<0?'-24px':'24px'}"><div class="gic">${ic}</div><h2>${t}</h2>${b}</div>`;
 $('#gstep').textContent=`${gi+1} / ${GUIDE.length}`;$('#gdots').innerHTML=GUIDE.map((_,i)=>`<i class="${i===gi?'on':''}"></i>`).join('');
 $('#gprev').disabled=gi===0;const n=$('#gnext');n.textContent=gi===GUIDE.length-1?'동산으로 들어가기 🌳':'다음';n.classList.toggle('last',gi===GUIDE.length-1);$('#gskip').style.visibility=gi===GUIDE.length-1?'hidden':''}
@@ -1678,20 +1678,22 @@ $('#gskip').addEventListener('click',closeGuide);$('#howto').addEventListener('c
 addEventListener('keydown',e=>{if(!$('#guide').classList.contains('on'))return;if(e.key==='ArrowRight')$('#gnext').click();if(e.key==='ArrowLeft')$('#gprev').click();if(e.key==='Escape')closeGuide()});
 
 const MAN=[
-['check','✅','읽기 체크가 중요한 이유',null,null,`<ul class="gest"><li><i>⭕</i><span>한 절을 읽을 때마다 절 앞의 <b>동그라미</b>를 눌러 체크합니다. 앞 절까지 한꺼번에 체크됩니다.</span></li><li><i>📍</i><span>읽다가 멈추고 나중에 다시 들어오면, <b>마지막으로 체크한 곳 바로 다음</b>부터 이어서 읽을 수 있습니다. 체크하지 않으면 어디까지 읽었는지 기억하지 못합니다.</span></li><li><i>📊</i><span><b>체크해야 읽은 분량으로 계산됩니다.</b> 체크한 만큼 오늘의 원 그래프, 전체 읽기 진행도, 66권 벽돌이 채워집니다.</span></li><li><i>🌳</i><span>한 권의 마지막 절까지 체크하면 동산에 스티커가 붙고 이야기 책 한 장이 열립니다.</span></li><li><i>📱</i><span>체크한 기록은 저장되어 핸드폰, 패드, 컴퓨터 어디서든 이어집니다.</span></li></ul>`],
-['today','📖','오늘의 읽기','오늘의 읽기 카드',['<b>읽기 시작</b> · 오늘 분량을 엽니다. 읽던 중이면 <b>이어 읽기</b>로 바뀝니다.','<b>읽기표 · 성경 목록</b> · 날짜별 읽기표를 보거나, 원하는 책과 장을 골라 자유롭게 읽습니다.','<b>‹ 버튼</b>을 누르거나 카드를 <b>오른쪽으로 밀면(→)</b> 지난 읽기가 나옵니다. 연한 초록 카드에서 <b>다시 읽기</b>를 눌러 필기를 고칠 수 있습니다.','<b>› 버튼</b>을 누르거나 카드를 <b>왼쪽으로 밀면(←)</b> 다음 읽기가 회색으로 보입니다. 🔒 오늘 분량을 마쳐야 열립니다.']],
-['tools','✏️','쓰기 도구','읽기 화면 위쪽 도구줄',['<b>동산으로</b> · 메인 화면으로 돌아갑니다.','<b>넘기기(손)</b> · 켜 두면 손가락으로 책장을 옆으로 밀어 넘깁니다.','<b>볼펜</b> · 또렷한 선으로 밑줄과 메모를 씁니다.','<b>연필</b> · 색연필처럼 부드러운 질감으로 씁니다.','<b>형광펜</b> · 그은 절이 <b>나의 구절</b>에 저절로 모이고, 지우면 함께 빠집니다.','<b>지우개</b> · 문지른 필기를 지웁니다.','<b>색</b> · 펜 색을 고릅니다.','<b>굵기</b> · 다섯 단계로 굵기를 고릅니다.','<b>되돌리기</b> · 방금 쓴 획을 하나씩 지웁니다.','<b>모두 지우기</b> · 이 쪽 필기를 한꺼번에 지웁니다. 한 번 더 눌러야 지워집니다.']],
-['verse','⭕','본문 체크와 형광펜','본문',['절 앞의 <b>동그라미</b>를 누르면 그 절까지 체크됩니다. 앞 절까지 한꺼번에 체크되고, 다시 누르면 취소됩니다.','<b>형광펜</b>으로 그은 절은 메인 화면 <b>나의 구절</b>에 모입니다.']],
-['nav','가','글자와 쪽 넘기기','읽기 화면 아래 막대',['<b>이전 쪽</b>으로 넘깁니다.','<b>글자 크기</b> 막대를 밀어 키우거나 줄입니다. 쪽이 다시 짜입니다.','<b>글자 설정</b> · 숫자로 크기를 정하고, 글꼴 4가지와 줄 간격을 고릅니다.','<b>효과</b> · 책장 넘김 효과와 소리를 고릅니다.','<b>다음 쪽</b>으로 넘깁니다.']],
-['gest','👆','손가락과 펜슬 동작',null,null,`<ul class="gest"><li><i>👆👆</i><span>화면을 <b>두 번 톡톡</b> → 지우개로 바뀝니다. 다시 두 번 톡톡 하면 돌아옵니다.</span></li><li><i>✌️</i><span><b>두 손가락으로 톡</b> → 방금 쓴 것을 되돌립니다.</span></li><li><i>🤏</i><span><b>두 손가락으로 벌리거나 오므리면</b> → 글자 크기가 바뀝니다.</span></li><li><i>✍️</i><span>애플/갤럭시 펜 등으로 한 번 쓰면, 그다음부터 <b>손가락은 넘기기 전용</b>이 됩니다.</span></li><li><i>✋</i><span>펜이나 지우개 모드에서 넘기려고 밀면 넘어가지 않고 <b>화면 가운데에 안내</b>가 뜹니다. 넘길 때는 손 모양 버튼을 누르세요.</span></li></ul>`],
-['gold','✨','숨은 기능 · 황금 상자',null,null,`<ul class="gest"><li><i>👆⏳</i><span>마음에 드는 구절을 <b>손가락으로 꾹 누르고 잠시 기다리면</b> 그 절 전체가 <b>황금색 상자</b>로 표시되고, 메인 화면 <b>나의 구절</b>에 자동으로 담깁니다.</span></li><li><i>🔁</i><span>황금 상자를 <b>한 번 더 꾹 누르면</b> 풀립니다.</span></li><li><i>✋</i><span>손 모양(넘기기) 도구일 때 작동합니다. 펜슬을 쓰는 중이라면 손가락으로 누르면 됩니다.</span></li></ul>`],
+['check','✅','읽기 체크가 중요한 이유',null,null,`<ul class="gest"><li><i>⭕</i><span>한 절을 읽을 때마다 절 앞의 <b>동그라미</b>를 눌러 체크합니다. 앞 절까지 한꺼번에 체크됩니다.</span></li><li><i>📍</i><span>읽다가 멈추고 나중에 다시 들어오면, <b>마지막으로 체크한 곳 바로 다음</b>부터 이어서 읽을 수 있습니다. 체크하지 않으면 어디까지 읽었는지 기억하지 못합니다.</span></li><li><i>👍</i><span>동그라미를 하나씩 누르지 않아도, 읽기 화면 아래의 <b>여기까지 읽음</b>을 누르면 펼친 쪽의 마지막 절까지 한 번에 체크되고 메인 화면으로 나갑니다.</span></li><li><i>📊</i><span><b>체크해야 읽은 분량으로 계산됩니다.</b> 체크한 만큼 오늘의 원 그래프, 성경 전체 진행도, 말씀 성벽이 채워집니다.</span></li><li><i>🌳</i><span>한 권의 마지막 절까지 체크하면 동산에 스티커가 붙고 이야기 책 한 장이 열립니다.</span></li><li><i>📱</i><span>체크한 기록은 저장되어 핸드폰, 패드, 컴퓨터 어디서든 이어집니다.</span></li></ul>`],
+['menu','🧭','화면 고르기','아래 메뉴',['<b>동산</b> · 스티커가 붙는 동산과 이야기 책을 봅니다.','<b>내 기록</b> · 읽기 진행도와 나의 구절이 있습니다.','<b>오늘</b> · 오늘 읽을 분량입니다. 앱을 열면 이 화면부터 나옵니다.','<b>성벽</b> · 다 읽은 책만큼 벽돌이 쌓입니다.','<b>함께</b> · 가족의 읽기와 은혜 나눔을 봅니다.'],`<ul class="gest"><li><i>👈</i><span>화면을 <b>좌우로 밀어도</b> 옆 메뉴로 넘어갑니다. 패드를 가로로 놓으면 메뉴가 왼쪽에 섭니다.</span></li><li><i>☰</i><span>오른쪽 위 <b>더보기</b>에는 사용법, 시작 안내, 가족 관리, 버전 표시가 있습니다.</span></li></ul>`],
+['today','📖','오늘의 읽기','오늘',['<b>읽기 시작</b> · 오늘 분량을 엽니다. 읽던 중이면 <b>이어서 읽기</b>로 바뀝니다.','<b>오늘 읽을 성경</b> · 이름을 누르면 그 성경부터 펼쳐집니다. 동그라미가 읽은 만큼 채워집니다.','<b>성경 전체</b> · 1,189장 가운데 읽은 비율입니다.','<b>이번 주</b> · 요일을 누르면 그날 분량이 나옵니다. 지난 날은 <b>다시 읽기</b>로 필기를 고칠 수 있습니다.','<b>전체 읽기표</b> · 147일 읽기표를 보거나, 원하는 책과 장을 골라 자유롭게 읽습니다.'],`<ul class="gest"><li><i>👉</i><span>판을 <b>오른쪽으로 밀면</b> 지난 읽기, <b>왼쪽으로 밀면</b> 다음 읽기가 나옵니다. 가운데 <b>오늘</b> 단추를 누르면 오늘 분량으로 돌아옵니다.</span></li><li><i>🌙</i><span>다음 날 분량은 <b>전날 밤 10시</b>에 열립니다.</span></li></ul>`],
+['nav','가','읽기 화면','읽기 화면 아래 막대',['<b>모래시계</b> · 이 성경을 읽었다고 체크하려면 더 머물러야 하는 시간입니다. 다 되면 사라집니다.','<b>쪽수</b> · 지금 쪽과 전체 쪽수입니다.','<b>이전 쪽</b>으로 넘깁니다.','오늘 분량 가운데 <b>체크한 절 수</b>입니다.','<b>여기까지 읽음</b> · 펼친 쪽의 마지막 절까지 체크하고 메인 화면으로 나갑니다.','<b>다음 쪽</b>으로 넘깁니다.'],`<ul class="gest"><li><i>가</i><span>위쪽의 <b>글자</b>를 누르면 글자 크기, 글꼴, 줄 간격과 책장 넘김 효과, 소리를 고릅니다.</span></li></ul>`],
+['verse','⭕','본문 체크와 형광펜','본문',['절 앞의 <b>동그라미</b>를 누르면 그 절까지 체크됩니다. 앞 절까지 한꺼번에 체크되고, 다시 누르면 취소됩니다.','<b>형광펜</b>으로 그은 절은 내 기록의 <b>나의 구절</b>에 모입니다.']],
+['tools','✏️','쓰기 도구','읽기 화면 위쪽 도구줄',['<b>나가기</b> · 메인 화면으로 돌아갑니다.','<b>필기</b> · 누르면 아래 도구줄이 나옵니다. 다 쓰고 <b>필기 끝</b>을 누르면 손가락으로 책장을 넘길 수 있습니다.','<b>볼펜</b> · 또렷한 선으로 밑줄과 메모를 씁니다.','<b>연필</b> · 색연필처럼 부드러운 질감으로 씁니다.','<b>형광펜</b> · 그은 절이 <b>나의 구절</b>에 저절로 모이고, 지우면 함께 빠집니다.','<b>지우개</b> · 문지른 필기를 지웁니다.','<b>되돌리기</b> · 방금 쓴 획을 하나씩 지웁니다.','<b>색</b> · 펜 색을 고릅니다.','<b>굵기</b> · 다섯 단계로 굵기를 고릅니다.','<b>모두 지우기</b> · 이 쪽 필기를 한꺼번에 지웁니다. 한 번 더 눌러야 지워집니다.']],
+['gest','👆','손가락과 펜슬 동작',null,null,`<ul class="gest"><li><i>👆👆</i><span>화면을 <b>두 번 톡톡</b> → 지우개로 바뀝니다. 다시 두 번 톡톡 하면 돌아옵니다.</span></li><li><i>✌️</i><span><b>두 손가락으로 톡</b> → 방금 쓴 것을 되돌립니다.</span></li><li><i>🤏</i><span><b>두 손가락으로 벌리거나 오므리면</b> → 글자 크기가 바뀝니다.</span></li><li><i>✍️</i><span>애플/갤럭시 펜 등으로 한 번 쓰면, 그다음부터 <b>손가락은 넘기기 전용</b>이 됩니다.</span></li><li><i>✋</i><span>펜이나 지우개 모드에서 넘기려고 밀면 넘어가지 않고 <b>화면 가운데에 안내</b>가 뜹니다. 넘길 때는 <b>필기 끝</b>을 누르세요.</span></li></ul>`],
+['gold','✨','숨은 기능 · 황금 상자',null,null,`<ul class="gest"><li><i>👆⏳</i><span>마음에 드는 구절을 <b>손가락으로 꾹 누르고 잠시 기다리면</b> 그 절 전체가 <b>황금색 상자</b>로 표시되고, 내 기록의 <b>나의 구절</b>에 자동으로 담깁니다.</span></li><li><i>🔁</i><span>황금 상자를 <b>한 번 더 꾹 누르면</b> 풀립니다.</span></li><li><i>✋</i><span><b>필기</b>를 켜지 않았을 때 작동합니다. 펜슬을 쓰는 중이라면 손가락으로 누르면 됩니다.</span></li></ul>`],
 ['end','🌳','오늘 분량 마치기','오늘 분량의 마지막 쪽',['마지막 절까지 체크하면 오늘 읽기가 끝납니다. <b>동산으로 가기</b>를 누르면 메인 화면으로 돌아옵니다.']],
-['cards','💛','나의 구절 · 이야기 책 · 진행도','메인 화면 카드',['<b>카드 만들기</b> · 나의 구절을 그림 카드로 만들어 간직하고 나눕니다.','<b>빼기</b> · 나의 구절에서 지웁니다.','<b>이야기 책 펼치기</b> · 다 읽은 책마다 열린 동산 이야기를 읽습니다. 왼쪽 숫자가 읽은 순서입니다.','<b>읽기 진행도</b> · 성경 전체 1,189장 가운데 읽은 비율입니다.']],
-['garden','🍎','동산 가꾸기','동산',['성경 <b>한 권을 다 읽으면</b> 그 책의 스티커가 붙습니다. 스티커를 누르면 어느 책인지 보입니다.','<b>흐린 흑백 그림자</b>는 아직 읽지 않은 책의 자리입니다. 누르면 어느 책의 자리인지 보입니다.','지금까지 모은 <b>스티커 수</b>입니다.','결심한 날부터 며칠째인지 알려 주는 문구입니다.']],
-['wall','🧱','성경 66권 벽돌','메인 화면 맨 아래',['<b>다 읽은 책</b>은 벽돌이 진하게 칠해집니다. 구약은 초록, 신약은 황토색입니다.','<b>읽는 중인 책</b>은 읽은 장만큼 옅게 차오릅니다.']]];
+['garden','🍎','동산 가꾸기','동산',['지금까지 모은 <b>스티커 수</b>입니다.','결심한 날부터 며칠째인지 알려 주는 문구입니다.','성경 <b>한 권을 다 읽으면</b> 그 책의 스티커가 붙습니다. 누르면 어느 책인지 보입니다.','<b>흐린 그림자</b>는 아직 읽지 않은 책의 자리입니다. 누르면 어느 책의 자리인지 보입니다.','<b>이야기 책 펼치기</b> · 다 읽은 책마다 열린 동산 이야기를 읽습니다. 왼쪽 숫자가 읽은 순서입니다.'],`<ul class="gest"><li><i>🤏</i><span>그림을 <b>두 손가락으로 벌리면</b> 크게 볼 수 있고, 밀어서 옮길 수 있습니다. <b>전체 보기</b>를 누르면 원래대로 돌아옵니다.</span></li></ul>`],
+['cards','💛','내 기록','내 기록',['<b>읽기 진행도</b> · 성경 전체 1,189장 가운데 읽은 비율입니다.','<b>전체 읽기표 보기</b> · 147일 읽기표를 엽니다.','<b>카드 만들기</b> · 나의 구절을 그림 카드로 만들어 간직하고 나눕니다.','<b>빼기</b> · 나의 구절에서 지웁니다.','<b>성경 이름</b> · 누르면 그 성경에서 모은 구절을 책처럼 모두 봅니다.']],
+['wall','🧱','말씀 성벽','성벽',['<b>다 읽은 책</b>은 벽돌이 진하게 칠해집니다. 구약은 초록, 신약은 황토색입니다.','<b>읽는 중인 책</b>은 읽은 장만큼 옅게 차오릅니다.','66권 가운데 읽은 분량입니다.']],
+['share','👪','함께','함께',['<b>가족의 읽기</b> · 며칠을 읽었는지, 다 읽은 성경이 몇 권인지, 오늘 읽었는지 보입니다.','<b>오늘의 은혜 적기</b> · 깨달은 말씀과 은혜를 가족과 나눕니다.','<b>나눔 글</b> · 두 줄까지 보이고, 누르면 끝까지 펼쳐집니다.']]];
 let mBuilt=false;function buildManual(){if(mBuilt)return;mBuilt=true;
 $('#mtoc').innerHTML=MAN.map(m=>`<button data-mt="${m[0]}">${m[1]} ${m[2]}</button>`).join('');
-$('#mbody').innerHTML=MAN.map(([k,ic,t,alt,items,extra])=>`<section id="m-${k}"><h3>${ic} ${t}</h3>${items?`<figure><img src="howto/${k}.jpg" alt="${alt} 화면" loading="lazy"></figure><ol>${items.map((x,i)=>`<li><em>${i+1}</em><span>${x}</span></li>`).join('')}</ol>`:''}${extra||''}</section>`).join('')}
+$('#mbody').innerHTML=MAN.map(([k,ic,t,alt,items,extra])=>`<section id="m-${k}"><h3>${ic} ${t}</h3>${items?`<figure><img src="howto/${k}.jpg?v=3" alt="${alt} 화면" loading="lazy"></figure><ol>${items.map((x,i)=>`<li><em>${i+1}</em><span>${x}</span></li>`).join('')}</ol>`:''}${extra||''}</section>`).join('')}
 function openManual(k){buildManual();$('#manual').classList.add('on');document.body.style.overflow='hidden';if(k)$('#m-'+k)?.scrollIntoView();else $('#mbody').scrollTop=0}
 
 window.edenBusy=()=>{const f=document.getElementById('fam');return !!(window.__fxRun||document.querySelector('#fx.on,#pfx.on,#smodal.on,#reader.on,#manual.on,#guide.on,#gate,#wst,#bootc,#done.on,#notem.on,#osm,#icontip')||document.body.classList.contains('wrev')||(f&&f.classList.contains('on')))};
@@ -2071,8 +2073,361 @@ $('#shuf').addEventListener('click',()=>{shuf++;drawCard()});
 $('#segFmt').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;fmt=b.dataset.m;$$('#segFmt button').forEach(x=>x.classList.toggle('on',x===b));drawCard()});
 $('#copyV').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`${cardT} (${cardB} ${cardC}:${cardV})`);toast('구절을 복사했습니다')}catch(e){toast('복사가 막혀 있어요. 길게 눌러 선택해 주세요')}});
 
+/*ui.js 시작*/
+/* 새 화면 배치 (UI 개선안). 운영 앱 스크립트의 "시작" 바로 앞에 끼워 넣어, 기록·읽기 기능은 그대로 쓰고 배치만 바꾼다. */
+{
+const mk = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+/* 이모지는 기기마다 입체로 그려져서, 모래시계와 스피커는 선으로 된 평면 그림을 쓴다 */
+const HG = ic('<path d="M6 3h12M6 21h12M7.5 3v3.5c0 2.4 4.5 3.6 4.5 5.5s-4.5 3.1-4.5 5.5V21M16.5 3v3.5c0 2.4-4.5 3.6-4.5 5.5s4.5 3.1 4.5 5.5V21"/><path class="f" d="M9 20.2c.3-2 1.6-2.9 3-2.9s2.7.9 3 2.9z"/>');
+const SPK = (on) => ic(`<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>${on ? '<path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}`);
+const main = $('main'), sec = $('.today'), hero = $('#hero');
+const TABS = [
+  ['garden', '동산', '<path d="M12 21v-7M12 14a6 6 0 01-5.7-8 6 6 0 0111.4 0A6 6 0 0112 14zM7 21h10"/>'],
+  ['mine', '내 기록', '<path d="M7 3h10v18l-5-4-5 4z"/>'],
+  ['today', '오늘', '<path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/>'],
+  ['wall', '성벽', '<path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'],
+  ['share', '함께', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.3 3.3 0 010 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>'],
+];
+document.body.classList.add('ui');
+
+/* 자리 옮기기 */
+hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>버전 3</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
+document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.map(([k, n, d]) => `<button data-tab="${k}">${ic(d)}${n}</button>`).join('')}</nav>`));
+const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
+sec.append(mk('<div id="uday"></div>'));
+put('today', sec, mk('<section id="uweek" aria-label="이번 주 읽기"></section>'), mk('<button class="uline" id="ufam" hidden></button>'));
+/* 동산: 제목과 설명은 그림 위, 이야기 책은 그림 아래 */
+hero.before(mk('<div id="ugh"><h2>나의 동산</h2><p>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다.</p></div>'));
+put('garden', $('.treasure'));
+/* 내 기록: 진행도와 나의 구절이 한 화면을 채운다. 성벽은 자기 화면이 있다 */
+put('mine', mk('<div id="umine"><h2 class="uh">내 기록</h2></div>'));
+put('wall', $('#wall'));
+$('#umine').append($('.pcard'), $('#myList').closest('.card'));
+$('#myList').closest('.card').id = 'umy';
+$('#wall').prepend(mk('<div id="whd"><div></div><div id="wring"></div></div>'));
+$('#wall .wsub').textContent = '성경을 읽고 말씀의 성벽을 쌓아보세요';
+$('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
+put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
+/* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
+$('#noteList').addEventListener('touchstart', (e) => { if ($('#noteList').scrollTop > 0) e.stopPropagation(); }, { passive: true });
+/* 나눔 글은 두 줄까지만 보이고, 누르면 끝까지 펼친다 */
+$('#noteList').addEventListener('click', (e) => { const n = e.target.closest('.nb'); if (n) n.classList.toggle('open'); });
+$('.treasure h3').after(mk('<span id="sopen"></span>'));
+$('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
+const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
+document.body.append(menu);
+$('#howto2').textContent = '사용법 보기';
+menu.firstElementChild.append($('#howto2'), $('#howto'), $('#famBtn'), $('#reset'));
+while ($('#syncst').nextSibling) $('#syncst').nextSibling.remove(); /* 단추를 옮기고 남은 줄바꿈과 점 */
+menu.firstElementChild.append($('main>.note'), $('#appver'));
+/* 가족 이름이 들어간 제목을 위 줄에도 */
+const name0 = () => { const h = $('.top h1'), n = h && h.querySelector('#myname'); $('#utop b').innerHTML = n && n.textContent ? `말씀의 <em>${esc(n.textContent)}</em> 동산` : '말씀의 동산'; };
+if ($('.top h1')) new MutationObserver(name0).observe($('.top h1'), { childList: true, subtree: true, characterData: true });
+name0();
+menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#howto,#famBtn')) menu.classList.remove('on'); });
+$('#umore').addEventListener('click', () => menu.classList.add('on'));
+
+/* 화면 바꾸기 */
+let tab = 'today';
+function setTab(k) {
+  tab = k; document.body.dataset.tab = k; zoomOff();
+  $$('#utabs button').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  scrollTo(0, 0);
+  if (S.resolved && (k === 'today' || k === 'garden')) renderGarden();
+}
+$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(b.dataset.tab); });
+hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) setTab('garden'); });
+/* 화면을 좌우로 밀면 옆 메뉴로. 하루 판(날짜 넘기기)과 여러 쪽인 나의 구절(구절 넘기기)은 원래 밀기를 그대로 쓴다. */
+const ORDER = TABS.map((t) => t[0]);
+let ts = null, tabSwiped = false;
+const slide = (k) => { document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); };
+document.addEventListener('pointerdown', (e) => {
+  tabSwiped = false; ts = null;
+  if (!S.resolved || !e.isPrimary || !e.target.closest('main,#hero,#ugh,#utop') || e.target.closest('.today,input,textarea')) return;
+  if (zoomed() && e.target.closest('#hero')) return; /* 확대한 동안의 한 손가락 밀기는 그림 옮기기 */
+  if (e.target.closest('#myList .myv') && $('#myList [data-mp]')) return;
+  ts = { x: e.clientX, y: e.clientY };
+});
+document.addEventListener('pointercancel', () => { ts = null; });
+document.addEventListener('pointerup', (e) => {
+  if (!ts) return;
+  const dx = e.clientX - ts.x, dy = e.clientY - ts.y, k = dx < 0 ? 1 : -1; ts = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
+  const to = ORDER[ORDER.indexOf(tab) + k];
+  if (to) { setTab(to); slide(k); }
+});
+document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
+const garden0 = renderGarden;
+/* 그림을 자리의 비율에 맞춰 그린다: 나무가 잘리지 않고 가운데 오도록 하늘과 풀밭을 위아래로 더 그린다. */
+window.edenFit = true; /* 원래의 그림 폭 계산을 끈다 */
+const FLOOR = 308; /* 연못 바로 아래. 이 밑의 빈 풀밭은 보이지 않게 한다 */
+function fitBox() {
+  const H = hero.clientHeight, r = hero.clientWidth / H, day = tab === 'today';
+  /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다 */
+  const w = Math.max(day ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
+  const y = day ? Math.min(125 - h / 2, FLOOR - h) : FLOOR - h;
+  return { k: +Math.max(1, w / 400).toFixed(3), box: [200 - w / 2, y, w, h].map((x) => x.toFixed(1)).join(' ') };
+}
+function extendBG() {
+  for (const id of ['gsky', 'gsun', 'gglow']) { const e = $(`#gbg rect[fill="url(#${id})"]`); e.setAttribute('y', -600); e.setAttribute('height', 900); }
+  const line = (id, a, b) => { const g = $('#' + id); g.setAttribute('gradientUnits', 'userSpaceOnUse'); g.setAttribute('y1', a); g.setAttribute('y2', b); g.setAttribute('x2', 0); };
+  line('gsky', 0, 300); line('gstrip', 293, 353);
+  $('#gbg rect[fill="url(#gstrip)"]').setAttribute('height', 700);
+}
+/* 동산 자세히 보기: 두 손가락으로 벌리고 오므리고 옮긴다. 확대한 뒤에는 한 손가락으로도 옮긴다.
+   손을 대고 있는 동안은 그림을 통째로 늘이고, 손을 떼면 그 자리를 다시 그려 또렷하게 한다. */
+const ZMAX = 5, gsvg = $('#gsvg'), fingers = new Map();
+let base = null, baseKey = '', view = null, T = { s: 1, x: 0, y: 0 }, G = null, raf = 0;
+const zoomed = () => !!view;
+const cbox = () => view || base;
+hero.append(mk('<button id="gfull" type="button">전체 보기</button>'));
+function showView() {
+  gsvg.setAttribute('viewBox', cbox().map((x) => x.toFixed(2)).join(' ')); gsvg.style.transform = '';
+  T = { s: 1, x: 0, y: 0 }; hero.classList.toggle('zoom', zoomed());
+}
+function zoomOff() { view = null; G = null; fingers.clear(); if (base) showView(); }
+$('#gfull').addEventListener('click', (e) => { e.stopPropagation(); zoomOff(); });
+/* 확대 한도와 가장자리를 넘지 않게 */
+function clampT(n) {
+  const W = hero.clientWidth, H = hero.clientHeight, c = cbox(), z = base[2] / c[2];
+  const s = Math.min(ZMAX / z, Math.max(1 / z, n.s)), k = W / c[2];
+  const lim = (v, a, len, size) => Math.min(-a * k * s, Math.max(size - (a + len) * k * s, v));
+  return { s, x: lim(n.x, base[0] - c[0], base[2], W), y: lim(n.y, base[1] - c[1], base[3], H) };
+}
+function drawT() { raf = 0; gsvg.style.transform = `translate(${T.x}px,${T.y}px) scale(${T.s})`; }
+function commitT() {
+  const c = cbox(), k = c[2] / hero.clientWidth, w = c[2] / T.s, h = c[3] / T.s;
+  view = base[2] / w < 1.02 ? null : [c[0] - (T.x / T.s) * k, c[1] - (T.y / T.s) * k, w, h];
+  cancelAnimationFrame(raf); raf = 0; showView();
+}
+const spot = () => { const r = hero.getBoundingClientRect(), a = [...fingers.values()].slice(0, 2), b = a[1] || a[0]; return { n: a.length, x: (a[0].x + b.x) / 2 - r.left, y: (a[0].y + b.y) / 2 - r.top, d: Math.hypot(a[0].x - b.x, a[0].y - b.y) }; };
+function zoomAt(s, x, y, x0 = x, y0 = y, t0 = T) {
+  const c = clampT({ s, x: 0, y: 0 }).s; /* 한도에 걸린 배율로 손가락 밑의 자리를 맞춘다 */
+  T = clampT({ s: c, x: x - ((x0 - t0.x) / t0.s) * c, y: y - ((y0 - t0.y) / t0.s) * c });
+}
+const inGarden = (e) => tab === 'garden' && S.resolved && base && !e.target.closest('#gfull');
+hero.addEventListener('pointerdown', (e) => {
+  if (!inGarden(e)) return;
+  if (e.isPrimary) fingers.clear();
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size > 1 || zoomed()) G = { ...spot(), t: { ...T }, moved: G?.moved || fingers.size > 1 };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!G) return;
+  const p = spot(); if (p.n !== G.n) return;
+  if (!G.moved && Math.hypot(p.x - G.x, p.y - G.y) < 6) return;
+  G.moved = true; zoomAt(p.n > 1 && G.d > 0 ? G.t.s * (p.d / G.d) : G.t.s, p.x, p.y, G.x, G.y, G.t);
+  if (!raf) raf = requestAnimationFrame(drawT);
+});
+const lift = (e) => {
+  if (!fingers.delete(e.pointerId) || !G) return;
+  if (fingers.size) { G = { ...spot(), t: { ...T }, moved: G.moved }; return; }
+  if (G.moved) { commitT(); tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); } /* 옮긴 자리의 그림자가 눌리지 않게 */
+  G = null;
+};
+document.addEventListener('pointerup', lift); document.addEventListener('pointercancel', lift);
+/* 컴퓨터: 트랙패드로 벌리기, Ctrl+휠 */
+hero.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey || !inGarden(e)) return;
+  e.preventDefault(); const r = hero.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top); commitT();
+}, { passive: false });
+/* 사파리의 화면 전체 확대와 당겨서 새로 고침이 끼어들지 않게 */
+for (const n of ['gesturestart', 'gesturechange']) hero.addEventListener(n, (e) => { if (tab === 'garden') e.preventDefault(); });
+hero.addEventListener('touchstart', (e) => { if (tab === 'garden' && (zoomed() || e.touches.length > 1)) e.stopPropagation(); }, { passive: true });
+renderGarden = function (pop) {
+  if (!S.resolved || !hero.clientHeight) return garden0(pop);
+  const { k, box } = fitBox();
+  if (Math.abs(k - WK) > 0.004) { WK = k; paintBG(); }
+  extendBG(); garden0(pop); base = box.split(' ').map(Number);
+  if (!view || baseKey !== box) zoomOff();
+  baseKey = box; showView();
+};
+new ResizeObserver(() => { if (S.resolved && hero.clientHeight && baseKey !== fitBox().box) renderGarden(); }).observe(hero);
+
+/* 오늘 카드 */
+const today = () => (U.n != null ? U.n : nextDay());
+function partsOf(day) {
+  const u = day == null ? U : unitOf('d' + day), ids = [...new Set(u.segs.map((x) => x[4] || 0))];
+  return ids.map((p, k) => {
+    const all = u.segs.reduce((a, x) => a + ((x[4] || 0) === p ? x[3] - x[2] + 1 : 0), 0);
+    const got = day == null ? V.reduce((a, x, i) => a + (x.part === p && isCk(i + 1) ? 1 : 0), 0) : dayDone(day) ? all : 0;
+    return { p, name: u.parts[k], all, got };
+  });
+}
+function paintDay() {
+  const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
+  const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
+  const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
+  const go = wait ? `${whenTxt(wait.until)} 열림` : lock ? '잠겨 있어요' : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const ch = chapters(), pc = (ch / 1189) * 100;
+  $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span>
+      <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}</button></div>
+    <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
+    <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
+    ${!other && U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
+}
+function paintWeek() {
+  const t = today(), c = VD ?? t, w = Math.floor(c / 7), a = w * 7, last = Math.min(PLAN.length, a + 7);
+  let h = '';
+  for (let i = a; i < last; i++) {
+    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? 'td' : 'lk', i === c ? 'sel' : ''].join(' ');
+    h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : i === t ? '오늘' : '잠김'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
+  }
+  $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><div class="wd7">${h}</div>`;
+}
+function paintLines() {
+  $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';
+  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`;
+  /* 가족 줄은 "19일, 다 읽은 성경 15권"으로 짧게 */
+  $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
+  const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
+  if (ring) $('#wring').replaceChildren(ring);
+  $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b> / 1,189장<br>읽은 날 ${S.dd.length} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
+  const fr = $$('#famList .fr'), f = $('#ufam');
+  f.hidden = !fr.length;
+  if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
+}
+const today0 = renderToday;
+renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
+new MutationObserver(paintLines).observe($('#famList'), { childList: true });
+const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
+$('#ufam').addEventListener('click', () => setTab('share'));
+/* 원래는 단추가 아닌 곳에서만 밀 수 있다. 판 안의 단추 위에서 시작한 밀기도 날짜를 넘기고, 그때는 눌림으로 치지 않는다. */
+let sw = null, swiped = false;
+sec.addEventListener('pointerdown', (e) => { swiped = false; sw = e.target.closest('button') ? { x: e.clientX, y: e.clientY } : null; });
+addEventListener('pointercancel', () => { sw = null; });
+addEventListener('pointerup', (e) => {
+  if (!sw) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y, k = dx < 0 ? 1 : -1; sw = null;
+  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+  swiped = true; setTimeout(() => { swiped = false; }, 60);
+  const c = VD ?? today(), n = c + k;
+  if (n < 0 || n >= PLAN.length) return;
+  showDay(n); sec.classList.remove('slideL', 'slideR'); void sec.offsetWidth; sec.classList.add(k > 0 ? 'slideL' : 'slideR');
+});
+sec.addEventListener('click', (e) => { if (swiped) { swiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
+let want = null;
+sec.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-part]');
+  if (p) { want = +p.dataset.part; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
+  if (e.target.closest('#uring')) setTab('mine');
+  if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
+  if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); }
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-plan]')) openPick();
+  const d = e.target.closest('#uweek [data-day]'); if (d) showDay(+d.dataset.day);
+  const w = e.target.closest('#uweek [data-wk]');
+  if (w) { const t = today(), k = Math.floor((VD ?? t) / 7) + +w.dataset.wk; showDay(Math.floor(t / 7) === k ? t : k * 7); }
+});
+
+document.addEventListener('click', (e) => { if (e.target.closest('#lkm [data-lk=my]')) { $('#lkm').classList.remove('on'); if (rd.classList.contains('on')) closeReader(); setTab('mine'); e.stopPropagation(); } }, true);
+
+/* 읽기 화면 */
+const rd = $('#reader');
+localStorage.setItem('eden-fshint', '1');
+$('#back').insertAdjacentHTML('afterend', `<button class="ib" id="uclose">${ic('<path d="M15 5l-7 7 7 7"/>')}나가기</button>`);
+$('#back').style.display = 'none';
+$('#uclose').addEventListener('click', () => $('#back').click());
+const pen = mk(`<button class="pill" id="upen">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>')}<span>필기</span></button>`);
+$('.rbar').append($('#aa'), pen);
+$('#aa').querySelector('span').textContent = '글자';
+const row2 = mk('<div id="row2"><div id="uparts"></div></div>');
+$('#tools').before(row2); row2.append($('#tools'));
+$('.navc').append(mk('<button id="uread"></button>'), $('#pno'));
+$('.navc').prepend($('#prog'));
+$('#prev').insertAdjacentHTML('beforeend', '<span>이전</span>'); $('#next').insertAdjacentHTML('afterbegin', '<span>다음</span>');
+$('#fontp h3').after($('#fsSamp'));
+const more = mk('<details id="uset"><summary>넘김 효과와 소리</summary></details>');
+[...$('#sets').children].forEach((x) => { if (!x.matches('.pclose,.hint')) more.append(x); });
+$('#fontp').append(more);
+
+const tool0 = setTool;
+setTool = function (t) { tool0(t); rd.classList.toggle('wr', t !== 'hand'); pen.classList.toggle('on', t !== 'hand'); pen.querySelector('span').textContent = t === 'hand' ? '필기' : '필기 끝'; };
+pen.addEventListener('click', () => { setTool(tool === 'hand' ? lastDraw : 'hand'); toast(tool === 'hand' ? '손가락으로 밀어 책장을 넘길 수 있어요' : '글자 위에 바로 써 보세요'); });
+const jump0 = jump;
+jump = function (i) { if (want != null) { const k = V.findIndex((x) => x.part === want); want = null; if (k >= 0) { const e = V.findIndex((x, j) => x.part === V[k].part && !isCk(j + 1)); i = pageOf((e < 0 ? k : e) + 1); } } jump0(i); };
+const here = () => (pages[cur] ? pages[cur].v : []);
+/* 성경 전체에서 읽은 장: 이미 마친 장 + 오늘 분량에서 방금 다 체크한 장 */
+function chapters() {
+  const done = new Set(Object.entries(S.cd).flatMap(([b, a]) => a.map((c) => b + '_' + c)));
+  let k = 0;
+  U.segs.forEach(([b, c, f, t]) => { const n = t - f + 1, a = k; k += n; if (n === clen(b, c) && V.slice(a, k).every((x, i) => isCk(a + i + 1))) done.add(b + '_' + c); });
+  return done.size;
+}
+function paintRead() {
+  if (!pages.length) return;
+  const ids = [...new Set(V.map((x) => x.part))], now = curPart();
+  $('#rtitle').textContent = U.title;
+  const box = $('#uparts'), draw = (f) => { box.innerHTML = ids.map((p, k) => `<button data-up="${p}" class="${p === now ? 'on' : ''} ${V.every((x, i) => x.part !== p || isCk(i + 1)) ? 'ok' : ''}">${esc(f(U.parts[k]))}</button>`).join(''); };
+  draw((x) => x);
+  if (box.scrollWidth > box.clientWidth + 1) draw(shortRef); /* 좁은 폰에서는 약어로 */
+  $('#uread').textContent = cur === pages.length - 1 && S.last === V.length ? '동산으로 가기' : '여기까지 읽음';
+}
+/* 모래시계(남은 최소 읽기 시간)는 책장 아래 가운데, 쪽수는 그 오른쪽 끝. 책장마다 넣어 넘길 때 함께 넘어간다. */
+const hg0 = hgPaint;
+hgPaint = function () {
+  hg0(); const h = $('#hg'), t = h.hidden ? '' : h.textContent;
+  for (const i of [cur - 1, cur, cur + 1]) {
+    const el = pages[i]?.el; if (!el) continue;
+    const g = el.querySelector('.hgp') || el.querySelector('.pf').insertAdjacentElement('afterend', mk('<div class="hgp"><span></span></div>'));
+    g.hidden = !t; if (g.firstChild.dataset.t !== t) { g.firstChild.dataset.t = t; g.firstChild.innerHTML = HG + esc(t.replace(/^\S+\s*/, '')); }
+  }
+};
+window.edenSpk = SPK(true); /* 환영 화면의 소리 안내 */
+MAN.forEach((m) => { m.forEach((x, i) => { if (typeof x === 'string' && x.includes('⏳')) m[i] = x.replace('⏳', HG); }); });
+const mbUI0 = mbSndUI;
+mbSndUI = function () { mbUI0(); const b = $('#mybook .mbs'); if (b) b.innerHTML = SPK(!!MBK()); };
+const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
+const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); };
+$('#uparts').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) go(pageOf(V.findIndex((x) => x.part === +b.dataset.up) + 1)); });
+/* 여기까지 읽음: 펼친 쪽의 마지막 절까지(보고 있는 성경 안에서만) 체크하고, 메인으로 나가 마무리 창을 띄운다. */
+const bye = mk('<div id="ubye" role="dialog" aria-modal="true" aria-label="읽기 마무리"><div></div></div>');
+document.body.append(bye);
+const byeOff = () => { if (!bye.classList.contains('on')) return; bye.classList.remove('on'); document.body.style.overflow = ''; };
+const busy0 = window.edenBusy;
+window.edenBusy = () => bye.classList.contains('on') || busy0();
+$('#uread').addEventListener('click', () => {
+  if (cur === pages.length - 1 && S.last === V.length) { $('#book [data-home]').click(); return; }
+  const n = here().at(-1), at = V[n - 1], part = at.part, first = V.findIndex((x) => x.part === part) + 1, add = [];
+  for (let i = first; i <= n; i++) if (!isCk(i)) add.push(i);
+  if (add.length) {
+    if (V.every((x, i) => x.part !== part || i < n || isCk(i + 1)) && rtBlock(part)) return;
+    XK().push(...add); ckNorm(); save(); paintChecks();
+    if (S.last === V.length) { finishUnit(); return; } /* 오늘 분량을 다 마치면 원래의 완료 창과 스티커로 이어진다 */
+  }
+  const got = ckN(), all = V.length, where = `${NB[at.b]} ${at.c}${unit(at.b)} ${at.v}절`, was = RET;
+  if (was) toast(`${where}까지 읽음으로 저장했습니다`);
+  closeReader(); setTab('today'); saveNow();
+  if (was) return; /* 지난 날을 다시 읽던 중이면 메인으로만 돌아간다 */
+  bye.firstChild.innerHTML = `<h2>오늘은 여기까지</h2><p class="at">${esc(where)}까지 읽었습니다</p>
+    <div class="ubar"><i style="width:${(got / all) * 100}%"></i></div><p>오늘 분량 ${all}절 중 ${got}절</p>
+    <p class="ok">읽은 곳을 저장했습니다.<br>이제 앱을 닫으셔도 됩니다.</p>
+    <button data-main>메인 화면 보기</button><button data-more>이어서 더 읽기</button>`;
+  bye.classList.add('on'); document.body.style.overflow = 'hidden';
+});
+bye.addEventListener('click', (e) => { if (e.target.closest('[data-main]')) byeOff(); if (e.target.closest('[data-more]')) { byeOff(); want = null; $('#go').click(); } });
+/* 앱을 내렸다가 다시 열면 메인 화면부터 보인다 */
+let hid = false;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hid = bye.classList.contains('on'); else if (hid) { hid = false; byeOff(); } });
+
+/* 한 권을 마쳐 스티커가 날아갈 때는 동산 화면에서 보여 준다 */
+$('#toGarden').textContent = '동산으로 가기';
+const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.isArray(S.pfx)) setTab('garden'); else if (tab !== 'today') setTab('today'); };
+new MutationObserver(() => { const on = rd.classList.contains('on'); if (!on && rd.dataset.was) { rd.dataset.was = ''; if (tab === 'today') renderGarden(); } if (on) rd.dataset.was = 1; }).observe(rd, { attributes: true, attributeFilter: ['class'] });
+const close0 = closeReader; closeReader = function () { reward(); close0(); };
+for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
+document.body.dataset.tab = tab;
+queueMicrotask(() => setTab('today'));
+}
+/*ui.js 끝*/
 /* 시작 */
-{const v=window.APP_VER||'';const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const e=document.getElementById('appver');if(e&&m){const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));const p=n=>String(n).padStart(2,'0');e.textContent='말씀의 동산 버전 2 · '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+' 업데이트'}}
+{const v=window.APP_VER||'';const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const e=document.getElementById('appver');if(e&&m){const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));const p=n=>String(n).padStart(2,'0');e.textContent='말씀의 동산 버전 3 · '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+' 업데이트'}}
 {const mz=()=>{const m=document.querySelector('main');if(!m)return;const z=innerWidth>=901?innerWidth/820:1;m.style.zoom=z===1?'':z.toFixed(3)};mz();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{mz();if(typeof renderGarden==='function'&&S.resolved)renderGarden()},200)})}
 const hot=window.claude?.hot;
 function start(d){const dv=devLoad();S=Object.assign(def(),load(),d&&d.S?d.S:{},dv||{});if(!dv)devSave();if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;saveNow()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];useUnit(S.unit||'d0');renderGarden();renderHome();setTool('hand')}
@@ -2541,8 +2896,427 @@ window.WELCOME=function(w){const d=document.createElement('div');d.innerHTML=HTM
  $('#wtxt b').textContent=w[0];$('#wtxt span').textContent=w[1];layout();render(0);scrollTo(0,0);
  const rs=()=>{layout();render(cur)};addEventListener('resize',rs);
  st.style.pointerEvents='auto';(async()=>{let ta=null,late=null;try{unlock();if(A){await Promise.race([A.resume(),new Promise(r=>setTimeout(r,350))]);if(A.state==='running')ta=sounds()}}catch(e){}
- if(ta==null){const hn=document.createElement('div');hn.className='wsnd';hn.textContent='🔊 화면을 두 번 톡톡 누르면 발걸음 소리가 들려요';st.appendChild(hn);let lt=0;late=()=>{try{unlock()}catch(e){}const n=performance.now();if(n-lt>450){lt=n;return}removeEventListener('pointerdown',late,true);hn.classList.add('off');try{A.resume().then(()=>soundsAt(cur)).catch(()=>{})}catch(e){}};addEventListener('pointerdown',late,true)}
+ if(ta==null){const hn=document.createElement('div');hn.className='wsnd';hn.innerHTML=(window.edenSpk||'')+' 화면을 두 번 톡톡 누르면 발걸음 소리가 들려요';st.appendChild(hn);let lt=0;late=()=>{try{unlock()}catch(e){}const n=performance.now();if(n-lt>450){lt=n;return}removeEventListener('pointerdown',late,true);hn.classList.add('off');try{A.resume().then(()=>soundsAt(cur)).catch(()=>{})}catch(e){}};addEventListener('pointerdown',late,true)}
  const lat=A?(A.outputLatency||A.baseLatency||0):0,tp=performance.now(),clk=()=>ta!=null?A.currentTime-ta-lat:(performance.now()-tp)/1000;
  const loop=()=>{cur=Math.max(0,clk());render(cur);if(cur<T.end)requestAnimationFrame(loop);else{st.remove();removeEventListener('resize',rs);late&&removeEventListener('pointerdown',late,true)}};requestAnimationFrame(loop)})()};}</script>
 </body>
 </html>
+<style id="uicss">
+/* 새 화면 배치 (UI 개선안). 운영 앱의 기존 규칙 뒤에 놓이고, body.ui 아래에서만 먹는다. */
+body.ui{--card:light-dark(#fff,#16281d);--soft:light-dark(#f1f5ee,#1a2e21);--leaf:light-dark(#2f7d4a,#7cc48f);--tabh:64px;--railw:0px;
+  padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
+body.ui.intro{padding:0}
+body.ui.intro :is(#utop,#utabs){display:none}
+body.ui main{zoom:1!important;max-width:680px;gap:14px;padding:14px 16px 24px}
+body.ui:not(.intro) main{display:grid}
+body.ui[data-tab] main>:not([data-t]),body.ui[data-tab=today] main>:not([data-t=today]),body.ui[data-tab=garden] main>:not([data-t=garden]),
+body.ui[data-tab=mine] main>:not([data-t=mine]),body.ui[data-tab=share] main>:not([data-t=share]),body.ui[data-tab=wall] main>:not([data-t=wall]){display:none!important}
+.uh{font-size:26px;padding:6px 2px 0}.uh small{display:block;font:400 15px/1.5 "Gowun Dodum",sans-serif;color:var(--mute);margin-top:6px;word-break:keep-all}
+
+/* 위 줄 */
+#utop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;padding-top:max(4px,env(safe-area-inset-top));background:var(--bg)}
+#utop b{font:700 20px/1.2 "Gowun Batang",serif}
+#utop button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+#utop svg,#utabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#utop svg{width:18px;height:18px}
+
+/* 아래 메뉴 다섯 칸 */
+#utabs{position:fixed;inset:auto 0 0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#utabs button{display:grid;justify-items:center;align-content:center;gap:2px;height:var(--tabh);border:0;background:none;color:var(--mute);font-size:14px;line-height:1.2}
+#utabs button.on{color:var(--leaf);font-weight:700}
+#utabs button.on svg{fill:color-mix(in srgb,var(--leaf) 18%,transparent);stroke-width:2.2}
+
+/* 동산 그림 */
+body.ui[data-tab=today]:not(.intro) #hero{height:clamp(200px,37vh,340px);min-height:0;cursor:pointer;transition:none}
+body.ui[data-tab=garden]:not(.intro) #hero{transition:none}
+body.ui[data-tab=today]:not(.intro) :is(#vow,#gpop){display:none}
+body.ui[data-tab=today]:not(.intro) #gsvg *{pointer-events:none}
+body.ui[data-tab=mine]:not(.intro) #hero,body.ui[data-tab=share]:not(.intro) #hero,body.ui[data-tab=wall]:not(.intro) #hero{display:none}
+body.ui #count{top:auto;bottom:10px;left:12px;font-size:15px;padding:5px 14px;background:#fff}
+body.ui[data-tab=garden] #count{top:12px;bottom:auto}
+
+/* 오늘 카드 */
+body.ui .today{padding:18px!important;gap:14px;border-radius:20px}
+body.ui .today>:not(#uday):not(.lock){display:none!important}
+#uday{display:grid;gap:14px}
+#uday .d1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#uday .d1 h2{font-size:28px}#uday .d1 span{font-size:16px;opacity:.85}
+#uday .pg{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:8px}
+#uday .ps{display:grid;gap:4px}#uday .ps b{font-weight:400;margin-right:8px;white-space:nowrap}
+#uring{position:relative;width:150px;height:150px;padding:0;border:0;border-radius:50%;background:none;color:inherit}
+#uring svg{width:100%;height:100%;transform:rotate(-90deg)}#uring circle{fill:none;stroke:color-mix(in srgb,currentColor 20%,transparent);stroke-width:4}#uring .v{stroke:var(--gold)}
+#uring span{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;line-height:1.2}#uring small{font-size:15px;opacity:.9}#uring b{font-size:28px}
+#uday .ps button{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;min-height:50px;padding:6px 0;border:0;background:none;text-align:left;font-size:19px;line-height:1.3}
+#uday .ps button:disabled{cursor:default}
+#uday .ps em{font-style:normal;font-size:15px;opacity:.8;white-space:nowrap}
+#uday .ps i{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),color-mix(in srgb,currentColor 22%,transparent) 0);display:grid;place-items:center}
+#uday .ps i::after{content:"";width:16px;height:16px;border-radius:50%;background:var(--in,var(--deep))}
+#uday .ps .ok i{background:var(--gold);color:#1d1a10}#uday .ps .ok i::after{content:"✓";background:none;width:auto;height:auto;font:700 15px/1 system-ui}
+.today.tpast #uday{--in:#dcefd6;--gold:#2f7d4a}.today.tpast #uday .ps .ok i{color:#fff}.today.tlock #uday{--in:#dcdcd8}
+#ugo{min-height:58px;border:0;border-radius:16px;background:var(--gold);color:#1d1a10;font-size:20px;font-weight:700;line-height:1.25;padding:8px 14px}
+#ugo small{display:block;font-size:14px;font-weight:400}
+.today.tpast #ugo{color:#fff}.today.tlock #ugo{background:#c4c4be;color:#55554f}
+#uback{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font-size:16px}
+body.ui .today.tlock .lock{display:none}
+
+/* 이번 주 */
+#uweek{display:grid;gap:10px}
+#uweek .wh{display:flex;align-items:center;gap:4px}#uweek .wh b{font-size:17px;flex:1}
+#uweek .wh button{min-width:44px;min-height:44px;border:0;background:none;color:var(--leaf);font-size:16px;font-weight:700;border-radius:12px}#uweek .wh button:disabled{opacity:.25}
+#uweek .wd7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#uweek .wd7 button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;border:1.5px solid transparent;border-radius:14px;background:var(--soft);font-size:14px;line-height:1.2;padding:4px 0}
+#uweek .wd7 b{font-size:17px;line-height:1.2}
+#uweek .wd7 .dn{transform:none;background:light-dark(#dcefd6,#24492f);color:light-dark(#1f4a2a,#d5ecd8)}
+#uweek .wd7 .td{background:var(--deep);color:#fff}#uweek .wd7 .lk{color:var(--mute)}
+#uweek .wd7 .sel{border-color:var(--gold)}
+
+/* 오늘 화면 아래 두 줄 */
+.uline{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:60px;padding:10px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:17px;line-height:1.4}
+.uline span{color:var(--mute);font-size:15px}.uline::after{content:"›";grid-area:1/2/3/3;font-size:24px;color:var(--mute)}
+.ubar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:4px}.ubar i{display:block;height:100%;background:var(--leaf);border-radius:9px}
+
+/* 다른 탭의 카드 */
+body.ui .card,body.ui .wall{margin:0;border-radius:18px;background:var(--card)}
+body.ui section.card.treasure{animation:none;border-color:var(--line)}
+body.ui .card h3,body.ui .wall h3{font-size:20px}
+body.ui .mute,body.ui .wall .wm,body.ui .wsub{font-size:15px}
+body.ui .card .btn{min-height:48px;font-size:16px}
+body.ui #famList .fs,body.ui #famList .fd{font-size:14px}body.ui #famList .fr b{font-size:17px}body.ui #noteList .nb{font-size:16px}body.ui #noteList .nh{font-size:14px}
+body.ui .mybk button{min-height:36px;font-size:14px}
+
+/* 더보기 */
+#umenu .sheet{max-width:440px;gap:0}
+#umenu .sheet>button,#umenu .sheet>label{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:58px;margin:0;padding:0 4px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:400 18px/1.3 "Gowun Dodum",sans-serif;text-decoration:none;text-align:left}
+#umenu .sheet>button[hidden]{display:none}#umenu #reset{color:light-dark(#a33a2a,#f0a092)}
+#umenu .row{padding-bottom:12px}
+
+/* 마무리 창 */
+#ubye{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:rgba(8,22,13,.72)}#ubye.on{display:grid}
+#ubye>div{width:100%;max-width:400px;padding:30px 24px 20px;border-radius:24px;background:light-dark(#fff,#16281d);text-align:center;display:grid;gap:10px}
+#ubye h2{font-size:28px}#ubye p{margin:0;font-size:16px;color:var(--mute)}#ubye .at{font-size:20px;color:var(--ink);word-break:keep-all}
+#ubye .ok{margin:10px 0;font-size:18px;color:var(--leaf);font-weight:700}#ubye .ubar{height:10px}
+#ubye button{min-height:54px;border:0;border-radius:16px;background:#c4e6b8;color:#16381f;font-size:18px;font-weight:700}#ubye [data-more]{background:none;color:var(--ink);font-weight:400;min-height:46px;text-decoration:underline;text-underline-offset:4px}
+
+/* 읽기 화면: 줄 높이는 지금 앱과 똑같이 둔다. 높이가 달라지면 전에 쓴 필기가 안 보인다. */
+#row2{height:52px;flex:none;overflow:hidden;display:flex}body.ui #tools{flex:1}
+body.ui .rbar{height:60px;flex:none;gap:8px}body.ui .nav{height:62px;flex:none}
+body.ui #tools{height:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.ui #reader:not(.wr) #tools,body.ui #reader.wr #uparts,body.ui #tools [data-tool=hand],body.ui :is(#pgPrev,#pgNext,.nl,#gear){display:none!important}
+#uparts{display:flex;gap:8px;height:100%;flex:1;padding:0 10px 8px;justify-content:center;overflow-x:auto;scrollbar-width:none}
+#uparts button{flex:0 1 220px;min-width:max-content;border:0;border-bottom:3px solid transparent;background:none;color:#dfe9df;font-size:16px;padding:0 10px;white-space:nowrap}
+#uparts button.on{color:#fff;font-weight:700;border-color:var(--gold)}#uparts button.ok::before{content:"✓ ";color:var(--gold)}
+body.ui .rbar .pill{min-height:44px;flex:none;white-space:nowrap;font-size:16px}body.ui .rbar .pill span{display:inline}
+#uclose{width:auto;display:flex;align-items:center;gap:4px;padding:0 14px 0 8px;font-size:16px;border-radius:999px}
+body.ui #pno{font-size:15px;opacity:.9;margin:0;white-space:nowrap}
+body.ui .rbar .t{font-size:18px}
+body.ui .navc{display:flex!important;justify-content:center;gap:14px}
+#uread{min-height:44px;flex:0 1 320px;border:0;border-radius:999px;background:#c4e6b8;color:#16381f;font-size:17px;font-weight:700;padding:0 16px;white-space:nowrap}
+
+body.ui #prog{font-size:15px;white-space:nowrap;min-width:76px;text-align:right}
+body.ui .nav>.ib{width:auto;min-width:44px;padding:0 12px;display:flex;align-items:center;gap:2px;font-size:16px}
+body.ui #fontp{bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 58px);left:auto;right:10px;transform:none;max-height:calc(100% - 130px);width:min(350px,calc(100% - 20px))}
+body.ui #fontp .quick{background:#eef3ea}body.ui #fontp .qs{color:#17261c}body.ui #fontp .qs.on{background:#1f4d2b;color:#fff}body.ui #fontp #fsRange{flex:1;width:auto}
+body.ui #fontp .seg button{min-height:44px;font-size:15px}
+#uset{border-top:1px solid #dfe7dc;padding-top:10px}#uset summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:16px;cursor:pointer}#uset summary::after{content:"▾";margin-left:auto}#uset[open]{display:grid;gap:10px}#uset #volR{width:100%}
+body.ui #done .btn{min-height:52px;font-size:17px}body.ui #done #toGarden{order:1;background:var(--gold);color:#1d1a10!important;border:0;min-height:58px;font-size:19px}
+body.ui #done #noteBtn{order:2}body.ui #done :is(#nextCh,#stay){order:3;background:none;border:0;color:#5b6b60!important;font-weight:400;min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+body.ui #toast{bottom:calc(var(--tabh) + 20px + env(safe-area-inset-bottom));top:auto}
+
+@media(max-width:640px){
+  body.ui .rbar{height:44px;gap:6px}#row2{height:38px}body.ui .nav{height:48px}
+  body.ui .rbar .pill,#uclose{min-height:38px;height:38px!important;font-size:15px;padding:0 11px}body.ui #uclose{width:auto;padding:0 11px 0 5px}
+  body.ui .rbar .t{font-size:16px}#uparts{justify-content:space-around;gap:2px;padding:0 6px 4px}#uparts button{flex:0 1 auto;font-size:15px;padding:0 8px}
+  #uread{min-height:40px;font-size:16px}body.ui .navc{gap:8px}body.ui .nav>.ib{height:40px;padding:0 6px}body.ui #prog,body.ui #pno{font-size:14px}body.ui #prog{min-width:66px}
+  body.ui #fontp{top:calc(max(4px,env(safe-area-inset-top)) + 44px)}
+}
+body.ui #fontp>h3:first-of-type{padding-right:40px}
+body.ui .pchips,body.ui .pchips i.done::before{visibility:hidden} /* 위의 성경 이름 줄과 겹친다. 자리는 남겨 쪽 나눔이 바뀌지 않게 한다. */
+body.ui #tools [data-tool]{order:-2}body.ui #tools #undo{order:-1}
+@media(max-width:640px){#uday .pg{gap:10px}#uday .ps button{gap:10px;font-size:18px;min-height:54px}#uday .ps b{display:block;white-space:normal;word-break:keep-all;margin:0}#uring{width:118px;height:118px}#uring small{font-size:13px}#uring b{font-size:23px}body.ui .navc #pno{display:none}body.ui #reader.wr .rbar .t{color:transparent}}
+@media(max-width:400px){body.ui .nav>.ib span{display:none}}
+@media(min-width:641px) and (max-width:900px){body.ui main{gap:18px;padding-top:20px}body.ui[data-tab=today]:not(.intro) #hero{height:min(46vh,600px)}}
+
+/* 가로 패드·컴퓨터: 메뉴는 왼쪽, 오늘 화면은 동산과 카드를 나란히 */
+@media(min-width:901px){
+  body.ui:not(.intro){--railw:104px;padding:0 0 0 var(--railw)}
+  #utabs{inset:0 auto 0 0;width:var(--railw);grid-template-columns:1fr;align-content:center;gap:10px;border:0;border-right:1px solid var(--line);padding:0}
+  #utabs button{height:84px;font-size:16px}#utabs svg{width:28px;height:28px}
+  #utop{padding-inline:28px}
+  body.ui[data-tab=today]:not(.intro) #utop{margin-left:52vw}
+  body.ui[data-tab=today]:not(.intro) #hero{position:fixed;left:var(--railw);top:0;bottom:0;width:52vw;height:auto}
+  body.ui[data-tab=today]:not(.intro) main{margin-left:52vw;max-width:none;padding:8px 28px 28px}
+  body.ui[data-tab=today] main>*{max-width:620px;width:100%;justify-self:center}
+  body.ui[data-tab=garden] main,body.ui[data-tab=mine] main,body.ui[data-tab=share] main,body.ui[data-tab=wall] main{max-width:820px}
+  body.ui #count{left:16px;bottom:16px;font-size:17px}
+  body.ui #toast{bottom:24px}
+}
+@media(min-width:901px) and (max-height:860px){body.ui[data-tab=today] main{gap:10px}#uday{gap:10px}#uday .ps button{min-height:46px}}
+body.ui #ugo.wait{background:rgba(255,255,255,.14);color:#fff}
+body.ui #done #doneLk.enc~#nextCh{border:1.5px solid #2f7d4a;color:#1f4d2b!important;font-weight:700;text-decoration:none;min-height:52px}
+#uday .ps u{text-decoration:none;white-space:nowrap}
+
+/* 내 기록: 넓은 화면은 두 카드를 나란히, 폰은 위아래로 두고 진행도 카드 안에서만 좌우로 */
+@media(min-width:641px){
+  body.ui[data-tab=mine] main{grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);align-items:stretch}
+  body.ui[data-tab=mine] main>.uh{grid-column:1/-1}
+}
+@media(max-width:640px){
+  body.ui .pcard{grid-template-columns:auto 1fr;gap:12px 20px;align-items:center;justify-items:start}
+  body.ui .pcard h3,body.ui .pcard .btn{grid-column:1/-1;justify-self:stretch}
+  body.ui .pcard #ameta{text-align:left!important;font-size:16px;line-height:1.7}
+}
+/* 말씀 성벽: 설명은 왼쪽, 그래프는 오른쪽 */
+#whd{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:12px}#whd p{margin:4px 0 0;word-break:keep-all}
+body.ui #wallMeta{display:none} /* 목사님 요청으로 숨김. 앱이 글을 채우는 자리라 요소는 남긴다. */
+body.ui #wallBody .wtop{display:none}
+body.ui #wring .wdn{width:84px;height:84px;margin:0}body.ui #wring .wdn b{font-size:16px;line-height:1.15}body.ui #wring .wdn small{font-size:11px}
+@media(max-width:380px){body.ui .pcard{column-gap:14px}body.ui .pcard .dbox.big{width:108px;height:108px}body.ui .pcard #ameta{font-size:15px;white-space:nowrap}}
+
+/* 오늘 카드 줄임: 제목과 읽기 단추를 한 줄에, 본문 세 줄 옆에 그래프 */
+body.ui .today{padding:12px 16px!important}
+#uday{gap:8px}
+#uday .d1{flex-wrap:nowrap;align-items:center;gap:8px}#uday .d1 h2{font-size:25px;white-space:nowrap}#uday .d1 span{font-size:15px;white-space:nowrap}
+#uday #ugo{margin-left:auto;min-height:44px;padding:4px 20px;border-radius:999px;font-size:18px;white-space:nowrap}#uday #ugo.wait{font-size:15px;padding:4px 14px}
+#uday .pg{padding-top:6px;gap:12px}
+#uday .ps{gap:0}#uday .ps button{grid-template-columns:22px auto 1fr;gap:9px;min-height:30px;padding:0;font-size:17px}#uday .ps b{display:block;margin:0;white-space:nowrap}#uday .ps em{font-size:14px}
+#uday .ps i{width:20px;height:20px}#uday .ps i::after{width:12px;height:12px}#uday .ps .ok i::after{font-size:12px}
+#uday #uring{width:90px;height:90px}#uday #uring small{font-size:12px}#uday #uring b{font-size:19px}
+#uday #uback{min-height:36px;font-size:15px}
+@media(min-width:641px){#uday .ps button{font-size:19px}#uday .ps em{font-size:16px}#uday .d1 h2{font-size:28px}#uday .d1 span{font-size:17px}}
+@media(max-width:380px){#uday .d1 h2{font-size:23px}#uday .d1 span{font-size:14px}#uday #ugo{padding:4px 14px;font-size:17px}#uday .ps button{font-size:15px;gap:7px}#uday .ps em{font-size:13px}#uday #uring{width:80px;height:80px}#uday .pg{gap:4px}}
+
+/* 이야기 책: 열린 장과 펼치기 단추는 오른쪽 */
+body.ui .treasure{grid-template-columns:1fr auto;align-items:center;gap:10px 16px}
+#sopen{justify-self:end;font-size:16px;font-weight:700;color:var(--leaf);white-space:nowrap}
+body.ui .treasure .btn{white-space:nowrap}
+body.ui #famList .fd{font-size:15px}
+body.ui .treasure p{word-break:keep-all}
+@media(max-width:400px){#uday .ps button{font-size:16px}#uday .ps em{font-size:13px}}
+@media(max-width:380px){#uday .ps button{font-size:15px}}
+/* 성벽 그래프 높이 = 왼쪽 글 높이 */
+#whd h3{line-height:1.2;margin:0}
+@media(max-width:640px){body.ui #wring .wdn{width:75px;height:75px}}
+@media(min-width:641px){body.ui #whd h3{font-size:24px}body.ui #whd p{font-size:17px;margin-top:8px}body.ui #wring .wdn{width:64px;height:64px}body.ui #wring .wdn b{font-size:14px}}
+
+/* 동산: 제목·설명, 그림, 이야기 책을 한 화면에 */
+#ugh{display:none}
+body.ui[data-tab=garden]:not(.intro){display:flex;flex-direction:column;min-height:100dvh}
+body.ui[data-tab=garden]:not(.intro) #ugh{display:flex;align-items:flex-end;gap:14px;padding:4px 16px 10px}
+#ugh h2{font-size:26px;line-height:1.25;white-space:nowrap}
+#ugh p{margin:0 0 4px;font-size:13px;line-height:1.4;color:var(--mute);word-break:keep-all}
+body.ui[data-tab=garden]:not(.intro) #hero{flex:1 0 220px;height:auto;min-height:0}
+body.ui[data-tab=garden]:not(.intro) main{width:100%;padding:12px 16px}
+@media(min-width:641px){#ugh h2{font-size:30px}#ugh p{font-size:16px}}
+@media(min-width:901px){body.ui[data-tab=garden]:not(.intro) #ugh{padding-inline:28px}}
+
+/* 내 기록 첫 화면 */
+#umine{display:grid;gap:12px;grid-template-rows:auto auto 1fr;min-height:calc(100dvh - 52px - var(--tabh) - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#umine .uh{padding-top:0}
+#umine>.card{padding:16px}
+#umy{display:flex;flex-direction:column}
+#umy #myList.myw{flex:1}
+#umy #myList .myv{flex:1;height:auto;min-height:0}
+#umy #myList .mv{height:100%;align-content:center}
+#umy #myList .mybk{max-height:none}
+#umy #myList .mv p{font-size:16px;line-height:1.65}
+#umy #myList .mv .row .btn{font-size:14px;padding:7px 14px}
+@media(max-width:640px){
+  body.ui .pcard{gap:8px 18px}
+  body.ui .pcard h3{grid-column:1/-1;grid-row:1}
+  body.ui .pcard .btn{grid-column:1/-1;grid-row:1;justify-self:end;min-height:36px;padding:4px 14px;font-size:14px}
+  body.ui .pcard .dbox.big{width:104px;height:104px}
+}
+@media(max-width:640px) and (max-height:700px){#umine{gap:8px}#umine .uh{font-size:22px}#umine>.card{padding:12px 14px}body.ui .pcard .dbox.big{width:88px;height:88px}#umy #myList .mv p{font-size:15px;line-height:1.5;-webkit-line-clamp:4}#umy #myList .mv{gap:5px}#umy #myList .mv .row .btn{font-size:13px;padding:4px 12px}}
+@media(min-width:641px){
+  #umine{grid-column:1/-1;grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);grid-template-rows:auto 1fr;gap:16px;min-height:min(calc(100dvh - 60px - var(--tabh)),640px)}
+  body.ui .pcard{align-content:space-evenly}body.ui .pcard h3{align-self:start}
+  body.ui .pcard .dbox.big{width:min(190px,100%);height:auto;aspect-ratio:1}
+  body.ui .pcard #ameta{font-size:17px;line-height:1.8}
+  #umy #myList .mv p{font-size:20px;line-height:1.8;-webkit-line-clamp:8}
+}
+@media(min-width:901px){#umine{min-height:calc(100dvh - 60px - 30px)}#umy #myList .mv .row .btn{font-size:14px;padding:7px 14px}}
+@media(min-width:641px) and (max-height:700px){body.ui .pcard .dbox.big{width:120px}body.ui .pcard #ameta{font-size:15px;line-height:1.6}#umy #myList .mv p{font-size:17px;-webkit-line-clamp:5}}
+@media(min-width:641px){#umine .uh{grid-column:1/-1}}
+@media(min-width:1300px){body.ui[data-tab=mine] main{max-width:1040px}}
+/* 오늘 판은 어디서 밀어도 날짜가 넘어간다 */
+body.ui .today{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#uday button:disabled{pointer-events:none}
+#ugh h2{flex:none}
+/* 자막은 나무 위 하늘에서, 스티커 개수 오른쪽으로 지나간다 */
+body.ui[data-tab=garden] #vow{inset:8px 0 auto 134px;padding:6px 0;font-size:19px;line-height:1.5;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}
+@media(min-width:641px){body.ui[data-tab=garden] #vow{inset:10px 0 auto 160px;font-size:25px}}
+#umy #myList .myv{align-content:stretch}
+@media(min-width:641px){
+  body.ui .pcard{grid-template-rows:auto 1fr auto 1fr;align-content:stretch;gap:18px}
+  body.ui .pcard .dbox.big{align-self:end}body.ui .pcard .btn{align-self:start}
+}
+@media(min-width:641px) and (max-height:700px){body.ui .pcard{gap:8px}}
+
+/* 메뉴 가운데의 "오늘"은 둥근 초록 단추로 */
+#utabs{overflow:visible}
+#utabs [data-tab=today]{justify-self:center;align-self:end;width:72px;height:72px;margin-bottom:6px;border-radius:50%;background:light-dark(#1f4d2b,#2f7d4a);color:#fff;font-weight:700;border:4px solid var(--card);box-shadow:0 -2px 8px rgba(20,60,30,.18);gap:0}
+#utabs [data-tab=today].on{color:#fff;box-shadow:0 0 0 3px var(--gold)}
+#utabs [data-tab=today].on svg{fill:rgba(255,255,255,.18)}
+@media(max-width:900px){
+  body.ui:not(.intro){--up:14px;padding-bottom:calc(var(--tabh) + var(--up) + env(safe-area-inset-bottom))}
+}
+@media(max-width:640px){#umine{min-height:calc(100dvh - 52px - var(--tabh) - var(--up) - 38px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+@media(min-width:901px){#utabs [data-tab=today]{align-self:center;width:84px;height:84px;margin:6px 0;font-size:17px}}
+@media(min-width:901px) and (max-height:560px){#utabs{gap:2px}#utabs button{height:64px;font-size:14px}#utabs [data-tab=today]{width:70px;height:70px;margin:0}}
+@media(max-width:380px){#utabs button{font-size:13px}#utabs [data-tab=today]{width:66px;height:66px}}
+
+/* 넓은 화면의 성벽은 벽돌을 화면 높이에 맞춰 키운다 */
+@media(min-width:641px){body.ui #wall :is(.bk,.bh){height:clamp(36px,calc((100dvh - 330px)/11 - 6px),64px)}body.ui #wall .bk{font-size:15px}}
+
+/* 보물 효과: 금빛이 테두리를 돌고 은은하게 숨 쉬며 별이 반짝인다 */
+@property --ga{syntax:"<angle>";inherits:false;initial-value:0deg}
+#utabs [data-tab=today],#uday #ugo:not(.wait):not(:disabled){position:relative;animation:tGlow 3.2s ease-in-out infinite}
+.today.tpast #uday #ugo{animation:none!important}
+#utabs [data-tab=today]::before,#uday #ugo:not(.wait):not(:disabled)::before{content:"";position:absolute;inset:var(--gi,-7px);border-radius:inherit;padding:3px;pointer-events:none;
+  background:conic-gradient(from var(--ga),#d99a2b,#ffe9a3 40deg,#fffdf0 60deg,#ffe08a 80deg,#d99a2b 130deg,#c98a1e 200deg,#ffe9a3 240deg,#d99a2b 290deg,#d99a2b);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:tSpin 5s linear infinite}
+#uday #ugo{--gi:-4px}
+#utabs [data-tab=today]::after,#uday #ugo:not(.wait):not(:disabled)::after{content:"";position:absolute;right:0;top:-6px;width:16px;height:16px;pointer-events:none;background:#fffbe0;
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 3px #ffd34d);animation:tStar 3.2s ease-in-out infinite}
+#utabs [data-tab=today]::after{background:#ffd34d}
+.today.tpast #uday #ugo::before,.today.tpast #uday #ugo::after{display:none}
+#utabs [data-tab=today].on{box-shadow:none}
+@keyframes tSpin{to{--ga:360deg}}
+@keyframes tGlow{0%,100%{box-shadow:0 0 5px 1px rgba(255,200,80,.35)}50%{box-shadow:0 0 16px 5px rgba(255,205,90,.75)}}
+@keyframes tStar{0%,55%,100%{opacity:0;transform:scale(.3) rotate(0)}72%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){#utabs [data-tab=today],#utabs [data-tab=today]::before,#uday #ugo,#uday #ugo::before{animation:none!important}#utabs [data-tab=today]::after,#uday #ugo::after{display:none!important}}
+
+/* 동산 설명은 제목 글자의 위아래를 넘지 않게 */
+body.ui[data-tab=garden]:not(.intro) #ugh{align-items:center}
+#ugh p{margin:0;text-wrap:balance}
+@media(max-width:640px){#ugh{gap:12px}#ugh h2{font-size:30px}#ugh p{font-size:12px;line-height:14px}}
+
+/* 어느 날을 보든 판 높이가 같게 */
+#uday .ps{min-height:90px;align-content:center}
+
+/* 폰: 성벽을 한 화면에 */
+@media(max-width:640px){
+  body.ui[data-tab=wall] main{padding-block:10px}
+  body.ui #wall{padding:12px 14px}
+  body.ui #whd{margin-bottom:8px}
+  body.ui #whd p{font-size:13px;white-space:nowrap}
+  body.ui #wring .wdn{width:54px;height:54px}body.ui #wring .wdn b{font-size:13px}body.ui #wring .wdn small{font-size:9px}
+  body.ui #wall :is(.bk,.bh){height:clamp(27px,calc((100dvh - 52px - var(--tabh) - var(--up) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 166px)/11),58px)}
+}
+
+/* 폰: 함께를 한 화면에. 가족은 한 줄씩, 나눔 글은 남은 자리에서 굴려 본다 */
+body.ui #famList .fr.me b{color:var(--leaf)}
+@media(max-width:640px){
+  body.ui[data-tab=share]:not(.intro) main{grid-template-rows:auto auto minmax(170px,1fr);gap:10px;padding-block:8px 12px;height:calc(100dvh - 52px - var(--tabh) - var(--up) - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:min-content}
+  body.ui[data-tab=share] .uh{padding:0 2px;font-size:24px}
+  body.ui .famc{padding:12px 14px;align-content:start}
+  body.ui .famc h3{font-size:18px}body.ui .famc .fsub{font-size:13px;margin:0}
+  body.ui #famCard{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
+  body.ui #famCard #famList{grid-column:1/-1}
+  body.ui #famCard .fsub{text-align:right;white-space:nowrap}
+  body.ui #famList .fr{grid-template-columns:3.7em 1fr auto;gap:5px 6px;padding:7px 0}
+  body.ui #famList .fr b{font-size:16px;white-space:nowrap}body.ui #famList .fr.me b::after{content:none}
+  body.ui #famList .fd{grid-column:2;grid-row:1;margin:0;font-size:14px;white-space:nowrap}
+  body.ui #famList .fs{font-size:13px}
+  body.ui #famList .fb2{grid-column:1/-1;grid-row:2;height:5px}
+  body.ui #noteCard{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr);gap:4px 10px;min-height:0;align-content:stretch}
+  body.ui #noteCard h3{align-self:center}body.ui #noteCard #noteW{margin:0;grid-row:1;grid-column:2;font-size:14px;min-height:36px;padding:4px 14px}
+  body.ui #noteCard .fsub{grid-column:1/-1}
+  body.ui #noteCard #noteList{grid-column:1/-1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
+  body.ui .famc[hidden]{display:none!important}
+}
+@media(max-width:380px){body.ui #famList .fd{font-size:13px}body.ui #famList .fs{font-size:12px}body.ui #famList .fr b{font-size:15px}body.ui .famc .fsub{font-size:12px}}
+@media(max-width:640px){body.ui #famCard .fsub{font-size:12px;letter-spacing:-.02em}}
+@media(max-width:380px){body.ui #famCard .fsub{display:none}}
+/* 키가 작은 폰: 여섯 가족이 모두 있어도 한 화면에 */
+@media(max-width:640px) and (max-height:720px){
+  body.ui[data-tab=share] main>.uh,body.ui #noteCard .fsub{display:none!important}
+  body.ui[data-tab=share]:not(.intro) main{grid-template-rows:auto minmax(150px,1fr)}
+  body.ui #famList .fr{padding:5px 0;gap:3px 6px}
+}
+/* 폰 성벽: 벽돌을 넓히고, 이름 글자를 벽돌 폭에 맞춰 네 글자가 한 줄에 다 들어가게 */
+@media(max-width:640px){
+  body.ui[data-tab=wall] main{padding-inline:8px}
+  body.ui #wall{--bw:calc((100vw - 16px - 18px - 24px)/6.5);padding-inline:8px}
+  body.ui #wall #whd{padding-inline:6px}
+  body.ui #wall .bw{column-gap:2px}
+  body.ui #wall .bk{font-size:min(calc(var(--bw)/4.2),16px);letter-spacing:0;padding:0}
+  body.ui #wall .bk span{line-height:1.12}
+  body.ui #wall .bk span.l{font-size:min(calc(var(--bw)/5.3),13px);letter-spacing:0}
+}
+/* 나눔 글은 두 줄까지 */
+body.ui #noteList .nb{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}
+body.ui #noteList .nb.open{display:block}
+@media(max-width:640px){body.ui #noteList .nt{padding:8px 12px;margin-top:4px}body.ui #noteList .nb{font-size:15px;line-height:1.5;margin-top:2px}}
+/* 좌우로 밀어 메뉴 넘기기 */
+body.ui:not(.intro) :is(main,#hero,#ugh,#utop),body.ui:not(.intro) :is(main,#hero) *{touch-action:pan-y}
+body.ui.tabL:not(.intro) :is(main,#hero,#ugh){animation:tabL .28s ease-out}
+body.ui.tabR:not(.intro) :is(main,#hero,#ugh){animation:tabR .28s ease-out}
+body.ui:is(.tabL,.tabR){overflow-x:clip}
+@keyframes tabL{from{transform:translateX(56px);opacity:.2}}
+@keyframes tabR{from{transform:translateX(-56px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){body.ui:is(.tabL,.tabR) :is(main,#hero,#ugh){animation:none!important}}
+/* 읽기 화면: 모래시계는 책장 아래 가운데, 쪽수는 아래 오른쪽 */
+body.ui #hg,body.ui .navc #pno{display:none!important}
+body.ui .page .pf{text-align:right;right:var(--mr,46px);font-size:13px;color:#857a63}
+.hgp{position:absolute;bottom:calc(var(--mb,58px)*.36 - 5px);left:0;right:0;text-align:center;pointer-events:none;line-height:1}
+.hgp[hidden]{display:none}
+.hgp span{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;line-height:1.1;color:#7a5410;background:#fbeec4;border:1px solid #e3c878;font-variant-numeric:tabular-nums}
+
+/* 패드·컴퓨터: 함께도 한 화면에. 세로는 위아래, 가로는 가족과 나눔을 나란히. 글이 많으면 나눔 판 안에서만 굴린다 */
+@media(min-width:641px){
+  body.ui[data-tab=share]:not(.intro) main{height:calc(100dvh - 52px - var(--tabh) - var(--up,0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));grid-template-rows:auto auto minmax(180px,1fr);padding-block:12px 20px;gap:14px;box-sizing:border-box}
+  body.ui #noteCard{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr);gap:4px 16px;min-height:0;align-content:stretch}
+  body.ui #noteCard[hidden]{display:none!important}
+  body.ui #noteCard #noteW{grid-column:2;grid-row:1/3;align-self:center;margin:0;padding:8px 20px}
+  body.ui #noteCard #noteList{grid-column:1/-1;overflow-y:auto;overscroll-behavior:contain;min-height:0;margin-top:6px}
+}
+@media(min-width:901px){
+  body.ui[data-tab=share]:not(.intro) main{height:calc(100dvh - 52px);max-width:1040px;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
+  body.ui[data-tab=share] main>.uh{grid-column:1/-1}
+  body.ui #famCard{align-content:start;overflow-y:auto}
+}
+@media(min-width:641px) and (max-width:900px){
+  body.ui[data-tab=today]:not(.intro) #hero{height:min(46vh,600px,calc(100dvh - 572px))}
+  #umine{min-height:min(calc(100dvh - 112px - var(--tabh)),800px)}
+}
+@media(min-width:901px) and (max-height:700px){body.ui #famList .fr{padding:5px 0}}
+/* 스티커 개수 표시는 작게 */
+body.ui #count{font-size:12px;padding:3px 10px;left:10px}
+body.ui[data-tab=garden] #vow{left:104px}
+@media(min-width:641px){body.ui #count{font-size:14px;padding:4px 12px;left:14px}body.ui[data-tab=garden] #vow{left:126px}}
+/* 자막은 스티커 개수와 같은 줄에, 위아래 가운데를 맞춰서 */
+body.ui[data-tab=garden] #count{line-height:18px}
+body.ui[data-tab=garden] #vow{top:0;padding:12px 0 24px;font-size:16px;line-height:24px}
+body.ui[data-tab=garden] #vow span{margin-top:-.5px}
+@media(min-width:641px){body.ui[data-tab=garden] #count{line-height:20px}body.ui[data-tab=garden] #vow{font-size:20px;line-height:28px}}
+
+/* 폰 나의 구절: 판 높이는 구절 두 줄 기준으로 고정, 넘치면 …으로. 패드는 화면을 채우는 배치를 그대로 쓴다 */
+@media(max-width:640px){
+  body.ui #umine{min-height:0;grid-template-rows:none}
+  #umy #myList .mv{height:auto;align-content:start}
+  #umy #myList .mv p{-webkit-line-clamp:2!important;height:3.3em;line-height:1.65!important}
+  #umy #myList .mybk{height:0;min-height:100%;max-height:none}
+  /* 구절이 하나뿐이거나 한 성경만 골라 쪽 단추가 없어도 같은 높이 */
+  #umy #myList:not(.myw):has(.mv)::after{content:"";display:block;height:40px}
+  #umy #myList .myl:not(:has(.mypg))::after{content:"";height:30px}
+}
+/* 오늘 화면의 스티커 개수도 왼쪽 위에 */
+body.ui[data-tab=today] #count{top:12px;bottom:auto;line-height:18px}
+@media(min-width:641px){body.ui[data-tab=today] #count{line-height:20px}}
+/* 평면 그림: 모래시계·스피커 */
+.hgp svg,#mybook .mbs svg,.wsnd svg,.gest i svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.hgp svg{margin-right:4px}.hgp svg .f{fill:currentColor;stroke:none}.gest i svg .f{fill:currentColor;stroke:none}
+#mybook .mbs{display:grid;place-items:center;padding:0}#mybook .mbs svg{width:20px;height:20px}
+/* 동산 확대 */
+body.ui[data-tab=garden]:not(.intro) #hero,body.ui[data-tab=garden]:not(.intro) #hero *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(max-height:560px){body.ui[data-tab=garden]:not(.intro) #hero:not(.zoom),body.ui[data-tab=garden]:not(.intro) #hero:not(.zoom) *{touch-action:pan-y}}
+body.ui #gsvg{transform-origin:0 0}
+#gfull{display:none;position:absolute;right:10px;top:8px;z-index:3;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#1f4d2b;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+body.ui[data-tab=garden] #hero.zoom #gfull{display:block}
+body.ui[data-tab=garden] #hero.zoom #vow{display:none}
+/* 위 줄의 이름과 버전 */
+#utop>div{min-width:0;line-height:1.2}#utop b{white-space:nowrap}#utop em{font-style:normal;color:light-dark(#a8720c,#f2c230)}#utop small{display:block;font-size:11px;color:var(--mute);letter-spacing:.02em}
+#umenu .note{font-size:13px;line-height:1.6}#umenu .note:empty,#umenu .note br{display:none}#umenu #appver{margin:4px 0 0!important;font-size:13px!important;opacity:.75!important}
+/* 알림 안내 띠는 아래 메뉴 위로 */
+@media(max-width:900px){#osbar{bottom:calc(var(--tabh) + 26px + env(safe-area-inset-bottom))!important}}
+</style>

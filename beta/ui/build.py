@@ -1,7 +1,7 @@
 """UI 개선안 샘플을 한 폴더로 모은다: python3 build.py <출력 폴더>
 
 운영 앱(저장소 루트 index.html)은 읽기만 한다. 가족 서버 연결(로그인·동기화·알림)과 자동 갱신을 뺀
-사본에 ui.css와 ui.js를 끼워 넣고, 기록도 다른 키에 저장해 실제 읽기 기록과 섞이지 않는다.
+사본이다(새 화면은 apply.py가 이미 넣어 둔 것을 쓴다). 기록도 다른 키에 저장해 실제 읽기 기록과 섞이지 않는다.
 """
 import re
 import shutil
@@ -48,11 +48,11 @@ def page():
     h = re.sub(r'<link rel="(?:apple-touch-icon|icon|manifest)"[^>]*>|<meta property="og:[^>]*>|<meta name="twitter:[^>]*>', '', h)
     h, n = re.subn(r'<title>.*?</title>', '<title>말씀의 동산 새 화면</title>', h, count=1)
     h, m = re.subn(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="성경 읽기 앱의 새 화면 배치 샘플. 오늘, 동산, 내 기록, 함께의 네 메뉴로 나뉘고, 오늘 화면에서 하루 분량을 보고 바로 읽기를 시작합니다. 초록과 금색의 동산 그림이 있는 화면입니다. 예시 기록이 들어 있습니다.">', h, count=1)
-    for old, new in (("const KEY='eden-family-v1';", "const KEY='eden-ui-sample';"), ('if(Math.abs(nk-WK)>.004)', 'if(!window.edenFit&&Math.abs(nk-WK)>.004)'), ("hn.textContent='🔊 화면을", "hn.innerHTML=(window.edenSpk||'')+' 화면을"), ('/* 시작 */\n', (HERE / 'ui.js').read_text() + '/* 시작 */\n')):
-        assert h.count(old) == 1, old
-        h = h.replace(old, new)
+    key = "const KEY='eden-family-v1';"
+    assert h.count(key) == 1
+    h = h.replace(key, "const KEY='eden-ui-sample';")
     assert n == m == 1 and 'initializeApp' not in h and 'apiKey' not in h
-    return h + '<style id="uicss">\n' + (HERE / 'ui.css').read_text() + '</style>\n' + SEED
+    return h + SEED
 
 
 OUT.mkdir(parents=True, exist_ok=True)

@@ -410,3 +410,8 @@ body.ui #gsvg{transform-origin:0 0}
 #gfull{display:none;position:absolute;right:10px;top:8px;z-index:3;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#1f4d2b;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 body.ui[data-tab=garden] #hero.zoom #gfull{display:block}
 body.ui[data-tab=garden] #hero.zoom #vow{display:none}
+/* 위 줄의 이름과 버전 */
+#utop>div{min-width:0;line-height:1.2}#utop b{white-space:nowrap}#utop em{font-style:normal;color:light-dark(#a8720c,#f2c230)}#utop small{display:block;font-size:11px;color:var(--mute);letter-spacing:.02em}
+#umenu .note{font-size:13px;line-height:1.6}#umenu .note:empty,#umenu .note br{display:none}#umenu #appver{margin:4px 0 0!important;font-size:13px!important;opacity:.75!important}
+/* 알림 안내 띠는 아래 메뉴 위로 */
+@media(max-width:900px){#osbar{bottom:calc(var(--tabh) + 26px + env(safe-area-inset-bottom))!important}}
