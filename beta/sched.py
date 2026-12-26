@@ -1,6 +1,6 @@
 # 읽기 일정(밤 10시 열림·하루 최대 2일치 따라잡기) 베타: index.html -> sched.html (가족 서버 없이 시험용)
 import sys,re
-src,dst=sys.argv[1],sys.argv[2]
+src,dst=sys.argv[1],sys.argv[2];PROD=len(sys.argv)>3 and sys.argv[3]=='prod'
 s=open(src).read()
 def rep(a,b,c=1):
     global s
@@ -11,7 +11,8 @@ rep("const nextDay=()=>{for(let i=0;i<PLAN.length;i++)if(!dayDone(i))return i;re
 const NOWD=()=>window.__simT?new Date(window.__simT+(Date.now()-window.__simT0)):new Date();const SD=864e5,d0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const ymd2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const rdKey=()=>ymd2(new Date(NOWD().getTime()+2*3600e3));
-function anchor(){const b=window.__simStart||S.startMon||S.resolvedAt||ymd2(new Date());const x=d0(new Date(b+'T00:00:00'));x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+const monOf=d=>{const x=d0(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+function anchor(){if(window.__simStart)return monOf(new Date(window.__simStart+'T00:00:00'));if(S.startMon)return monOf(new Date(S.startMon+'T00:00:00'));const a1=monOf(new Date((S.resolvedAt||ymd2(new Date()))+'T00:00:00'));if(!S.resolved)return a1;const today=d0(new Date(NOWD().getTime()+2*3600e3)),f=nextDay(),ci=Math.round((today-a1)/SD);let a=a1;if(f>ci){a=monOf(new Date(today.getTime()-f*SD))}S.startMon=ymd2(a);try{saveNow()}catch(e){}return a}
 function calIdx(){return Math.max(0,Math.round((d0(new Date(NOWD().getTime()+2*3600e3))-anchor())/SD))}
 function doneToday(){return ((S.dt||{})[rdKey()]||[]).length}
 function behindN(){return Math.max(0,calIdx()-nextDay()+(dayDone(nextDay())?0:1))}
@@ -41,23 +42,24 @@ rep("function renderHome(){","let lkT=0;function lockPaint(){clearTimeout(lkT);i
 # 5) 스타일
 rep('<style id="darkfx">\n','<style id="darkfx">\n#doneLk.enc,#doneLk.lk{border-radius:16px;padding:12px 14px;text-align:center;line-height:1.55}#doneLk.enc{background:rgba(47,107,69,.1);border:1px solid rgba(47,107,69,.3)}#doneLk.lk{background:#fffdf6;border:2px solid #e9c46a}#doneLk>b,#lkm .lkb>b{font-family:"Gowun Batang",serif;font-size:18px;display:block}#doneLk p,#lkm p{margin:4px 0;font-size:14px}.lkc{font-size:21px;font-weight:700;color:#2f6b45;margin:6px 0}.cg{color:#b4762a;font-weight:700}#lkm{position:fixed;inset:0;z-index:120;background:rgba(10,20,14,.55);display:none;place-items:center;padding:16px}#lkm.on{display:grid}#lkm .lkb{background:#fffdf6;color:#1d2a20;border-radius:20px;padding:18px;max-width:380px;width:100%;text-align:center;border:2px solid #e9c46a}.lkbs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}.lkbs button{border:0;border-radius:12px;padding:9px 4px;background:#f3efe2;font:inherit;font-size:13px;cursor:pointer}.lkbs .ok{background:#2f6b45;color:#fff}\n')
 # 6) 시험용: 가족 서버 끄고 별도 저장, 시험 패널
-s=re.sub(r'<script type="module">.*?</script>','<script>/* 시험판: 가족 서버 연결 없음 */</script>',s,count=1,flags=re.S)
-rep("const KEY='eden-family-v1';","const KEY='eden-sched-beta';")
-rep("function rtFree(pp){return ","function rtFree(pp){if(window.__fast)return true;return ")
-panel = r'''<div id="simp" style="position:fixed;left:8px;bottom:8px;z-index:400;background:rgba(20,32,24,.94);color:#fff;border-radius:14px;padding:10px 12px;font:13px/1.5 'Gowun Dodum',sans-serif;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.35)">
-<b style="font-size:14px">🧪 일정 시험 패널</b> <button id="simx" style="float:right;background:none;border:0;color:#fff;font-size:16px">–</button>
-<div id="simb"><label>결심한 날 <input type="date" id="simS"></label><br><label>지금 시각 <input type="datetime-local" id="simN"></label><br>
-<label><input type="checkbox" id="simF" checked> 읽기 시간 제한 끄기(빠른 시험)</label><br>
-<button id="simA" style="margin-top:4px">적용</button> <button id="simR">기록 처음부터</button> <button id="simP">+1시간</button> <button id="simD">+1일</button>
-<div id="simI" style="margin-top:6px;opacity:.85"></div></div></div>
-<script>(function(){const $=q=>document.querySelector(q),ss=sessionStorage;const pad=n=>String(n).padStart(2,'0');const lo=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
-function load(){const st=ss.getItem('simS')||'2026-12-31',nw=ss.getItem('simN')||'2026-12-31T09:00';window.__simStart=st;window.__simT=Date.parse(nw);window.__simT0=+(ss.getItem('simT0')||Date.now());window.__fast=ss.getItem('simF')!=='0';$('#simS').value=st;$('#simF').checked=window.__fast;tick()}
-function tick(){const n=new Date(window.__simT+(Date.now()-window.__simT0));$('#simN').value=lo(n);try{const E=window.EDEN;if(E&&E.sched)$('#simI').innerHTML=E.sched()}catch(e){}}
-function apply(nw){ss.setItem('simS',$('#simS').value);ss.setItem('simN',nw||$('#simN').value);ss.setItem('simT0',String(Date.now()));ss.setItem('simF',$('#simF').checked?'1':'0');load();const E=window.EDEN;if(E&&E.S){E.S.resolvedAt=$('#simS').value;E.rerender()}}
-$('#simA').onclick=()=>apply();$('#simP').onclick=()=>{const n=new Date(Date.parse($('#simN').value)+36e5);apply(lo(n))};$('#simD').onclick=()=>{const n=new Date(Date.parse($('#simN').value)+864e5);apply(lo(n))};
-$('#simR').onclick=()=>{localStorage.removeItem('eden-sched-beta');ss.setItem('simReset','1');location.reload()};$('#simx').onclick=()=>{const b=$('#simb');b.hidden=!b.hidden};
-load();setInterval(tick,5000);addEventListener('load',()=>setTimeout(()=>{window.bootOff&&bootOff();const E=window.EDEN;if(E&&E.S&&!E.S.resolved){E.S.resolved=true;E.S.guided=true;E.S.resolvedAt=$('#simS').value;E.rerender()}document.getElementById('bootc')?.remove();tick()},800))})();</script>
-</body>'''
-rep('</body>',panel)
+if not PROD:
+  s=re.sub(r'<script type="module">.*?</script>','<script>/* 시험판: 가족 서버 연결 없음 */</script>',s,count=1,flags=re.S)
+  rep("const KEY='eden-family-v1';","const KEY='eden-sched-beta';")
+  rep("function rtFree(pp){return ","function rtFree(pp){if(window.__fast)return true;return ")
+  panel = r'''<div id="simp" style="position:fixed;left:8px;bottom:8px;z-index:400;background:rgba(20,32,24,.94);color:#fff;border-radius:14px;padding:10px 12px;font:13px/1.5 'Gowun Dodum',sans-serif;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.35)">
+  <b style="font-size:14px">🧪 일정 시험 패널</b> <button id="simx" style="float:right;background:none;border:0;color:#fff;font-size:16px">–</button>
+  <div id="simb"><label>결심한 날 <input type="date" id="simS"></label><br><label>지금 시각 <input type="datetime-local" id="simN"></label><br>
+  <label><input type="checkbox" id="simF" checked> 읽기 시간 제한 끄기(빠른 시험)</label><br>
+  <button id="simA" style="margin-top:4px">적용</button> <button id="simR">기록 처음부터</button> <button id="simP">+1시간</button> <button id="simD">+1일</button>
+  <div id="simI" style="margin-top:6px;opacity:.85"></div></div></div>
+  <script>(function(){const $=q=>document.querySelector(q),ss=sessionStorage;const pad=n=>String(n).padStart(2,'0');const lo=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  function load(){const st=ss.getItem('simS')||'2026-12-31',nw=ss.getItem('simN')||'2026-12-31T09:00';window.__simStart=st;window.__simT=Date.parse(nw);window.__simT0=+(ss.getItem('simT0')||Date.now());window.__fast=ss.getItem('simF')!=='0';$('#simS').value=st;$('#simF').checked=window.__fast;tick()}
+  function tick(){const n=new Date(window.__simT+(Date.now()-window.__simT0));$('#simN').value=lo(n);try{const E=window.EDEN;if(E&&E.sched)$('#simI').innerHTML=E.sched()}catch(e){}}
+  function apply(nw){ss.setItem('simS',$('#simS').value);ss.setItem('simN',nw||$('#simN').value);ss.setItem('simT0',String(Date.now()));ss.setItem('simF',$('#simF').checked?'1':'0');load();const E=window.EDEN;if(E&&E.S){E.S.resolvedAt=$('#simS').value;E.rerender()}}
+  $('#simA').onclick=()=>apply();$('#simP').onclick=()=>{const n=new Date(Date.parse($('#simN').value)+36e5);apply(lo(n))};$('#simD').onclick=()=>{const n=new Date(Date.parse($('#simN').value)+864e5);apply(lo(n))};
+  $('#simR').onclick=()=>{localStorage.removeItem('eden-sched-beta');ss.setItem('simReset','1');location.reload()};$('#simx').onclick=()=>{const b=$('#simb');b.hidden=!b.hidden};
+  load();setInterval(tick,5000);addEventListener('load',()=>setTimeout(()=>{window.bootOff&&bootOff();const E=window.EDEN;if(E&&E.S&&!E.S.resolved){E.S.resolved=true;E.S.guided=true;E.S.resolvedAt=$('#simS').value;E.rerender()}document.getElementById('bootc')?.remove();tick()},800))})();</script>
+  </body>'''
+  rep('</body>',panel)
 rep("get S(){return S},","get S(){return S},rerender:()=>{save();renderHome();renderGarden()},sched:()=>{const a=anchor(),f=nextDay();return '기준 월요일 '+(a.getMonth()+1)+'/'+a.getDate()+' · 달력상 오늘 칸 <b>'+(calIdx()+1)+'일차</b><br>다음 읽을 날 '+(f+1)+'일차 · 오늘 읽음 '+doneToday()+' · 따라잡기 '+behindN()+'일치'},")
 open(dst,'w').write(s);print('ok')
