@@ -16,7 +16,7 @@ hero.before(mk(`<header id="utop"><b>말씀의 동산</b><button id="umore">${ic
 document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.map(([k, n, d]) => `<button data-tab="${k}">${ic(d)}${n}</button>`).join('')}</nav>`));
 const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
 sec.append(mk('<div id="uday"></div>'));
-put('today', sec, mk('<section id="uweek" aria-label="이번 주 읽기"></section>'), mk('<button class="uline" id="ufam" hidden></button>'), mk('<button class="uline" id="uall"></button>'));
+put('today', sec, mk('<section id="uweek" aria-label="이번 주 읽기"></section>'), mk('<button class="uline" id="ufam" hidden></button>'));
 put('garden', mk('<h2 class="uh">나의 동산<small>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다. 흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</small></h2>'), $('.treasure'), $('#wall'));
 put('mine', mk('<h2 class="uh">내 기록</h2>'), $('.pcard'), $('#myList').closest('.card'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
@@ -58,8 +58,10 @@ function paintDay() {
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 밤 10시에 열리는 날, 하루 최대 2일치 */
   const [go, sub] = wait ? [`${whenTxt(wait.until)}에 열려요`, wait.why === 'max' ? '오늘은 2일치를 다 읽었습니다' : '오늘 말씀을 마쳤습니다'] : lock ? ['아직 열리지 않았어요', '앞의 분량을 먼저 마치면 열립니다']
     : got === all ? ['다시 읽기', ''] : got ? ['이어서 읽기', `${next.name}부터 · 오늘 남은 ${all - got}절`] : ['읽기 시작', ''];
+  const ch = chapters(), pc = (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span></div>
-    <div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i>${esc(x.name)}<em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got} / ${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
+    <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><span><b>${esc(x.name).replace(/(\S+)$/, '<u>$1</u>')}</b> <em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got} / ${x.all}절` : `${x.all}절`}</em></span></button>`).join('')}</div>
+    <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
     <button id="ugo" class="${wait ? 'wait' : ''}" ${lock ? 'disabled' : ''}>${go}${sub ? `<small>${esc(sub)}</small>` : ''}</button>
     ${other ? `<button id="uback">오늘 분량으로 돌아가기</button>` : U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
 }
@@ -73,8 +75,6 @@ function paintWeek() {
   $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><div class="wd7">${h}</div>`;
 }
 function paintLines() {
-  const ch = Object.values(S.cd).reduce((a, x) => a + x.length, 0), pc = (ch / 1189) * 100;
-  $('#uall').innerHTML = `<div>성경 전체 ${pc.toFixed(1)}% 읽음</div><div><span>1,189장 중 ${ch}장</span><div class="ubar"><i style="width:${pc}%"></i></div></div>`;
   const fr = $$('#famList .fr'), f = $('#ufam');
   f.hidden = !fr.length;
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
@@ -83,12 +83,12 @@ const today0 = renderToday;
 renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
 new MutationObserver(paintLines).observe($('#famList'), { childList: true });
 const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
-$('#uall').addEventListener('click', () => setTab('mine'));
 $('#ufam').addEventListener('click', () => setTab('share'));
 let want = null;
 sec.addEventListener('click', (e) => {
   const p = e.target.closest('[data-part]');
   if (p) { want = +p.dataset.part; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
+  if (e.target.closest('#uring')) setTab('mine');
   if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
   if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); } else if (e.target.closest('#uback')) { VD = null; renderHome(); }
 });
@@ -110,7 +110,7 @@ $('#uclose').addEventListener('click', () => $('#back').click());
 const pen = mk(`<button class="pill" id="upen">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>')}<span>필기</span></button>`);
 $('.rbar').append($('#aa'), pen);
 $('#aa').querySelector('span').textContent = '글자';
-const row2 = mk('<div id="row2"><div id="uparts"></div><button id="uring"></button></div>');
+const row2 = mk('<div id="row2"><div id="uparts"></div></div>');
 $('#tools').before(row2); row2.append($('#tools'));
 $('.navc').append(mk('<button id="uread"></button>'), $('#pno'));
 $('.navc').prepend($('#prog'));
@@ -140,16 +140,11 @@ function paintRead() {
   const box = $('#uparts'), draw = (f) => { box.innerHTML = ids.map((p, k) => `<button data-up="${p}" class="${p === now ? 'on' : ''} ${V.every((x, i) => x.part !== p || isCk(i + 1)) ? 'ok' : ''}">${esc(f(U.parts[k]))}</button>`).join(''); };
   draw((x) => x);
   if (box.scrollWidth > box.clientWidth + 1) draw(shortRef); /* 좁은 폰에서는 약어로 */
-  const ch = chapters(), pc = (ch / 1189) * 100;
-  $('#uring').innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span>`;
-  $('#uring').setAttribute('aria-label', `성경 전체 1,189장 중 ${ch}장 읽음`);
   $('#uread').textContent = cur === pages.length - 1 && S.last === V.length ? '동산으로 가기' : '여기까지 읽음';
 }
 const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
 const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); };
 $('#uparts').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) go(pageOf(V.findIndex((x) => x.part === +b.dataset.up) + 1)); });
-$('#uring').addEventListener('click', () => toast($('#uring').getAttribute('aria-label')));
-
 /* 여기까지 읽음: 펼친 쪽의 마지막 절까지(보고 있는 성경 안에서만) 체크하고, 메인으로 나가 마무리 창을 띄운다. */
 const bye = mk('<div id="ubye" role="dialog" aria-modal="true" aria-label="읽기 마무리"><div></div></div>');
 document.body.append(bye);
