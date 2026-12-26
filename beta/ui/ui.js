@@ -1,0 +1,155 @@
+/* 새 화면 배치 (UI 개선안). 운영 앱 스크립트의 "시작" 바로 앞에 끼워 넣어, 기록·읽기 기능은 그대로 쓰고 배치만 바꾼다. */
+{
+const mk = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const main = $('main'), sec = $('.today'), hero = $('#hero');
+const TABS = [
+  ['today', '오늘', '<path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/>'],
+  ['garden', '동산', '<path d="M12 21v-7M12 14a6 6 0 01-5.7-8 6 6 0 0111.4 0A6 6 0 0112 14zM7 21h10"/>'],
+  ['mine', '내 기록', '<path d="M7 3h10v18l-5-4-5 4z"/>'],
+  ['share', '함께', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.3 3.3 0 010 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>'],
+];
+document.body.classList.add('ui');
+
+/* 자리 옮기기 */
+hero.before(mk(`<header id="utop"><b>말씀의 동산</b><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
+document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.map(([k, n, d]) => `<button data-tab="${k}">${ic(d)}${n}</button>`).join('')}</nav>`));
+const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
+sec.append(mk('<div id="uday"></div>'));
+put('today', sec, mk('<section id="uweek" aria-label="이번 주 읽기"></section>'), mk('<button class="uline" id="ufam" hidden></button>'), mk('<button class="uline" id="uall"></button>'));
+put('garden', mk('<h2 class="uh">나의 동산<small>한 권을 다 읽을 때마다 스티커가 하나씩 붙습니다. 흐린 그림자를 누르면 어느 책의 자리인지 보입니다.</small></h2>'), $('.treasure'), $('#wall'));
+put('mine', mk('<h2 class="uh">내 기록</h2>'), $('.pcard'), $('#myList').closest('.card'));
+put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
+$('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
+const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
+document.body.append(menu);
+$('#howto2').textContent = '사용법 보기';
+menu.firstElementChild.append($('#howto2'), $('#howto'), $('#famBtn'), $('#reset'));
+menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#howto,#famBtn')) menu.classList.remove('on'); });
+$('#umore').addEventListener('click', () => menu.classList.add('on'));
+
+/* 화면 바꾸기 */
+let tab = 'today';
+function setTab(k) {
+  tab = k; document.body.dataset.tab = k;
+  $$('#utabs button').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  scrollTo(0, 0);
+  if (S.resolved && (k === 'today' || k === 'garden')) renderGarden();
+}
+$('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) setTab('garden'); });
+const garden0 = renderGarden;
+renderGarden = function (pop) { garden0(pop); if (S.resolved && tab === 'today') $('#gsvg').setAttribute('preserveAspectRatio', 'xMidYMid slice'); };
+
+/* 오늘 카드 */
+const today = () => (U.n != null ? U.n : nextDay());
+function partsOf(day) {
+  const u = day == null ? U : unitOf('d' + day), ids = [...new Set(u.segs.map((x) => x[4] || 0))];
+  return ids.map((p, k) => {
+    const all = u.segs.reduce((a, x) => a + ((x[4] || 0) === p ? x[3] - x[2] + 1 : 0), 0);
+    const got = day == null ? V.reduce((a, x, i) => a + (x.part === p && isCk(i + 1) ? 1 : 0), 0) : dayDone(day) ? all : 0;
+    return { p, name: u.parts[k], all, got };
+  });
+}
+function paintDay() {
+  const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
+  const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
+  const next = ps.find((x) => x.got < x.all);
+  const [go, sub] = lock ? ['아직 열리지 않았어요', '앞의 분량을 먼저 마치면 열립니다']
+    : got === all ? ['다시 읽기', ''] : got ? ['이어서 읽기', `${next.name}부터 · 오늘 남은 ${all - got}절`] : ['읽기 시작', ''];
+  $('#uday').innerHTML = `<div class="d1"><h2>${esc(u.title)}</h2><span>${esc(u.sub)}</span></div>
+    <div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i>${esc(x.name)}<em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got} / ${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
+    <button id="ugo" ${lock ? 'disabled' : ''}>${go}${sub ? `<small>${esc(sub)}</small>` : ''}</button>
+    ${other ? `<button id="uback">오늘 분량으로 돌아가기</button>` : U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
+}
+function paintWeek() {
+  const t = today(), c = VD ?? t, w = Math.floor(c / 7), a = w * 7, last = Math.min(PLAN.length, a + 7);
+  let h = '';
+  for (let i = a; i < last; i++) {
+    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? 'td' : 'lk', i === c ? 'sel' : ''].join(' ');
+    h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : i === t ? '오늘' : '잠김'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
+  }
+  $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><div class="wd7">${h}</div>`;
+}
+function paintLines() {
+  const ch = Object.values(S.cd).reduce((a, x) => a + x.length, 0), pc = (ch / 1189) * 100;
+  $('#uall').innerHTML = `<div>성경 전체 ${pc.toFixed(1)}% 읽음</div><div><span>1,189장 중 ${ch}장</span><div class="ubar"><i style="width:${pc}%"></i></div></div>`;
+  const fr = $$('#famList .fr'), f = $('#ufam');
+  f.hidden = !fr.length;
+  if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
+}
+const today0 = renderToday;
+renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
+new MutationObserver(paintLines).observe($('#famList'), { childList: true });
+const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
+$('#uall').addEventListener('click', () => setTab('mine'));
+$('#ufam').addEventListener('click', () => setTab('share'));
+let want = null;
+sec.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-part]');
+  if (p) { want = +p.dataset.part; $('#go').click(); }
+  if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
+  if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); } else if (e.target.closest('#uback')) { VD = null; renderHome(); }
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-plan]')) openPick();
+  const d = e.target.closest('#uweek [data-day]'); if (d) showDay(+d.dataset.day);
+  const w = e.target.closest('#uweek [data-wk]');
+  if (w) { const t = today(), k = Math.floor((VD ?? t) / 7) + +w.dataset.wk; showDay(Math.floor(t / 7) === k ? t : k * 7); }
+});
+
+/* 읽기 화면 */
+const rd = $('#reader');
+localStorage.setItem('eden-fshint', '1');
+$('#back').insertAdjacentHTML('afterend', `<button class="ib" id="uclose">${ic('<path d="M15 5l-7 7 7 7"/>')}나가기</button>`);
+$('#back').style.display = 'none';
+$('#uclose').addEventListener('click', () => $('#back').click());
+const pen = mk(`<button class="pill" id="upen">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>')}<span>필기</span></button>`);
+$('.rbar').append($('#aa'), pen);
+$('#aa').querySelector('span').textContent = '글자';
+const row2 = mk('<div id="row2"><div id="uparts"></div></div>');
+$('#tools').before(row2); row2.append($('#tools'));
+$('.navc').append(mk('<button id="uread"></button>'), $('#pno'));
+$('.navc').prepend($('#prog'));
+$('#prev').insertAdjacentHTML('beforeend', '<span>이전</span>'); $('#next').insertAdjacentHTML('afterbegin', '<span>다음</span>');
+$('#fontp h3').after($('#fsSamp'));
+const more = mk('<details id="uset"><summary>넘김 효과와 소리</summary></details>');
+[...$('#sets').children].forEach((x) => { if (!x.matches('.pclose,.hint')) more.append(x); });
+$('#fontp').append(more);
+
+const tool0 = setTool;
+setTool = function (t) { tool0(t); rd.classList.toggle('wr', t !== 'hand'); pen.classList.toggle('on', t !== 'hand'); pen.querySelector('span').textContent = t === 'hand' ? '필기' : '필기 끝'; };
+pen.addEventListener('click', () => { setTool(tool === 'hand' ? lastDraw : 'hand'); toast(tool === 'hand' ? '손가락으로 밀어 책장을 넘길 수 있어요' : '글자 위에 바로 써 보세요'); });
+const jump0 = jump;
+jump = function (i) { if (want != null) { const k = V.findIndex((x) => x.part === want); want = null; if (k >= 0) { const e = V.findIndex((x, j) => x.part === V[k].part && !isCk(j + 1)); i = pageOf((e < 0 ? k : e) + 1); } } jump0(i); };
+const here = () => (pages[cur] ? pages[cur].v : []);
+const left = () => here().filter((n) => !isCk(n));
+function paintRead() {
+  if (!pages.length) return;
+  const ids = [...new Set(V.map((x) => x.part))], now = curPart();
+  $('#rtitle').textContent = U.title;
+  $('#uparts').innerHTML = ids.map((p, k) => `<button data-up="${p}" class="${p === now ? 'on' : ''} ${V.every((x, i) => x.part !== p || isCk(i + 1)) ? 'ok' : ''}">${esc(U.parts[k])}</button>`).join('');
+  const b = $('#uread'), end = cur === pages.length - 1, n = left().length;
+  b.textContent = n ? '여기까지 읽음' : end ? '동산으로 가기' : '다음 쪽으로'; b.classList.toggle('nx1', !n && !end);
+}
+const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
+const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); };
+$('#uparts').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) go(pageOf(V.findIndex((x) => x.part === +b.dataset.up) + 1)); });
+$('#uread').addEventListener('click', () => {
+  const page = cur, l = left();
+  if (l.length) {
+    const n = here().at(-1), el = $(`#book .v[data-v="${n}"] .chk`);
+    if (isCk(n)) { XK().push(...l.filter((x) => !XK().includes(x))); ckNorm(); save(); paintChecks(); if (S.last === V.length) finishUnit(); } else el.click();
+    if (left().length) return;
+  } else if (page === pages.length - 1) { $('#book [data-home]')?.click(); return; }
+  if (page < pages.length - 1) go(page + 1);
+});
+/* 한 권을 마쳐 스티커가 날아갈 때는 동산 화면에서 보여 준다 */
+$('#toGarden').textContent = '동산으로 가기';
+const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.isArray(S.pfx)) setTab('garden'); else if (tab !== 'today') setTab('today'); };
+new MutationObserver(() => { const on = rd.classList.contains('on'); if (!on && rd.dataset.was) { rd.dataset.was = ''; if (tab === 'today') renderGarden(); } if (on) rd.dataset.was = 1; }).observe(rd, { attributes: true, attributeFilter: ['class'] });
+const close0 = closeReader; closeReader = function () { reward(); close0(); };
+for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
+document.body.dataset.tab = tab;
+queueMicrotask(() => setTab('today'));
+}

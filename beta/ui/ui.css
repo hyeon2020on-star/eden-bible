@@ -1,0 +1,137 @@
+/* 새 화면 배치 (UI 개선안). 운영 앱의 기존 규칙 뒤에 놓이고, body.ui 아래에서만 먹는다. */
+body.ui{--card:light-dark(#fff,#16281d);--soft:light-dark(#f1f5ee,#1a2e21);--leaf:light-dark(#2f7d4a,#7cc48f);--tabh:64px;--railw:0px;
+  padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
+body.ui.intro{padding:0}
+body.ui.intro :is(#utop,#utabs){display:none}
+body.ui main{zoom:1!important;max-width:680px;gap:14px;padding:14px 16px 24px}
+body.ui:not(.intro) main{display:grid}
+body.ui[data-tab] main>:not([data-t]),body.ui[data-tab=today] main>:not([data-t=today]),body.ui[data-tab=garden] main>:not([data-t=garden]),
+body.ui[data-tab=mine] main>:not([data-t=mine]),body.ui[data-tab=share] main>:not([data-t=share]){display:none!important}
+.uh{font-size:26px;padding:6px 2px 0}.uh small{display:block;font:400 15px/1.5 "Gowun Dodum",sans-serif;color:var(--mute);margin-top:6px;word-break:keep-all}
+
+/* 위 줄 */
+#utop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;padding-top:max(4px,env(safe-area-inset-top));background:var(--bg)}
+#utop b{font:700 20px/1.2 "Gowun Batang",serif}
+#utop button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+#utop svg,#utabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#utop svg{width:18px;height:18px}
+
+/* 아래 메뉴 네 칸 */
+#utabs{position:fixed;inset:auto 0 0;z-index:15;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#utabs button{display:grid;justify-items:center;align-content:center;gap:2px;height:var(--tabh);border:0;background:none;color:var(--mute);font-size:14px;line-height:1.2}
+#utabs button.on{color:var(--leaf);font-weight:700}
+#utabs button.on svg{fill:color-mix(in srgb,var(--leaf) 18%,transparent);stroke-width:2.2}
+
+/* 동산 그림 */
+body.ui[data-tab=today]:not(.intro) #hero{height:clamp(120px,21vh,260px);min-height:0;cursor:pointer;transition:none}
+body.ui[data-tab=garden]:not(.intro) #hero{transition:none}
+body.ui[data-tab=today]:not(.intro) :is(#vow,#gpop){display:none}
+body.ui[data-tab=today]:not(.intro) #gsvg *{pointer-events:none}
+body.ui[data-tab=mine]:not(.intro) #hero,body.ui[data-tab=share]:not(.intro) #hero{display:none}
+body.ui #count{top:auto;bottom:10px;left:12px;font-size:15px;padding:5px 14px;background:#fff}
+body.ui[data-tab=garden] #count{top:12px;bottom:auto}
+
+/* 오늘 카드 */
+body.ui .today{padding:18px!important;gap:14px;border-radius:20px}
+body.ui .today>:not(#uday):not(.lock){display:none!important}
+#uday{display:grid;gap:14px}
+#uday .d1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#uday .d1 h2{font-size:28px}#uday .d1 span{font-size:16px;opacity:.85}
+#uday .ps{display:grid}
+#uday .ps button{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;min-height:50px;padding:6px 0;border:0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);background:none;text-align:left;font-size:19px;line-height:1.3}
+#uday .ps button:disabled{cursor:default}
+#uday .ps em{font-style:normal;font-size:15px;opacity:.8;white-space:nowrap}
+#uday .ps i{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),color-mix(in srgb,currentColor 22%,transparent) 0);display:grid;place-items:center}
+#uday .ps i::after{content:"";width:16px;height:16px;border-radius:50%;background:var(--in,var(--deep))}
+#uday .ps .ok i{background:var(--gold);color:#1d1a10}#uday .ps .ok i::after{content:"✓";background:none;width:auto;height:auto;font:700 15px/1 system-ui}
+.today.tpast #uday{--in:#dcefd6;--gold:#2f7d4a}.today.tpast #uday .ps .ok i{color:#fff}.today.tlock #uday{--in:#dcdcd8}
+#ugo{min-height:58px;border:0;border-radius:16px;background:var(--gold);color:#1d1a10;font-size:20px;font-weight:700;line-height:1.25;padding:8px 14px}
+#ugo small{display:block;font-size:14px;font-weight:400}
+.today.tpast #ugo{color:#fff}.today.tlock #ugo{background:#c4c4be;color:#55554f}
+#uback{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font-size:16px}
+body.ui .today.tlock .lock{display:none}
+
+/* 이번 주 */
+#uweek{display:grid;gap:10px}
+#uweek .wh{display:flex;align-items:center;gap:4px}#uweek .wh b{font-size:17px;flex:1}
+#uweek .wh button{min-width:44px;min-height:44px;border:0;background:none;color:var(--leaf);font-size:16px;font-weight:700;border-radius:12px}#uweek .wh button:disabled{opacity:.25}
+#uweek .wd7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#uweek .wd7 button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;border:1.5px solid transparent;border-radius:14px;background:var(--soft);font-size:14px;line-height:1.2;padding:4px 0}
+#uweek .wd7 b{font-size:17px;line-height:1.2}
+#uweek .wd7 .dn{transform:none;background:light-dark(#dcefd6,#24492f);color:light-dark(#1f4a2a,#d5ecd8)}
+#uweek .wd7 .td{background:var(--deep);color:#fff}#uweek .wd7 .lk{color:var(--mute)}
+#uweek .wd7 .sel{border-color:var(--gold)}
+
+/* 오늘 화면 아래 두 줄 */
+.uline{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:60px;padding:10px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:17px;line-height:1.4}
+.uline span{color:var(--mute);font-size:15px}.uline::after{content:"›";grid-area:1/2/3/3;font-size:24px;color:var(--mute)}
+.ubar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:4px}.ubar i{display:block;height:100%;background:var(--leaf);border-radius:9px}
+
+/* 다른 탭의 카드 */
+body.ui .card,body.ui .wall{margin:0;border-radius:18px;background:var(--card)}
+body.ui section.card.treasure{animation:none;border-color:var(--line)}
+body.ui .card h3,body.ui .wall h3{font-size:20px}
+body.ui .mute,body.ui .wall .wm,body.ui .wsub{font-size:15px}
+body.ui .card .btn{min-height:48px;font-size:16px}
+body.ui #famList .fs,body.ui #famList .fd{font-size:14px}body.ui #famList .fr b{font-size:17px}body.ui #noteList .nb{font-size:16px}body.ui #noteList .nh{font-size:14px}
+body.ui .mybk button{min-height:36px;font-size:14px}
+
+/* 더보기 */
+#umenu .sheet{max-width:440px;gap:0}
+#umenu .sheet>button,#umenu .sheet>label{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:58px;margin:0;padding:0 4px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:400 18px/1.3 "Gowun Dodum",sans-serif;text-decoration:none;text-align:left}
+#umenu .sheet>button[hidden]{display:none}#umenu #reset{color:light-dark(#a33a2a,#f0a092)}
+#umenu .row{padding-bottom:12px}
+
+/* 읽기 화면: 줄 높이는 지금 앱과 똑같이 둔다. 높이가 달라지면 전에 쓴 필기가 안 보인다. */
+#row2{height:52px;flex:none;overflow:hidden}
+body.ui .rbar{height:60px;flex:none;gap:8px}body.ui .nav{height:62px;flex:none}
+body.ui #tools{height:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.ui #reader:not(.wr) #tools,body.ui #reader.wr #uparts,body.ui #tools [data-tool=hand],body.ui :is(#pgPrev,#pgNext,.nl,#gear){display:none!important}
+#uparts{display:flex;gap:8px;height:100%;padding:0 10px 8px;justify-content:center;overflow-x:auto;scrollbar-width:none}
+#uparts button{flex:0 1 220px;min-width:max-content;border:0;border-bottom:3px solid transparent;background:none;color:#dfe9df;font-size:16px;padding:0 10px;white-space:nowrap}
+#uparts button.on{color:#fff;font-weight:700;border-color:var(--gold)}#uparts button.ok::before{content:"✓ ";color:var(--gold)}
+body.ui .rbar .pill{min-height:44px;flex:none;white-space:nowrap;font-size:16px}body.ui .rbar .pill span{display:inline}
+#uclose{width:auto;display:flex;align-items:center;gap:4px;padding:0 14px 0 8px;font-size:16px;border-radius:999px}
+body.ui #pno{font-size:15px;opacity:.9;margin:0;white-space:nowrap}
+body.ui .rbar .t{font-size:18px}
+body.ui .navc{display:flex!important;justify-content:center;gap:14px}
+#uread{min-height:44px;flex:0 1 320px;border:0;border-radius:999px;background:var(--gold);color:#1d1a10;font-size:17px;font-weight:700;padding:0 16px;white-space:nowrap}
+#uread.nx1{background:rgba(255,255,255,.16);color:#fff}
+body.ui #prog{font-size:15px;white-space:nowrap;min-width:76px;text-align:right}
+body.ui .nav>.ib{width:auto;min-width:44px;padding:0 12px;display:flex;align-items:center;gap:2px;font-size:16px}
+body.ui #fontp{bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 58px);left:auto;right:10px;transform:none;max-height:calc(100% - 130px);width:min(350px,calc(100% - 20px))}
+body.ui #fontp .quick{background:#eef3ea}body.ui #fontp .qs{color:#17261c}body.ui #fontp .qs.on{background:#1f4d2b;color:#fff}body.ui #fontp #fsRange{flex:1;width:auto}
+body.ui #fontp .seg button{min-height:44px;font-size:15px}
+#uset{border-top:1px solid #dfe7dc;padding-top:10px}#uset summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:16px;cursor:pointer}#uset summary::after{content:"▾";margin-left:auto}#uset[open]{display:grid;gap:10px}#uset #volR{width:100%}
+body.ui #done .btn{min-height:52px;font-size:17px}body.ui #done #toGarden{order:1;background:var(--gold);color:#1d1a10!important;border:0;min-height:58px;font-size:19px}
+body.ui #done #noteBtn{order:2}body.ui #done :is(#nextCh,#stay){order:3;background:none;border:0;color:#5b6b60!important;font-weight:400;min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+body.ui #toast{bottom:calc(var(--tabh) + 20px + env(safe-area-inset-bottom));top:auto}
+
+@media(max-width:640px){
+  body.ui .rbar{height:44px;gap:6px}#row2{height:38px}body.ui .nav{height:48px}
+  body.ui .rbar .pill,#uclose{min-height:38px;height:38px!important;font-size:15px;padding:0 11px}body.ui #uclose{width:auto;padding:0 11px 0 5px}
+  body.ui .rbar .t{font-size:16px}#uparts{justify-content:space-around;gap:2px;padding:0 6px 4px}#uparts button{flex:0 1 auto;font-size:15px;padding:0 8px}
+  #uread{min-height:40px;font-size:16px}body.ui .navc{gap:8px}body.ui .nav>.ib{height:40px;padding:0 6px}body.ui #prog,body.ui #pno{font-size:14px}body.ui #prog{min-width:66px}
+  body.ui #fontp{top:calc(max(4px,env(safe-area-inset-top)) + 44px)}
+}
+body.ui #fontp>h3:first-of-type{padding-right:40px}
+body.ui .pchips,body.ui .pchips i.done::before{visibility:hidden} /* 위의 성경 이름 줄과 겹친다. 자리는 남겨 쪽 나눔이 바뀌지 않게 한다. */
+body.ui #tools [data-tool]{order:-2}body.ui #tools #undo{order:-1}
+@media(max-width:640px){body.ui .navc #pno{display:none}body.ui #reader.wr .rbar .t{color:transparent}}
+@media(max-width:400px){body.ui .nav>.ib span{display:none}}
+@media(min-width:641px) and (max-width:900px){body.ui main{gap:18px;padding-top:20px}body.ui[data-tab=today]:not(.intro) #hero{height:min(34vh,400px)}}
+
+/* 가로 패드·컴퓨터: 메뉴는 왼쪽, 오늘 화면은 동산과 카드를 나란히 */
+@media(min-width:901px){
+  body.ui:not(.intro){--railw:104px;padding:0 0 0 var(--railw)}
+  #utabs{inset:0 auto 0 0;width:var(--railw);grid-template-columns:1fr;align-content:center;gap:10px;border:0;border-right:1px solid var(--line);padding:0}
+  #utabs button{height:84px;font-size:16px}#utabs svg{width:28px;height:28px}
+  #utop{padding-inline:28px}
+  body.ui[data-tab=today]:not(.intro) #utop{margin-left:44vw}
+  body.ui[data-tab=today]:not(.intro) #hero{position:fixed;left:var(--railw);top:0;bottom:0;width:44vw;height:auto}
+  body.ui[data-tab=today]:not(.intro) main{margin-left:44vw;max-width:none;padding:8px 28px 28px}
+  body.ui[data-tab=today] main>*{max-width:620px;width:100%;justify-self:center}
+  body.ui[data-tab=garden] main,body.ui[data-tab=mine] main,body.ui[data-tab=share] main{max-width:820px}
+  body.ui #count{left:16px;bottom:16px;font-size:17px}
+  body.ui #toast{bottom:24px}
+}
+@media(min-width:901px) and (max-height:860px){body.ui[data-tab=today] main{gap:10px}#uday{gap:10px}#uday .ps button{min-height:46px}}
