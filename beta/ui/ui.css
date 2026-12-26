@@ -399,3 +399,7 @@ body.ui[data-tab=garden] #vow span{margin-top:-.5px}
 /* 오늘 화면의 스티커 개수도 왼쪽 위에 */
 body.ui[data-tab=today] #count{top:12px;bottom:auto;line-height:18px}
 @media(min-width:641px){body.ui[data-tab=today] #count{line-height:20px}}
+/* 평면 그림: 모래시계·스피커 */
+.hgp svg,#mybook .mbs svg,.wsnd svg,.gest i svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.hgp svg{margin-right:4px}.hgp svg .f{fill:currentColor;stroke:none}.gest i svg .f{fill:currentColor;stroke:none}
+#mybook .mbs{display:grid;place-items:center;padding:0}#mybook .mbs svg{width:20px;height:20px}

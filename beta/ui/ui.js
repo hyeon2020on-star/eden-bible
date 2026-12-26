@@ -2,6 +2,9 @@
 {
 const mk = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+/* 이모지는 기기마다 입체로 그려져서, 모래시계와 스피커는 선으로 된 평면 그림을 쓴다 */
+const HG = ic('<path d="M6 3h12M6 21h12M7.5 3v3.5c0 2.4 4.5 3.6 4.5 5.5s-4.5 3.1-4.5 5.5V21M16.5 3v3.5c0 2.4-4.5 3.6-4.5 5.5s4.5 3.1 4.5 5.5V21"/><path class="f" d="M9 20.2c.3-2 1.6-2.9 3-2.9s2.7.9 3 2.9z"/>');
+const SPK = (on) => ic(`<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>${on ? '<path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}`);
 const main = $('main'), sec = $('.today'), hero = $('#hero');
 const TABS = [
   ['garden', '동산', '<path d="M12 21v-7M12 14a6 6 0 01-5.7-8 6 6 0 0111.4 0A6 6 0 0112 14zM7 21h10"/>'],
@@ -225,9 +228,13 @@ hgPaint = function () {
   for (const i of [cur - 1, cur, cur + 1]) {
     const el = pages[i]?.el; if (!el) continue;
     const g = el.querySelector('.hgp') || el.querySelector('.pf').insertAdjacentElement('afterend', mk('<div class="hgp"><span></span></div>'));
-    g.hidden = !t; g.firstChild.textContent = t;
+    g.hidden = !t; if (g.firstChild.dataset.t !== t) { g.firstChild.dataset.t = t; g.firstChild.innerHTML = HG + esc(t.replace(/^\S+\s*/, '')); }
   }
 };
+window.edenSpk = SPK(true); /* 환영 화면의 소리 안내 */
+MAN.forEach((m) => { m.forEach((x, i) => { if (typeof x === 'string' && x.includes('⏳')) m[i] = x.replace('⏳', HG); }); });
+const mbUI0 = mbSndUI;
+mbSndUI = function () { mbUI0(); const b = $('#mybook .mbs'); if (b) b.innerHTML = SPK(!!MBK()); };
 const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
 const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); };
 $('#uparts').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) go(pageOf(V.findIndex((x) => x.part === +b.dataset.up) + 1)); });
