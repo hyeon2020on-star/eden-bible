@@ -422,6 +422,108 @@ const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.i
 new MutationObserver(() => { const on = rd.classList.contains('on'); if (!on && rd.dataset.was) { rd.dataset.was = ''; if (tab === 'today') renderGarden(); } if (on) rd.dataset.was = 1; }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const close0 = closeReader; closeReader = function () { reward(); close0(); };
 for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
+/* 이 앱을 만든 마음: 색 없는 동산이 채워지는 그림 네 장을 넘겨 본다 */
+const WHY = [
+  [0, '색을 잃은 동산', '<p>성경을 펼쳤다가 끝까지 읽지 못한 적이 있으신가요?</p><p>말씀의 동산은 그 마음을 돕고 싶어 시작했습니다.</p>'],
+  [0, '결심하면 색이 돌아옵니다', '<p>하루에 읽을 만큼만 읽으면 됩니다. 21주면 성경 전체를 한 번 읽습니다.</p><p>놓친 날이 있어도 괜찮습니다.</p>'],
+  [1, '한 권에 하나씩 자랍니다', '<p>한 권을 마칠 때마다 열매와 새와 꽃이 찾아옵니다.</p><p>말씀이 들어간 마음도 이렇게 살아난다고 믿습니다.</p>'],
+  [2, '함께 가꾸는 동산', '<p>내 마음에서 가정으로, 가정에서 교회로 말씀의 기쁨이 흘러가기를 꿈꿉니다.</p><p class="q">너는 물 댄 동산 같겠고<br><small>이사야 58:11</small></p>'],
+];
+const why = mk(`<div class="modal" id="uwhy" role="dialog" aria-modal="true" aria-labelledby="uwt"><div class="sheet"><div class="row"><h2 id="uwt">이 앱을 만든 마음</h2><button class="x" aria-label="닫기">×</button></div><div class="wys" tabindex="0">${WHY.map(([g, t, b], k) => `<section class="${k ? '' : 'g0'}"><img data-src="why/g${g}.jpg" alt=""><h3>${t}</h3>${b}</section>`).join('')}</div><div class="wyn"><span>${WHY.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</span><button>다음</button></div></div></div>`);
+document.body.append(why);
+const wys = why.querySelector('.wys'), wyb = why.querySelector('.wyn button');
+const wyAt = () => Math.round(wys.scrollLeft / (wys.clientWidth || 1));
+const wyMark = () => { const n = wyAt(); why.querySelectorAll('.wyn i').forEach((e, k) => e.classList.toggle('on', k === n)); wyb.textContent = n === WHY.length - 1 ? '닫기' : '다음'; };
+wys.addEventListener('scroll', wyMark, { passive: true });
+const whyBtn = mk('<button type="button" id="uwhyb">이 앱을 만든 마음</button>');
+menu.querySelector('.row').after(whyBtn);
+whyBtn.addEventListener('click', () => {
+  menu.classList.remove('on'); why.querySelectorAll('[data-src]').forEach((e) => { e.src = e.dataset.src; e.removeAttribute('data-src'); });
+  why.classList.add('on'); wys.scrollLeft = 0; wyMark();
+});
+why.addEventListener('click', (e) => {
+  if (e.target === why || e.target.closest('.x')) why.classList.remove('on');
+  else if (e.target === wyb) { if (wyAt() === WHY.length - 1) why.classList.remove('on'); else wys.scrollTo({ left: (wyAt() + 1) * wys.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+});
+why.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+
+/* 스티커북: 스티커 개수를 누르면 열린다. 성경 순서(BOOKS 순서)대로 네 쪽이고, 넓은 화면은 두 쪽씩 펼친다.
+   아직 못 모은 자리는 회색 그림자와 물음표, 모은 자리는 스티커. 새로 모은 것은 처음 열 때 한 번 붙는 모습을 보여 준다. */
+const SBP = [[0, 20, '구약'], [20, 39, '구약'], [39, 53, '신약'], [53, 66, '신약']], SBK = 'eden-stkb-seen', sbBox = {};
+const stkb = mk('<div class="modal" id="stkb" role="dialog" aria-modal="true" aria-labelledby="sbt"><div class="sheet"><div class="row"><h2 id="sbt">스티커북</h2><span id="sbn"></span><button class="x" aria-label="닫기">×</button></div><div id="sbk"></div><p id="sbi" aria-live="polite"></p><div id="sbv"><button data-go="-1" aria-label="앞 장">‹</button><span></span><button data-go="1" aria-label="다음 장">›</button></div></div></div>');
+document.body.append(stkb);
+const sbk = $('#sbk');
+let sbAt = 0, sbNew = [], sbTurning = false, sbX = null;
+const sbTwo = () => innerWidth > 640, sbLast = () => (sbTwo() ? 2 : SBP.length) - 1;
+const sbOf = (i) => { const p = SBP.findIndex(([a, z]) => i >= a && i < z); return sbTwo() ? p >> 1 : p; };
+const sbHint = () => { $('#sbi').textContent = '스티커나 물음표를 눌러 보세요.'; };
+function sbPage(p) {
+  const [a, z, t] = SBP[p], got = new Set(doneList());
+  return `<div class="sbp${t === '신약' ? ' nt' : ''}"><h3>${t} <small>${NB[a]} ~ ${NB[z - 1]}</small></h3><div class="sbg">${BOOKS.slice(a, z).map(([, name], k) => {
+    const i = a + k, on = got.has(i), n = sbNew.indexOf(i);
+    return `<button data-b="${i}" class="${on ? 'on' : ''}${n < 0 ? '' : ' new'}" style="--r:${((i * 37) % 13) - 6}deg;--d:${Math.min(n, 9) * 0.13 + 0.3}s" aria-label="${NB[i]}, ${on ? `${name} 스티커` : '아직 모으지 못한 스티커'}"><span><svg aria-hidden="true"><g filter="url(#${on ? 'stkf' : 'ghf'})">${ART[name] ? ART[name]() : ''}</g></svg>${on ? '' : '<i>?</i>'}</span>${NB[i]}</button>`;
+  }).join('')}</div></div>`;
+}
+/* 그림마다 크기가 달라서, 그려진 만큼을 재어 칸에 맞춘다 */
+function sbFit(el) {
+  $$('#sbk svg').filter((v) => el.contains(v)).forEach((v) => {
+    const i = v.closest('button').dataset.b;
+    if (!sbBox[i]) { const b = v.firstChild.getBBox(), m = Math.max(b.width, b.height) / 2 + 2; sbBox[i] = `${b.x + b.width / 2 - m} ${b.y + b.height / 2 - m} ${2 * m} ${2 * m}`; }
+    v.setAttribute('viewBox', sbBox[i]);
+  });
+}
+function sbDraw() {
+  const s = mk('<div class="sbs"></div>');
+  s.innerHTML = sbTwo() ? sbPage(sbAt * 2) + sbPage(sbAt * 2 + 1) : sbPage(sbAt);
+  sbk.append(s); sbFit(s);
+  const shown = new Set([...s.querySelectorAll('.new')].map((b) => +b.dataset.b));
+  if (shown.size) { sbNew = sbNew.filter((i) => !shown.has(i)); localStorage.setItem(SBK, JSON.stringify(doneList().filter((i) => !sbNew.includes(i)))); setTimeout(chime, 450); }
+  $('#sbv span').innerHTML = Array.from({ length: sbLast() + 1 }, (_, k) => `<i class="${k === sbAt ? 'on' : ''}"></i>`).join('');
+  $('#sbv [data-go="-1"]').disabled = sbAt === 0; $('#sbv [data-go="1"]').disabled = sbAt === sbLast();
+  return s;
+}
+/* 책장 넘기기: 폰은 한 쪽이 왼쪽 등을 축으로, 펼친 책은 가운데를 축으로 반 장씩 돈다 */
+async function sbGo(d) {
+  const to = sbAt + d;
+  if (sbTurning || to < 0 || to > sbLast()) return;
+  sbTurning = true; sbAt = to; sbHint(); rustle();
+  const old = sbk.lastElementChild, s = sbDraw(), two = s.children.length > 1;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && s.animate) {
+    const rot = (e, a, b, ms, easing) => e.animate([{ transform: `rotateY(${a}deg)` }, { transform: `rotateY(${b}deg)` }], { duration: ms, easing, fill: 'both' }).finished;
+    if (!two) { const e = d > 0 ? old : s; e.style.zIndex = 2; await (d > 0 ? rot(e, 0, -100, 480, 'ease-in') : rot(e, -100, 0, 480, 'ease-out')).catch(() => {}); }
+    else {
+      const [a, b] = d > 0 ? [old.children[1], s.children[0]] : [old.children[0], s.children[1]];
+      old.style.zIndex = 2; (d > 0 ? s.children[0] : s.children[1]).style.visibility = 'hidden';
+      await rot(a, 0, d > 0 ? -90 : 90, 280, 'ease-in').catch(() => {});
+      b.style.visibility = ''; s.style.zIndex = 3; await rot(b, d > 0 ? 90 : -90, 0, 280, 'ease-out').catch(() => {});
+    }
+    s.style.zIndex = ''; s.getAnimations({ subtree: true }).forEach((x) => { if (!(x instanceof CSSAnimation)) x.cancel(); });
+  }
+  old.remove(); sbTurning = false;
+}
+function sbOpen() {
+  if (!S.resolved) return;
+  let was = []; try { was = JSON.parse(localStorage.getItem(SBK)) || []; } catch (e) { /* 처음 여는 것으로 본다 */ }
+  const got = doneList(); sbNew = got.filter((i) => !was.includes(i)).sort((a, b) => a - b);
+  sbAt = got.length ? sbOf(sbNew.length ? sbNew[0] : got.at(-1)) : 0; sbTurning = false;
+  $('#sbn').textContent = `${got.length} / 66`; sbHint();
+  stkb.classList.add('on'); sbk.innerHTML = ''; sbDraw();
+}
+$('#count').addEventListener('click', sbOpen);
+stkb.addEventListener('click', (e) => {
+  if (e.target === stkb || e.target.closest('.x')) { stkb.classList.remove('on'); return; }
+  const g = e.target.closest('[data-go]'); if (g) { sbGo(+g.dataset.go); return; }
+  const b = e.target.closest('[data-b]'); if (!b) return;
+  const i = +b.dataset.b, on = b.classList.contains('on'), day = on && (S.bat || {})[i], [, m, d] = day ? day.split('-').map(Number) : [];
+  $('#sbi').innerHTML = on ? `<b>${NB[i]} · ${BOOKS[i][1]}</b>${m ? ` ${m}월 ${d}일에 모았어요.` : ' 모은 스티커입니다.'}` : `<b>${NB[i]}</b> 끝까지 읽으면 여기에 붙어요.`;
+  if (b.animate) b.firstChild.animate([{ transform: 'none' }, { transform: on ? 'scale(1.18)' : 'rotate(-7deg)' }, { transform: on ? 'none' : 'rotate(7deg)' }, { transform: 'none' }], 320);
+});
+sbk.addEventListener('pointerdown', (e) => { sbX = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; });
+stkb.addEventListener('pointerup', (e) => { if (!sbX) return; const dx = e.clientX - sbX.x, dy = e.clientY - sbX.y; sbX = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); sbGo(dx < 0 ? 1 : -1); } });
+stkb.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); /* 당겨서 새로 고침이 끼어들지 않게 */
+addEventListener('keydown', (e) => { if (!stkb.classList.contains('on')) return; if (e.key === 'Escape') stkb.classList.remove('on'); else if (e.key === 'ArrowRight') sbGo(1); else if (e.key === 'ArrowLeft') sbGo(-1); });
+addEventListener('resize', () => { if (!stkb.classList.contains('on') || sbTurning) return; const n = sbk.querySelectorAll('.sbp').length > 1; if (n === sbTwo()) return; const i = +sbk.querySelector('[data-b]').dataset.b; sbAt = sbOf(i); sbk.innerHTML = ''; sbDraw(); });
+
 /* 처음 쓰는 분께만, 그 순간이 왔을 때 한 가지씩 비추어 알려 준다. S.co = 본 안내의 번호, S.coOff = 그만 보기.
    첫 안내는 아직 하루도 읽지 않은 사람에게만 나오고, 나머지는 앞의 안내를 본 사람에게만 나온다. 이미 읽던 분께는 나오지 않는다. */
 const seen = (n) => (S.co || []).includes(n), inRd = () => rd.classList.contains('on');
@@ -453,7 +555,7 @@ function coachOff(all) {
 }
 /* 다른 창이나 효과가 떠 있거나 필기 중이면 기다린다 */
 const other = () => window.__fxRun || document.body.classList.contains('wrev') || (inRd() && rd.dataset.tool && rd.dataset.tool !== 'hand')
-  || document.querySelector(':is(#fx,#pfx,#smodal,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#sets,#story,#mybook,#ubye,#tipw,#warn).on,#gate,#wst,#bootc,#osm,#icontip');
+  || document.querySelector(':is(#fx,#pfx,#smodal,#stkb,#uwhy,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#sets,#story,#mybook,#ubye,#tipw,#warn).on,#gate,#wst,#bootc,#osm,#icontip');
 setInterval(() => {
   if (now) { if (!aim.isConnected || !aim.getBoundingClientRect().width) { now = aim = null; coach.hidden = true; } else coachAt(); return; }
   if (S.coOff || !S.resolved || !S.guided || document.hidden || cube) { calm = 0; return; }

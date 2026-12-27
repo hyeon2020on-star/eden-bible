@@ -555,3 +555,41 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 @media(min-width:641px) and (max-width:900px){body.ui[data-tab=today]:not(.intro) main{padding:16px 16px 14px;gap:12px 14px}body.ui #uday .ps button{font-size:17px}body.ui #uday .ps em{font-size:14px}body.ui #uday #uring{width:100px;height:100px}body.ui #uday #uring b{font-size:19px}body.ui #uday #uring small{font-size:12px}}
 /* 로그인·가족 관리 창은 흰 종이라 입력 칸도 희게 둔다 */
 #fam :is(input:not([type=checkbox]),textarea,select){background:#fff;color:#23301f}#fam ::placeholder{color:#8a8f80}
+
+/* 스티커 개수 = 스티커북 단추. 보이는 크기는 작게 두고 누르는 자리만 넓힌다 */
+body.ui #count{border:0;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.28);z-index:3}
+body.ui #count:not(.on){pointer-events:none}
+body.ui #count::after{content:"›";margin-left:5px}
+body.ui #count::before{content:"";position:absolute;inset:-12px -10px}
+body.ui[data-tab=garden] #vow{left:118px}
+@media(min-width:641px){body.ui[data-tab=garden] #vow{left:142px}}
+/* 스티커북 */
+#stkb{padding:8px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stkb .sheet{max-width:460px;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:12px;gap:8px;overflow-x:hidden}
+#stkb .row{gap:10px}#stkb .row h2{font-size:22px}#sbn{margin-right:auto;font-size:16px;color:var(--mute)}
+#sbk{display:grid;perspective:2400px}
+.sbs{grid-area:1/1;display:grid;position:relative;transform-origin:left center;backface-visibility:hidden}
+.sbp{position:relative;display:grid;grid-template-rows:auto 1fr;height:clamp(420px,calc(100dvh - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),600px);padding:10px 8px 8px 14px;border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,#d9cba6,#f8f1df 14px);color:#2b2618;backface-visibility:hidden}
+.sbp h3{font:700 17px/1.4 "Gowun Batang",serif;padding-left:4px}.sbp h3 small{font:400 13px "Gowun Dodum",sans-serif;color:#6d603f;margin-left:4px}
+.sbg{display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:2px}.sbp.nt .sbg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sbg button{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;border:0;background:none;padding:0;color:#6d603f;font:400 12px/1.3 "Gowun Dodum",sans-serif;letter-spacing:-.05em;white-space:nowrap;cursor:pointer}
+.sbg button.on{color:#2b2618;font-weight:700}
+.sbg span{position:relative;display:grid;place-items:center;width:100%;height:100%}
+.sbg svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);overflow:visible;opacity:.2}
+.sbg .on svg{opacity:1;transform:rotate(var(--r))}
+.sbg i{position:relative;font:700 24px/1 "Gowun Batang",serif;color:#fff;text-shadow:0 0 3px #55503f,0 0 3px #55503f}
+.sbg .new svg{animation:sbStick .5s cubic-bezier(.3,1.3,.5,1) var(--d) both}
+@keyframes sbStick{from{opacity:0;transform:translateY(-26px) scale(2) rotate(calc(var(--r) + 24deg))}60%{opacity:1;transform:scale(.92) rotate(var(--r))}to{opacity:1;transform:rotate(var(--r))}}
+#sbi{margin:0;min-height:26px;text-align:center;font-size:16px;line-height:26px;color:var(--mute)}#sbi b{color:var(--ink)}
+#sbv{display:flex;align-items:center;justify-content:center;gap:22px}#sbv span{display:flex;gap:8px}#sbv i{width:9px;height:9px;border-radius:9px;background:var(--line)}#sbv i.on{width:24px;background:var(--gold)}
+#sbv button{width:52px;height:44px;border:0;border-radius:14px;background:light-dark(#e6efe2,#22382a);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}#sbv button:disabled{opacity:.3}
+@media(min-width:641px){#stkb .sheet{max-width:min(960px,96vw);padding:16px}.sbs{grid-template-columns:1fr 1fr}.sbp{height:clamp(420px,calc(100dvh - 250px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),640px);padding:14px 16px}.sbp:first-child{border-radius:14px 4px 4px 14px;background:linear-gradient(270deg,#d9cba6,#f8f1df 22px);transform-origin:right center}.sbp:last-child{border-radius:4px 14px 14px 4px;background:linear-gradient(90deg,#d9cba6,#f8f1df 22px);transform-origin:left center}.sbg button{font-size:14px}.sbp h3{font-size:20px}.sbp h3 small{font-size:15px}.sbg i{font-size:30px}}
+/* 이 앱을 만든 마음 */
+#uwhy{padding:12px}#uwhy .sheet{max-width:480px;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:14px 0 16px;gap:12px}
+body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18px}#uwhy .row h2{font-size:20px}
+.wys{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-3px}.wys::-webkit-scrollbar{display:none}
+.wys section{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;word-break:keep-all}
+.wys img{display:block;width:100%;height:clamp(150px,calc(100dvh - 474px),300px);object-fit:cover;object-position:46% 50%}.wys .g0 img{filter:grayscale(1) brightness(.72)}
+.wys h3{font:700 25px/1.3 "Gowun Batang",serif;margin:20px 18px 0;text-wrap:balance}.wys p{margin:12px 18px 0;font-size:18px;line-height:1.6}.wys .q{font-family:"Gowun Batang",serif;color:light-dark(#7a5a12,#f0d898)}.wys .q small{font-size:15px}
+.wyn{display:flex;align-items:center;justify-content:space-between}.wyn span{display:flex;gap:8px}.wyn i{width:9px;height:9px;border-radius:9px;background:light-dark(#cfdccb,#ffffff40)}.wyn i.on{width:24px;background:var(--gold)}
+.wyn button{min-width:88px;min-height:46px;border:0;border-radius:99px;background:#2f7d4a;color:#fff;font-size:17px;cursor:pointer}
