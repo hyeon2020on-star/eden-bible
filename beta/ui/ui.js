@@ -660,12 +660,8 @@ queueMicrotask(() => setTab('today'));
 /* 성벽의 완성된 벽돌 → 개론 그림책. 그림과 글(intro/book.js)은 처음 누를 때 받는다. */
 {
   let want = null;
-  const wall = $('#wallBody'), seen = () => { try { return localStorage.getItem('eden-ib'); } catch { return 1; } };
-  const open = (i, el) => {
-    if (!edenIntro.open(i, el)) return;
-    document.body.classList.remove('ibnew');
-    try { localStorage.setItem('eden-ib', '1'); } catch { /* 저장이 막힌 브라우저 */ }
-  };
+  const wall = $('#wallBody');
+  const open = (i, el) => edenIntro.open(i, el);
   const tap = (el) => {
     const i = +el.dataset.ib;
     if (window.edenIntro) return open(i, el);
@@ -681,5 +677,4 @@ queueMicrotask(() => setTab('today'));
   };
   wall.addEventListener('click', (e) => { const b = e.target.closest('[data-ib]'); if (b) tap(b); });
   wall.addEventListener('keydown', (e) => { const b = e.target.closest('[data-ib]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(b); } });
-  document.body.classList.toggle('ibnew', !seen());
 }

@@ -631,6 +631,3 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 body.ui #wall .bk[data-ib]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 body.ui #wall .bk[data-ib]:active{filter:brightness(1.25)}
 body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offset:-3px}
-body.ui.ibnew #wall .bk[data-ib]{animation:ibnew 2.8s ease-in-out infinite}
-@keyframes ibnew{50%{filter:brightness(1.22)}}
-@media(prefers-reduced-motion:reduce){body.ui.ibnew #wall .bk[data-ib]{animation:none}}

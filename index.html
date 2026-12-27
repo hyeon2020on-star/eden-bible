@@ -28,7 +28,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227074035';
+(function(){const APP_VER=window.APP_VER='20261227074615';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2766,12 +2766,8 @@ queueMicrotask(() => setTab('today'));
 /* 성벽의 완성된 벽돌 → 개론 그림책. 그림과 글(intro/book.js)은 처음 누를 때 받는다. */
 {
   let want = null;
-  const wall = $('#wallBody'), seen = () => { try { return localStorage.getItem('eden-ib'); } catch { return 1; } };
-  const open = (i, el) => {
-    if (!edenIntro.open(i, el)) return;
-    document.body.classList.remove('ibnew');
-    try { localStorage.setItem('eden-ib', '1'); } catch { /* 저장이 막힌 브라우저 */ }
-  };
+  const wall = $('#wallBody');
+  const open = (i, el) => edenIntro.open(i, el);
   const tap = (el) => {
     const i = +el.dataset.ib;
     if (window.edenIntro) return open(i, el);
@@ -2787,7 +2783,6 @@ queueMicrotask(() => setTab('today'));
   };
   wall.addEventListener('click', (e) => { const b = e.target.closest('[data-ib]'); if (b) tap(b); });
   wall.addEventListener('keydown', (e) => { const b = e.target.closest('[data-ib]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(b); } });
-  document.body.classList.toggle('ibnew', !seen());
 }
 /*ui.js 끝*/
 /* 시작 */
@@ -3004,7 +2999,8 @@ const w=JSON.parse(localStorage.getItem('eden-who')||'null');if(w&&(!qg||(w.g||'
 <style id="darkfx">
 #doneLk.enc,#doneLk.lk{border-radius:16px;padding:12px 14px;text-align:center;line-height:1.55}#doneLk.enc{background:rgba(47,107,69,.1);border:1px solid rgba(47,107,69,.3)}#doneLk.lk{background:#fffdf6;border:2px solid #e9c46a}#doneLk>b,#lkm .lkb>b{font-family:"Gowun Batang",serif;font-size:18px;display:block}#doneLk p,#lkm p{margin:4px 0;font-size:14px}.lkc{font-size:21px;font-weight:700;color:#2f6b45;margin:6px 0}.cg{color:#b4762a;font-weight:700}#lkm{position:fixed;inset:0;z-index:120;background:rgba(10,20,14,.55);display:none;place-items:center;padding:16px}#lkm.on{display:grid}#lkm .lkb{background:#fffdf6;color:#1d2a20;border-radius:20px;padding:18px;max-width:380px;width:100%;text-align:center;border:2px solid #e9c46a}.lkbs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}.lkbs button{border:0;border-radius:12px;padding:9px 4px;background:#f3efe2;font:inherit;font-size:13px;cursor:pointer}.lkbs .ok{background:#2f6b45;color:#fff}
 #notem .ndh{display:flex;align-items:center;justify-content:center;gap:10px}#notem .ndn{width:34px;height:34px;border-radius:50%;border:1px solid #d8d1bd;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:#2f6b45;padding:0}#notem .ndn:disabled{opacity:.3;cursor:default}
-body .bk.done{border-color:#e9c46a;animation:bkGold 3.2s ease-in-out infinite}@keyframes bkGold{0%,100%{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,226,140,.35),0 0 4px rgba(255,214,110,.35)}50%{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 1.5px rgba(255,232,160,.9),0 0 12px rgba(255,205,90,.85)}}body .bk.done:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:bkShine 6.5s ease-in-out infinite;pointer-events:none}body .bk.done:nth-child(3n):after{animation-delay:2.1s}body .bk.done:nth-child(3n+1):after{animation-delay:4.3s}body .bk.done:nth-child(2n){animation-delay:1.6s}@keyframes bkShine{0%,55%{left:-60%}85%,100%{left:120%}}@media (prefers-reduced-motion:reduce){body .bk.done:after{display:none}body .bk.done{animation:none}}
+/* 다 읽은 벽돌: 시간차 없이 모두 함께 빛나고, 빛줄기도 한꺼번에 지나간다 */
+body .bk.done{z-index:1;border-color:#e9c46a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,226,140,.45),0 0 5px rgba(255,214,110,.45);animation:bkGold 4s ease-in-out infinite}@keyframes bkGold{50%{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 1.5px rgba(255,232,160,.95),0 0 12px rgba(255,205,90,.85)}}body .bk.done:after{content:"";position:absolute;inset:0 auto 0 0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-140%) skewX(-18deg);animation:bkShine 4s ease-in-out infinite;pointer-events:none}@keyframes bkShine{0%,25%{transform:translateX(-140%) skewX(-18deg)}75%,100%{transform:translateX(270%) skewX(-18deg)}}@media (prefers-reduced-motion:reduce){body .bk.done:after{display:none}body .bk.done{animation:none}}
 #sets .pclose,#fontp .pclose{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.08);color:inherit;font-size:16px;line-height:32px;text-align:center;cursor:pointer;z-index:2;padding:0}
 body #toast{white-space:nowrap;width:max-content;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis}
 @media(max-width:380px){body #toast{font-size:13px;padding:9px 12px}}
@@ -3899,7 +3895,4 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 body.ui #wall .bk[data-ib]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 body.ui #wall .bk[data-ib]:active{filter:brightness(1.25)}
 body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offset:-3px}
-body.ui.ibnew #wall .bk[data-ib]{animation:ibnew 2.8s ease-in-out infinite}
-@keyframes ibnew{50%{filter:brightness(1.22)}}
-@media(prefers-reduced-motion:reduce){body.ui.ibnew #wall .bk[data-ib]{animation:none}}
 </style>
