@@ -12,11 +12,11 @@ body.ui[data-tab=mine] main>:not([data-t=mine]),body.ui[data-tab=share] main>:no
 /* 위 줄 */
 #utop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;padding-top:max(4px,env(safe-area-inset-top));background:var(--bg)}
 #utop b{font:700 20px/1.2 "Gowun Batang",serif}
-/* 더보기: 앱 이름 글자의 위아래 선에 맞춘 높이. 누르는 자리는 ::after로 넓게 둔다 */
-#utop button{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:20px;min-height:0;margin-bottom:13px;padding:0 9px;border-radius:999px;border:0;background:light-dark(#e6efe2,#22382a);color:light-dark(#3d6349,#a9c4ae);font-size:13px;line-height:1}
-#utop button::after{content:"";position:absolute;inset:-12px -10px}
+/* 더보기: 앱 이름 글자와 가운데 높이를 맞춘다. 누르는 자리는 ::after로 넓게 둔다 */
+#utop button{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:28px;min-height:0;margin-bottom:13px;padding:0 13px;border-radius:999px;border:0;background:light-dark(#e6efe2,#22382a);color:light-dark(#3d6349,#a9c4ae);font-size:16px;line-height:1}
+#utop button::after{content:"";position:absolute;inset:-9px -10px}
 #utop svg,#utabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#utop svg{width:14px;height:14px;stroke-width:2.2}
+#utop svg{width:17px;height:17px;stroke-width:2.2}
 
 /* 아래 메뉴 다섯 칸 */
 #utabs{position:fixed;inset:auto 0 0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sab)}
@@ -553,3 +553,5 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
   body.ui #uweek .wd7 button{min-height:66px}
 }
 @media(min-width:641px) and (max-width:900px){body.ui[data-tab=today]:not(.intro) main{padding:16px 16px 14px;gap:12px 14px}body.ui #uday .ps button{font-size:17px}body.ui #uday .ps em{font-size:14px}body.ui #uday #uring{width:100px;height:100px}body.ui #uday #uring b{font-size:19px}body.ui #uday #uring small{font-size:12px}}
+/* 로그인·가족 관리 창은 흰 종이라 입력 칸도 희게 둔다 */
+#fam :is(input:not([type=checkbox]),textarea,select){background:#fff;color:#23301f}#fam ::placeholder{color:#8a8f80}
