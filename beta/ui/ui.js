@@ -396,10 +396,16 @@ const busy0 = window.edenBusy;
 window.edenBusy = () => bye.classList.contains('on') || busy0();
 $('#uread').addEventListener('click', () => {
   if (cur === pages.length - 1 && S.last === V.length) { $('#book [data-home]').click(); return; }
-  const n = here().at(-1), at = V[n - 1], part = at.part, first = V.findIndex((x) => x.part === part) + 1, add = [];
+  let n = here().at(-1), wait = 0;
+  const part = V[n - 1].part, first = V.findIndex((x) => x.part === part) + 1, add = [];
   for (let i = first; i <= n; i++) if (!isCk(i)) add.push(i);
+  /* 최소 읽기 시간이 남았으면 그 성경의 마지막 한 절만 남기고 저장한다 */
+  if (add.length && V.every((x, i) => x.part !== part || i < n || isCk(i + 1))) {
+    wait = rtLeft(part);
+    if (wait) { n = add.pop() - 1 || 1; }
+  }
+  const at = V[n - 1];
   if (add.length) {
-    if (V.every((x, i) => x.part !== part || i < n || isCk(i + 1)) && rtBlock(part)) return;
     XK().push(...add); ckNorm(); save(); paintChecks();
     if (S.last === V.length) { finishUnit(); return; } /* 오늘 분량을 다 마치면 원래의 완료 창과 스티커로 이어진다 */
   }
@@ -409,7 +415,7 @@ $('#uread').addEventListener('click', () => {
   if (was) return; /* 지난 날을 다시 읽던 중이면 메인으로만 돌아간다 */
   bye.firstChild.innerHTML = `<h2>오늘은 여기까지</h2><p class="at">${esc(where)}까지 읽었습니다</p>
     <div class="ubar"><i style="width:${(got / all) * 100}%"></i></div><p>오늘 분량 ${all}절 중 ${got}절</p>
-    <p class="ok">읽은 곳을 저장했습니다.<br>이제 앱을 닫으셔도 됩니다.</p>
+    ${wait ? `<p>마지막 한 절이 남았습니다.<br>모래시계 남은 시간 ${fmtS(wait)}</p>` : ''}<p class="ok">읽은 곳을 저장했습니다.<br>이제 앱을 닫으셔도 됩니다.</p>
     <button data-main>메인 화면 보기</button><button data-more>이어서 더 읽기</button>`;
   bye.classList.add('on'); document.body.style.overflow = 'hidden';
 });

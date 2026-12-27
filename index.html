@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227131008';
+(function(){const APP_VER=window.APP_VER='20261227134944';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1837,8 +1837,8 @@ const K=i=>{const it=V[i-1];return `${it.b}|${it.c}|${it.v}`};s.vk=got.map(K);co
 
 const vkey=i=>{const it=V[i-1];return `${it.b}|${it.c}|${it.v}`};
 let FAM={};function paintFam(){$$('#book .v').forEach(d=>{const ns=FAM[vkey(+d.dataset.v)];let e=d.querySelector('.fmk');if(!ns||!ns.length){if(e)e.remove();return}if(!e){e=document.createElement('span');e.className='fmk';d.appendChild(e)}e.innerHTML=ns.map(n=>`<i>${esc(n.length>2?n.slice(-2):n)}</i>`).join('');e.title=ns.join(', ')+' 님이 고른 구절'})}
-/* 넘김 방지: 성경(칸)마다 최소 읽기 시간 */
-const RTS=50;function partT(pp){let n=0;V.forEach(x=>{if(x.part===pp)n+=x.t.length});return Math.max(10,Math.min(480,Math.round(n/RTS)))}
+/* 넘김 방지: 성경(칸)마다 최소 읽기 시간. 1초에 20자(띄어쓰기 포함, 보통 어른 묵독의 1.7배 빠르기), 최대 20분 */
+const RTS=20;function partT(pp){let n=0;V.forEach(x=>{if(x.part===pp)n+=x.t.length});return Math.max(10,Math.min(1200,Math.round(n/RTS)))}
 function rtFree(pp){return (U.n!=null&&dayDone(U.n))||V.every((x,i)=>x.part!==pp||isCk(i+1))}
 function rtLeft(pp){if(rtFree(pp))return 0;return Math.max(0,partT(pp)-(((S.rt||{})[U.key]||{})[pp]||0))}
 const fmtS=l=>l>=60?`${Math.floor(l/60)}분 ${l%60}초`:`${l}초`;
@@ -2503,10 +2503,16 @@ const busy0 = window.edenBusy;
 window.edenBusy = () => bye.classList.contains('on') || busy0();
 $('#uread').addEventListener('click', () => {
   if (cur === pages.length - 1 && S.last === V.length) { $('#book [data-home]').click(); return; }
-  const n = here().at(-1), at = V[n - 1], part = at.part, first = V.findIndex((x) => x.part === part) + 1, add = [];
+  let n = here().at(-1), wait = 0;
+  const part = V[n - 1].part, first = V.findIndex((x) => x.part === part) + 1, add = [];
   for (let i = first; i <= n; i++) if (!isCk(i)) add.push(i);
+  /* 최소 읽기 시간이 남았으면 그 성경의 마지막 한 절만 남기고 저장한다 */
+  if (add.length && V.every((x, i) => x.part !== part || i < n || isCk(i + 1))) {
+    wait = rtLeft(part);
+    if (wait) { n = add.pop() - 1 || 1; }
+  }
+  const at = V[n - 1];
   if (add.length) {
-    if (V.every((x, i) => x.part !== part || i < n || isCk(i + 1)) && rtBlock(part)) return;
     XK().push(...add); ckNorm(); save(); paintChecks();
     if (S.last === V.length) { finishUnit(); return; } /* 오늘 분량을 다 마치면 원래의 완료 창과 스티커로 이어진다 */
   }
@@ -2516,7 +2522,7 @@ $('#uread').addEventListener('click', () => {
   if (was) return; /* 지난 날을 다시 읽던 중이면 메인으로만 돌아간다 */
   bye.firstChild.innerHTML = `<h2>오늘은 여기까지</h2><p class="at">${esc(where)}까지 읽었습니다</p>
     <div class="ubar"><i style="width:${(got / all) * 100}%"></i></div><p>오늘 분량 ${all}절 중 ${got}절</p>
-    <p class="ok">읽은 곳을 저장했습니다.<br>이제 앱을 닫으셔도 됩니다.</p>
+    ${wait ? `<p>마지막 한 절이 남았습니다.<br>모래시계 남은 시간 ${fmtS(wait)}</p>` : ''}<p class="ok">읽은 곳을 저장했습니다.<br>이제 앱을 닫으셔도 됩니다.</p>
     <button data-main>메인 화면 보기</button><button data-more>이어서 더 읽기</button>`;
   bye.classList.add('on'); document.body.style.overflow = 'hidden';
 });
