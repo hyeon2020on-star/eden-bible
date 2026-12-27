@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227121538';
+(function(){const APP_VER=window.APP_VER='20261227130355';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -3900,4 +3900,6 @@ body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offse
 /* 가족이 많아도(최대 12명) 함께가 한 화면에: 여섯 줄 남짓 보이고 나머지는 목록 안에서 굴려 본다 */
 @media(max-width:900px){body.ui #famList{max-height:min(46dvh,calc(100dvh - 420px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}
 @media(max-width:640px){body.ui #famList{max-height:max(282px,calc(100dvh - 500px))}}
+/* 가족 관리(폰): 이름이 세로로 꺾이지 않게. 이름 아래에 신청한 날, 오른쪽에 단추 */
+@media(max-width:480px){#fam .fl li:has([data-ap]){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 8px;align-items:center}#fam .fl li:has([data-ap])>b{grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fam .fl li:has([data-ap])>small{grid-column:1;grid-row:2;white-space:nowrap}#fam .fl li:has([data-ap])>button{grid-row:1/3;white-space:nowrap}#fam .fl li:has([data-ap])>div{grid-row:3}#fam .fl li:has([data-ap])>button[data-sure]{white-space:normal;width:6.2em;padding:5px 6px;line-height:1.25;word-break:keep-all}}
 </style>
