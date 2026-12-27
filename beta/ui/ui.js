@@ -16,7 +16,7 @@ const TABS = [
 document.body.classList.add('ui');
 
 /* 자리 옮기기 */
-hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>버전 3</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
+hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>ver.3</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
 document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.map(([k, n, d]) => `<button data-tab="${k}">${ic(d)}${n}</button>`).join('')}</nav>`));
 const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
 sec.append(mk('<div id="uday"></div>'));
