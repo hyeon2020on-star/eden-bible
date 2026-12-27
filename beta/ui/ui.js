@@ -654,3 +654,30 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && now) { e.stopProp
 document.body.dataset.tab = tab;
 queueMicrotask(() => setTab('today'));
 }
+
+/* 성벽의 완성된 벽돌 → 개론 그림책. 그림과 글(intro/book.js)은 처음 누를 때 받는다. */
+{
+  let want = null;
+  const wall = $('#wallBody'), seen = () => { try { return localStorage.getItem('eden-ib'); } catch { return 1; } };
+  const open = (i, el) => {
+    if (!edenIntro.open(i, el)) return;
+    document.body.classList.remove('ibnew');
+    try { localStorage.setItem('eden-ib', '1'); } catch { /* 저장이 막힌 브라우저 */ }
+  };
+  const tap = (el) => {
+    const i = +el.dataset.ib;
+    if (window.edenIntro) return open(i, el);
+    const first = want == null;
+    want = [i, el];
+    if (!first) return;
+    toast('그림책을 펼치는 중입니다');
+    const s = document.createElement('script');
+    s.src = 'intro/book.js?v=' + (window.APP_VER || '');
+    s.onload = () => { const w = want; want = null; if (document.body.dataset.tab === 'wall') open(...w); };
+    s.onerror = () => { want = null; s.remove(); toast('그림책을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요'); };
+    document.head.append(s);
+  };
+  wall.addEventListener('click', (e) => { const b = e.target.closest('[data-ib]'); if (b) tap(b); });
+  wall.addEventListener('keydown', (e) => { const b = e.target.closest('[data-ib]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(b); } });
+  document.body.classList.toggle('ibnew', !seen());
+}

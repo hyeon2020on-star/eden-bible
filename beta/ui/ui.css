@@ -626,3 +626,11 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 .lt-cl{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:6;min-height:50px;padding:0 28px;border:0;border-radius:99px;background:#2f7d4a;color:#fff;font-size:18px;opacity:0;pointer-events:none;transition:opacity .6s;white-space:nowrap}.lt-cl.on{opacity:1;pointer-events:auto}
 #umine .uh:has(#ultb:not([hidden])){display:flex;align-items:center;justify-content:space-between}
 #ultb{border:1px solid rgba(237,166,58,.6);border-radius:99px;background:none;color:#f0c36a;font:400 15px/1 "Gowun Dodum",sans-serif;padding:0 14px;height:34px;margin:-6px 0;cursor:pointer}
+
+/* 누르면 그림책이 열리는 벽돌. 한 번도 열어 보지 않은 분께는 은은하게 반짝인다. */
+body.ui #wall .bk[data-ib]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.ui #wall .bk[data-ib]:active{filter:brightness(1.25)}
+body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offset:-3px}
+body.ui.ibnew #wall .bk[data-ib]{animation:ibnew 2.8s ease-in-out infinite}
+@keyframes ibnew{50%{filter:brightness(1.22)}}
+@media(prefers-reduced-motion:reduce){body.ui.ibnew #wall .bk[data-ib]{animation:none}}

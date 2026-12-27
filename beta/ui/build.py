@@ -58,5 +58,5 @@ def page():
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'index.html').write_text(page())
 shutil.copy(ROOT / 'bible.js', OUT / 'bible.js')
-for d in ('howto', 'snd'):
+for d in ('howto', 'snd', 'why', 'intro'):
     shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True)

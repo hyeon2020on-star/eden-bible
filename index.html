@@ -28,7 +28,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227050645';
+(function(){const APP_VER=window.APP_VER='20261227072219';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1584,7 +1584,7 @@ renderStickers(pop);
 }
 const CN=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
 function renderWall(){const per=6.5,nm=n=>n.length>=6?n.slice(0,-2)+'<br>'+n.slice(-2):n.length===5?n.slice(0,-2)+'<br class="b5">'+n.slice(-2):n;
-const bk=i=>{const r=(S.cd[i]||[]).length,d=S.bd.includes(i);return `<div class="bk${i>38?' nt':''}${d?' done':''}" title="${NB[i]} ${r}/${CN[i]}장"><i style="width:${d?100:r/CN[i]*100}%"></i><span${NB[i].length>=6?' class="l"':''}>${nm(NB[i])}</span></div>`};
+const bk=i=>{const r=(S.cd[i]||[]).length,d=S.bd.includes(i);return `<div class="bk${i>38?' nt':''}${d?' done':''}"${d?` role="button" tabindex="0" data-ib="${i}" aria-label="${NB[i]} 그림책 열기"`:''} title="${NB[i]} ${r}/${CN[i]}장"><i style="width:${d?100:r/CN[i]*100}%"></i><span${NB[i].length>=6?' class="l"':''}>${nm(NB[i])}</span></div>`};
 let h='';for(let k=0;k<11;k++){if(k%2)h+='<div class="bh"></div>';for(let j=k*6;j<k*6+6;j++)h+=bk(j);if(!(k%2))h+='<div class="bh"></div>'}
 const dn=(f,t)=>S.bd.filter(i=>i>=f&&i<t).length;
 const wp=S.bd.length+NB.reduce((a,_,i)=>a+(S.bd.includes(i)?0:Math.min(1,(S.cd[i]||[]).length/CN[i])),0),wv=Math.floor(wp*10)/10;
@@ -1684,6 +1684,7 @@ const MAN=[
 ['mybook','성경 이름을 누르면 구절 모음집','<b>내 기록</b>의 나의 구절 오른쪽에 있는 <b>성경 이름</b>을 누르세요. 그 성경에서 모은 구절만 책처럼 넘겨 볼 수 있고, <b>전체</b>를 누르면 모두 나옵니다. 구절을 두 개 이상 모으면 이름이 보입니다.','h3a+h3b','숨은 기능 나의 구절 모음집 각권 책'],
 ['cards','카드 만들기를 누르면 말씀 카드','<b>내 기록</b>의 나의 구절에서 <b>카드 만들기</b>를 누르세요. 구절에 어울리는 그림 카드나 휴대폰 배경화면을 만들어 저장할 수 있습니다.','h4a+h4b','숨은 기능 그림 공유 나의 구절 배경화면 보내기'],
 ['gold','구절을 꾹 누르면 황금 상자','구절을 <b>손가락으로 꾹 누르고 잠시 기다리세요</b>. 황금 상자가 생기고 <b>내 기록</b>의 나의 구절에 담깁니다. 한 번 더 꾹 누르면 풀립니다. 형광펜으로 그은 절도 함께 담깁니다.','gold','황금 상자 숨은 기능 나의 구절 저장'],
+['intro','다 읽은 벽돌을 누르면 그림책','<b>성벽</b>에서 다 읽어 색이 찬 벽돌을 누르세요. 그 성경이 하나님 나라와 언약의 큰 이야기에서 어떤 자리에 있는지 그림책으로 보여 줍니다. 옆으로 밀면 책장이 넘어갑니다.','h6a+h6b','숨은 기능 성벽 벽돌 개론 그림책 언약 하나님 나라'],
 ['jump','오늘 화면에서 바로 가는 곳','<b>성경 이름</b>을 누르면 그 본문부터 펼쳐집니다. <b>원 그래프</b>는 내 기록으로, <b>동산 그림</b>은 동산으로, <b>가족 줄</b>은 함께로 바로 갑니다. 읽는 중에는 위쪽 성경 이름을 눌러 다음 본문으로 건너갈 수 있습니다.','h5a','숨은 기능 바로가기 그래프 가족 시편'],
 /* 여기부터 더 알고 싶을 때 */
 ['tools','밑줄을 긋고 메모하고 싶어요','읽기 화면 위쪽의 <b>필기</b>를 누르면 볼펜, 색연필, 형광펜과 색, 굵기가 나옵니다. 다 쓰면 <b>필기 끝</b>을 누르세요.','pen','펜 연필 형광펜 색 굵기 펜슬'],
@@ -1708,7 +1709,7 @@ $('#mq').addEventListener('input',e=>{const v=e.target.value.replace(/\s/g,'');l
 function openManual(k){buildManual();$('#manual').classList.add('on');document.body.style.overflow='hidden';const q=$('#mq');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}
 $$('#mbody details').forEach(d=>d.open=d.id==='m-'+k);if(k&&$('#m-'+k))$('#m-'+k).scrollIntoView({block:'center'});else $('#mbody').scrollTop=0;stGo(0,true);stMark(0);stPlay(5000)}
 
-window.edenBusy=()=>{const f=document.getElementById('fam');return !!(window.__fxRun||document.querySelector('#fx.on,#pfx.on,#smodal.on,#stkb.on,#uwhy.on,#reader.on,#manual.on,#guide.on,#gate,#wst,#bootc,#done.on,#notem.on,#osm,#icontip')||document.body.classList.contains('wrev')||(f&&f.classList.contains('on')))};
+window.edenBusy=()=>{const f=document.getElementById('fam');return !!(window.__fxRun||document.querySelector('#fx.on,#pfx.on,#smodal.on,#stkb.on,#ibk.on,#uwhy.on,#reader.on,#manual.on,#guide.on,#gate,#wst,#bootc,#done.on,#notem.on,#osm,#icontip')||document.body.classList.contains('wrev')||(f&&f.classList.contains('on')))};
 function checkTip(){try{if(!S.resolved||!S.guided)return;if(edenBusy()){clearTimeout(checkTip.t);checkTip.t=setTimeout(checkTip,1500);return}const w=Math.floor((S.dd||[]).length/7);if(w<1||w<=(S.tipW||0))return;
  const keys=MAN.map(m=>m[0]);if(Array.isArray(S.tipBag))S.tipBag=S.tipBag.filter(k=>keys.includes(k));if(!Array.isArray(S.tipBag)||!S.tipBag.length){const a=keys.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[a.length-1]===S.tipLast&&a.length>1)[a[0],a[a.length-1]]=[a[a.length-1],a[0]];S.tipBag=a}
  if(!S.tipGold){S.tipGold=1;if(!S.tipBag.includes('gold'))S.tipBag.push('gold')}const k=S.tipBag.pop();S.tipLast=k;S.tipW=w;save();buildManual();const sec=$('#m-'+k);if(!sec)return;
@@ -2757,6 +2758,33 @@ coach.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && now) { e.stopPropagation(); coachOff(); } }, true);
 document.body.dataset.tab = tab;
 queueMicrotask(() => setTab('today'));
+}
+
+/* 성벽의 완성된 벽돌 → 개론 그림책. 그림과 글(intro/book.js)은 처음 누를 때 받는다. */
+{
+  let want = null;
+  const wall = $('#wallBody'), seen = () => { try { return localStorage.getItem('eden-ib'); } catch { return 1; } };
+  const open = (i, el) => {
+    if (!edenIntro.open(i, el)) return;
+    document.body.classList.remove('ibnew');
+    try { localStorage.setItem('eden-ib', '1'); } catch { /* 저장이 막힌 브라우저 */ }
+  };
+  const tap = (el) => {
+    const i = +el.dataset.ib;
+    if (window.edenIntro) return open(i, el);
+    const first = want == null;
+    want = [i, el];
+    if (!first) return;
+    toast('그림책을 펼치는 중입니다');
+    const s = document.createElement('script');
+    s.src = 'intro/book.js?v=' + (window.APP_VER || '');
+    s.onload = () => { const w = want; want = null; if (document.body.dataset.tab === 'wall') open(...w); };
+    s.onerror = () => { want = null; s.remove(); toast('그림책을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요'); };
+    document.head.append(s);
+  };
+  wall.addEventListener('click', (e) => { const b = e.target.closest('[data-ib]'); if (b) tap(b); });
+  wall.addEventListener('keydown', (e) => { const b = e.target.closest('[data-ib]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(b); } });
+  document.body.classList.toggle('ibnew', !seen());
 }
 /*ui.js 끝*/
 /* 시작 */
@@ -3863,4 +3891,12 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 .lt-cl{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:6;min-height:50px;padding:0 28px;border:0;border-radius:99px;background:#2f7d4a;color:#fff;font-size:18px;opacity:0;pointer-events:none;transition:opacity .6s;white-space:nowrap}.lt-cl.on{opacity:1;pointer-events:auto}
 #umine .uh:has(#ultb:not([hidden])){display:flex;align-items:center;justify-content:space-between}
 #ultb{border:1px solid rgba(237,166,58,.6);border-radius:99px;background:none;color:#f0c36a;font:400 15px/1 "Gowun Dodum",sans-serif;padding:0 14px;height:34px;margin:-6px 0;cursor:pointer}
+
+/* 누르면 그림책이 열리는 벽돌. 한 번도 열어 보지 않은 분께는 은은하게 반짝인다. */
+body.ui #wall .bk[data-ib]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.ui #wall .bk[data-ib]:active{filter:brightness(1.25)}
+body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offset:-3px}
+body.ui.ibnew #wall .bk[data-ib]{animation:ibnew 2.8s ease-in-out infinite}
+@keyframes ibnew{50%{filter:brightness(1.22)}}
+@media(prefers-reduced-motion:reduce){body.ui.ibnew #wall .bk[data-ib]{animation:none}}
 </style>
