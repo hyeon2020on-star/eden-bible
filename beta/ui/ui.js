@@ -34,7 +34,7 @@ $('#wall .wsub').textContent = '성경을 읽고 말씀의 성벽을 쌓아보�
 $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
 /* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
-$('#noteList').addEventListener('touchstart', (e) => { if ($('#noteList').scrollTop > 0) e.stopPropagation(); }, { passive: true });
+for (const q of ['#noteList', '#famList']) $(q).addEventListener('touchstart', (e) => { if ($(q).scrollTop > 0) e.stopPropagation(); }, { passive: true });
 /* 나눔 글은 두 줄까지만 보이고, 누르면 끝까지 펼친다 */
 $('#noteList').addEventListener('click', (e) => { const n = e.target.closest('.nb'); if (n) n.classList.toggle('open'); });
 $('.treasure h3').after(mk('<span id="sopen"></span>'));

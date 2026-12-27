@@ -28,7 +28,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227074952';
+(function(){const APP_VER=window.APP_VER='20261227120931';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2140,7 +2140,7 @@ $('#wall .wsub').textContent = '성경을 읽고 말씀의 성벽을 쌓아보�
 $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
 /* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
-$('#noteList').addEventListener('touchstart', (e) => { if ($('#noteList').scrollTop > 0) e.stopPropagation(); }, { passive: true });
+for (const q of ['#noteList', '#famList']) $(q).addEventListener('touchstart', (e) => { if ($(q).scrollTop > 0) e.stopPropagation(); }, { passive: true });
 /* 나눔 글은 두 줄까지만 보이고, 누르면 끝까지 펼친다 */
 $('#noteList').addEventListener('click', (e) => { const n = e.target.closest('.nb'); if (n) n.classList.toggle('open'); });
 $('.treasure h3').after(mk('<span id="sopen"></span>'));
@@ -2810,7 +2810,7 @@ import {getAuth,signOut,signInAnonymously,GoogleAuthProvider,signInWithPopup,onA
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,onSnapshot,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const {KEY,ymd,toast,$,gate}=window.EDEN;
 const FB_CONFIG={apiKey:"AIzaSyCDmvp1iyYuqibz6DAodSgMAj88EbE6fX4",authDomain:"eden-bible-e76fa.firebaseapp.com",projectId:"eden-bible-e76fa",storageBucket:"eden-bible-e76fa.firebasestorage.app",messagingSenderId:"574972944607",appId:"1:574972944607:web:ef827f1a356663320a896a"};
-const MAX=6,box=document.createElement('div');box.id='fam';box.innerHTML='<div class="fc"></div>';document.body.appendChild(box);
+const MAX=12,box=document.createElement('div');box.id='fam';box.innerHTML='<div class="fc"></div>';document.body.appendChild(box);
 const fc=box.firstChild,st=t=>{const e=$('#syncst');if(e)e.textContent=t};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=h=>{fc.innerHTML=h;box.classList.add('on');window.bootOff&&bootOff()},hide=()=>box.classList.remove('on');
@@ -3896,4 +3896,7 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 body.ui #wall .bk[data-ib]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 body.ui #wall .bk[data-ib]:active{filter:brightness(1.25)}
 body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offset:-3px}
+/* 가족이 많아도(최대 12명) 함께가 한 화면에: 여섯 줄 남짓 보이고 나머지는 목록 안에서 굴려 본다 */
+@media(max-width:900px){body.ui #famList{max-height:min(46dvh,calc(100dvh - 420px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}
+@media(max-width:640px){body.ui #famList{max-height:max(282px,calc(100dvh - 500px))}}
 </style>

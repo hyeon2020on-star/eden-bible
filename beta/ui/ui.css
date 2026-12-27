@@ -632,3 +632,6 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 body.ui #wall .bk[data-ib]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 body.ui #wall .bk[data-ib]:active{filter:brightness(1.25)}
 body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offset:-3px}
+/* 가족이 많아도(최대 12명) 함께가 한 화면에: 여섯 줄 남짓 보이고 나머지는 목록 안에서 굴려 본다 */
+@media(max-width:900px){body.ui #famList{max-height:min(46dvh,calc(100dvh - 420px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}
+@media(max-width:640px){body.ui #famList{max-height:max(282px,calc(100dvh - 500px))}}
