@@ -28,7 +28,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227072219';
+(function(){const APP_VER=window.APP_VER='20261227074035';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1691,7 +1691,7 @@ const MAN=[
 ['erase','잘못 쓴 것을 지우고 싶어요','<b>지우개</b>로 문지르거나 <b>되돌리기</b>를 누르세요. 필기 중에 화면을 <b>두 번 톡톡</b> 하면 지우개로 바뀌고, <b>두 손가락으로 톡</b> 하면 방금 쓴 획이 지워집니다.','pen','지우개 되돌리기 취소 모두 지우기'],
 ['flip','필기 중에 책장이 안 넘어가요','<b>필기 끝</b>을 누르면 손가락으로 넘길 수 있습니다. 펜슬로 한 번 쓴 뒤에는 필기는 펜슬로, 넘기기는 손가락으로 합니다.','','넘기기 쪽 펜슬'],
 ['zoom','동산을 크게 보고 싶어요','아래 <b>동산</b>에서 그림을 <b>두 손가락으로 벌리세요</b>. 밀어서 옮길 수 있고, <b>전체 보기</b>를 누르면 돌아옵니다.','','확대 스티커'],
-['menu','다른 화면으로 가고 싶어요','아래 메뉴를 누르거나 화면을 <b>좌우로 미세요</b>. 오른쪽 위 <b>더보기</b>에는 사용법과 시작 안내가 있습니다.','menu','메뉴 이동 밀기 더보기']];
+['menu','다른 화면으로 가고 싶어요','아래 메뉴를 누르거나 화면을 <b>좌우로 미세요</b>. 오른쪽 위 <b>더보기</b>에는 사용법과 숨겨진 기능, 시작 안내가 있습니다.','menu','메뉴 이동 밀기 더보기']];
 let mBuilt=false,stI=0,stT;
 /* 세 걸음: 옆으로 미는 판. 5초마다 다음으로 가고 셋째 다음에는 첫째로 돌아온다. 손을 대면 멈췄다가 8초 뒤 다시 움직인다. */
 function stMark(i){stI=i;$$('#mst .sb button').forEach((e,k)=>{e.classList.toggle('on',k===i);e.setAttribute('aria-pressed',k===i)});$$('#mst .stp').forEach((e,k)=>e.classList.toggle('on',k===i))}
@@ -1700,14 +1700,15 @@ function stPlay(ms){clearTimeout(stT);if(matchMedia('(prefers-reduced-motion:red
 function buildManual(){if(mBuilt)return;mBuilt=true;
 const q=m=>`<details id="m-${m[0]}" data-w="${m[4]}"><summary>${m[1]}</summary><div><p>${m[2]}</p>${m[3]?m[3].split('+').map((n,k,l)=>`${l[1]?`<small>${k?'열리는 것':'누르는 곳'}</small>`:''}<img src="howto/v5/${n}.jpg" alt="" loading="lazy">`).join(''):''}</div></details>`,[hid,cutAt]=['stbook','tools'].map(k=>MAN.findIndex(m=>m[0]===k));
 $('#mbody').innerHTML=`<div id="mst"><div class="sb">${STEPS.map((_,i)=>`<button data-st="${i}" aria-label="${i+1}번째 걸음">${i+1}</button>`).join('')}</div><div class="stv" tabindex="0" aria-label="세 걸음, 좌우로 밀어 보기">${STEPS.map((s,i)=>`<div class="stp"><div class="sc"><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div><div class="sp">${s[2].map((n,k)=>`<img src="howto/v5/${n}.jpg" alt="${k?'':s[0]}" draggable="false"${k?' class="aft"':''}>`).join('')}<i style="left:${s[3]}%;top:${s[4]}%"></i></div></div>`).join('')}</div></div>
-<h3>무엇을 하고 싶으세요?</h3><input id="mq" type="search" placeholder="찾기: 글자, 지우개" aria-label="사용법 찾기" autocomplete="off"><div class="mg"><h4>자주 찾는 것</h4>${MAN.slice(0,hid).map(q).join('')}</div><div class="mg mhid"><h4>숨겨진 기능</h4><p>눌러 보면 열리는 것들입니다.</p>${MAN.slice(hid,cutAt).map(q).join('')}</div><div class="mg"><h4>더 알고 싶을 때</h4>${MAN.slice(cutAt).map(q).join('')}</div><p id="mno" hidden>찾는 말이 없습니다. 다른 말로 찾아 보세요.</p>`;
+<h3>무엇을 하고 싶으세요?</h3><input id="mq" type="search" placeholder="찾기: 글자, 지우개" aria-label="사용법 찾기" autocomplete="off"><div class="mg"><h4>자주 찾는 것</h4>${MAN.slice(0,hid).map(q).join('')}</div><div class="mg mhid"><p>눌러 보면 열리는 것들입니다.</p>${MAN.slice(hid,cutAt).map(q).join('')}</div><div class="mg"><h4>더 알고 싶을 때</h4>${MAN.slice(cutAt).map(q).join('')}</div><p id="mno" hidden>찾는 말이 없습니다. 다른 말로 찾아 보세요.</p>`;
 const sr=$('#mst .stv');sr.addEventListener('scroll',()=>{const i=Math.round(sr.scrollLeft/sr.clientWidth);if(i!==stI)stMark(i)},{passive:true});
 ['touchstart','touchend','pointerdown','wheel','keydown'].forEach(n=>sr.addEventListener(n,()=>stPlay(8000),{passive:true}));
 $('#mst .sb').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){stGo(+b.dataset.st);stPlay(8000)}});
 addEventListener('resize',()=>{if($('#manual').classList.contains('on'))stGo(stI,true)});
-$('#mq').addEventListener('input',e=>{const v=e.target.value.replace(/\s/g,'');let n=0;$$('#mbody details').forEach(d=>{const ok=!v||(d.textContent+d.dataset.w).replace(/\s/g,'').includes(v);d.hidden=!ok;n+=ok});$$('#mbody .mg').forEach(g=>g.hidden=!g.querySelector('details:not([hidden])'));$('#mst').hidden=!!v;$('#mno').hidden=n>0})}
-function openManual(k){buildManual();$('#manual').classList.add('on');document.body.style.overflow='hidden';const q=$('#mq');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}
-$$('#mbody details').forEach(d=>d.open=d.id==='m-'+k);if(k&&$('#m-'+k))$('#m-'+k).scrollIntoView({block:'center'});else $('#mbody').scrollTop=0;stGo(0,true);stMark(0);stPlay(5000)}
+$('#mq').addEventListener('input',e=>{const v=e.target.value.replace(/\s/g,'');let n=0;$$('#mbody details').forEach(d=>{const ok=!v||(d.textContent+d.dataset.w).replace(/\s/g,'').includes(v);d.hidden=!ok;if(!d.closest('.mhid'))n+=ok});$$('#mbody .mg').forEach(g=>g.hidden=!g.querySelector('details:not([hidden])'));$('#mst').hidden=!!v;$('#mno').hidden=n>0})}
+/* 숨겨진 기능은 더보기에서 따로 연다. 같은 창에서 그 묶음만 보인다(k='hid'이거나 숨겨진 기능의 열쇠말). */
+function openManual(k){buildManual();const M=$('#manual'),h=k==='hid'||!!(k&&$('#mbody .mhid #m-'+k)),nm=h?'숨겨진 기능':'사용법';M.classList.toggle('hidm',h);M.querySelector('.mhead h2').textContent=nm;M.setAttribute('aria-label',nm);M.classList.add('on');document.body.style.overflow='hidden';const q=$('#mq');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}
+$$('#mbody details').forEach(d=>d.open=d.id==='m-'+k);if(k&&$('#m-'+k))$('#m-'+k).scrollIntoView({block:'center'});else $('#mbody').scrollTop=0;if(h)return clearTimeout(stT);stGo(0,true);stMark(0);stPlay(5000)}
 
 window.edenBusy=()=>{const f=document.getElementById('fam');return !!(window.__fxRun||document.querySelector('#fx.on,#pfx.on,#smodal.on,#stkb.on,#ibk.on,#uwhy.on,#reader.on,#manual.on,#guide.on,#gate,#wst,#bootc,#done.on,#notem.on,#osm,#icontip')||document.body.classList.contains('wrev')||(f&&f.classList.contains('on')))};
 function checkTip(){try{if(!S.resolved||!S.guided)return;if(edenBusy()){clearTimeout(checkTip.t);checkTip.t=setTimeout(checkTip,1500);return}const w=Math.floor((S.dd||[]).length/7);if(w<1||w<=(S.tipW||0))return;
@@ -1715,7 +1716,7 @@ function checkTip(){try{if(!S.resolved||!S.guided)return;if(edenBusy()){clearTim
  if(!S.tipGold){S.tipGold=1;if(!S.tipBag.includes('gold'))S.tipBag.push('gold')}const k=S.tipBag.pop();S.tipLast=k;S.tipW=w;save();buildManual();const sec=$('#m-'+k);if(!sec)return;
  let t=$('#tipw');if(!t){t=document.createElement('div');t.id='tipw';document.body.appendChild(t)}
  t.innerHTML='<div class="tipc"><div class="tiph">💡 이번 주 사용법 한 가지 <small>'+w+'주차 분량을 마쳤어요</small></div><div class="tipb"></div><div class="tipf"><button class="btn" data-tall>사용법 전체 보기</button><button class="btn mini ystory" data-tx>확인</button></div></div>';
- const c=sec.cloneNode(true);c.removeAttribute('id');c.open=true;c.hidden=false;t.querySelector('.tipb').appendChild(c);t.classList.add('on');
+ const c=sec.cloneNode(true);c.removeAttribute('id');c.open=true;c.hidden=false;t.querySelector('.tipb').appendChild(c);if(sec.closest('.mhid'))t.querySelector('[data-tall]').textContent='숨겨진 기능 보기';t.classList.add('on');
  t.onclick=e=>{if(e.target===t||e.target.closest('[data-tx]'))t.classList.remove('on');if(e.target.closest('[data-tall]')){t.classList.remove('on');openManual(k)}}}catch(e){}}
 function closeManual(){clearTimeout(stT);$('#manual').classList.remove('on');document.body.style.overflow=''}
 $('#howto2').addEventListener('click',()=>openManual());$('#mclose').addEventListener('click',closeManual);
@@ -2147,14 +2148,16 @@ $('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보�
 const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
 document.body.append(menu);
 $('#howto2').textContent = '사용법 보기';
-menu.firstElementChild.append($('#howto2'), $('#howto'), $('#famBtn'), $('#reset'));
+const hidBtn = mk('<button type="button" id="uhid">숨겨진 기능</button>');
+hidBtn.addEventListener('click', () => openManual('hid'));
+menu.firstElementChild.append($('#howto2'), hidBtn, $('#howto'), $('#famBtn'), $('#reset'));
 while ($('#syncst').nextSibling) $('#syncst').nextSibling.remove(); /* 단추를 옮기고 남은 줄바꿈과 점 */
 menu.firstElementChild.append($('main>.note'), $('#appver'));
 /* 가족 이름이 들어간 제목을 위 줄에도 */
 const name0 = () => { const h = $('.top h1'), n = h && h.querySelector('#myname'); $('#utop b').innerHTML = n && n.textContent ? `말씀의 <em>${esc(n.textContent)}</em> 동산` : '말씀의 동산'; };
 if ($('.top h1')) new MutationObserver(name0).observe($('.top h1'), { childList: true, subtree: true, characterData: true });
 name0();
-menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#howto,#famBtn')) menu.classList.remove('on'); });
+menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#uhid,#howto,#famBtn')) menu.classList.remove('on'); });
 $('#umore').addEventListener('click', () => menu.classList.add('on'));
 
 /* 화면 바꾸기 */
@@ -3858,8 +3861,8 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 .wys h3{font:700 25px/1.3 "Gowun Batang",serif;margin:20px 18px 0;text-wrap:balance}.wys p{margin:12px 18px 0;font-size:18px;line-height:1.6}.wys .q{font-family:"Gowun Batang",serif;color:light-dark(#7a5a12,#f0d898)}.wys .q small{font-size:15px}
 .wyn{display:flex;align-items:center;justify-content:space-between}.wyn span{display:flex;gap:8px}.wyn i{width:9px;height:9px;border-radius:9px;background:light-dark(#cfdccb,#ffffff40)}.wyn i.on{width:24px;background:var(--gold)}
 .wyn button{min-width:88px;min-height:46px;border:0;border-radius:99px;background:#2f7d4a;color:#fff;font-size:17px;cursor:pointer}
-/* 사용법: 숨겨진 기능 묶음 */
-#manual .mhid{margin:22px -8px;padding:4px 14px 8px;border:1.5px solid rgba(237,166,58,.55);border-radius:18px}#manual .mhid h4{margin-top:12px;font:700 20px/1.3 "Gowun Batang",serif;color:var(--ink)}#manual .mhid>p{margin:2px 0 4px;font-size:15px;color:var(--mute)}#manual .mhid details:last-child{border-bottom:0}
+/* 숨겨진 기능: 더보기에서 따로 열리는 묶음 */
+#manual:not(.hidm) .mhid,#manual.hidm .mbody>:not(.mhid){display:none!important}#manual .mhid>p{margin:0 0 6px;font-size:16px;color:var(--mute)}#manual .mhid details:last-child{border-bottom:0}
 #manual details small,.tipb small{display:block;max-width:460px;margin:0 auto 5px;font-size:14px;color:#f0c36a}
 /* 완독 편지 */
 #let{position:fixed;inset:0;z-index:140;display:none;overflow:hidden;background:#0f1d16;color:#fff;font:17px/1.6 "Gowun Dodum",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none;--W:min(86vw,440px);--R:46px}
