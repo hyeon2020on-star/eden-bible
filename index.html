@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko" class="bk">
+<html data-theme="dark" lang="ko" class="bk">
 <head>
 <meta charset="utf-8">
 <style>html.bk,html.bk body{background:#06100a}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>말씀의 동산</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4"><link rel="manifest" href="manifest.json?v=5"><script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e})</script><meta name="apple-mobile-web-app-title" content="말씀의 동산"><meta name="theme-color" content="#1f4d2b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4"><link rel="manifest" href="manifest.json?v=6"><script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e})</script><meta name="apple-mobile-web-app-title" content="말씀의 동산"><meta name="theme-color" content="#0f1d16">
 <meta name="claude:search" content="성경 읽기 앱 (가족용). 흑백 에덴동산이 결심 버튼으로 채색되고, 한 권을 다 읽을 때마다 동산의 66개 점선 자리에 열매와 동물, 새, 꽃 스티커가 붙고 이야기 책이 한 장씩 열리며, 결심한 지 며칠째인지 알려 줍니다. 글꼴과 글자 크기, 필기 굵기를 고를 수 있습니다. 책장 넘김 애니메이션이 있는 고정 페이지 본문에 절마다 체크 버튼이 있고, 펜과 형광펜으로 글자 위에 직접 필기할 수 있습니다. 이야기 책과 말씀 카드 만들기 기능이 들어 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
+/* 목사님 결정: 기기의 밝은·어두운 모드와 상관없이 늘 진한 초록. html의 data-theme="dark"가 정한다. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1d16);--ink:light-dark(#17261c,#e8efe6);--mute:light-dark(#5b6b60,#9fb2a5);--deep:#1f4d2b;--gold:#e9a23b;--line:light-dark(#dfe7dc,#28432f);--paper:#fbf7ec}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -27,7 +28,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227042253';
+(function(){const APP_VER=window.APP_VER='20261227042449';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1691,8 +1692,8 @@ function stMark(i){stI=i;$$('#mst .sb button').forEach((e,k)=>{e.classList.toggl
 function stGo(i,quick){const r=$('#mst .stv');r.scrollTo({left:i*r.clientWidth,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
 function stPlay(ms){clearTimeout(stT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;stT=setTimeout(()=>{if(!$('#manual').classList.contains('on'))return;if(!$('#mst').hidden&&!document.hidden)stGo((stI+1)%3);stPlay(5000)},ms)}
 function buildManual(){if(mBuilt)return;mBuilt=true;
-const q=m=>`<details id="m-${m[0]}" data-w="${m[4]}"><summary>${m[1]}</summary><div><p>${m[2]}</p>${m[3]?`<img src="howto/v4/${m[3]}.jpg" alt="" loading="lazy">`:''}</div></details>`,cutAt=MAN.findIndex(m=>m[0]==='gold');
-$('#mbody').innerHTML=`<div id="mst"><div class="sb">${STEPS.map((_,i)=>`<button data-st="${i}" aria-label="${i+1}번째 걸음">${i+1}</button>`).join('')}</div><div class="stv" tabindex="0" aria-label="세 걸음, 좌우로 밀어 보기">${STEPS.map((s,i)=>`<div class="stp"><div class="sc"><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div><div class="sp">${s[2].map((n,k)=>`<img src="howto/v4/${n}.jpg" alt="${k?'':s[0]}" draggable="false"${k?' class="aft"':''}>`).join('')}<i style="left:${s[3]}%;top:${s[4]}%"></i></div></div>`).join('')}</div></div>
+const q=m=>`<details id="m-${m[0]}" data-w="${m[4]}"><summary>${m[1]}</summary><div><p>${m[2]}</p>${m[3]?`<img src="howto/v5/${m[3]}.jpg" alt="" loading="lazy">`:''}</div></details>`,cutAt=MAN.findIndex(m=>m[0]==='gold');
+$('#mbody').innerHTML=`<div id="mst"><div class="sb">${STEPS.map((_,i)=>`<button data-st="${i}" aria-label="${i+1}번째 걸음">${i+1}</button>`).join('')}</div><div class="stv" tabindex="0" aria-label="세 걸음, 좌우로 밀어 보기">${STEPS.map((s,i)=>`<div class="stp"><div class="sc"><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div><div class="sp">${s[2].map((n,k)=>`<img src="howto/v5/${n}.jpg" alt="${k?'':s[0]}" draggable="false"${k?' class="aft"':''}>`).join('')}<i style="left:${s[3]}%;top:${s[4]}%"></i></div></div>`).join('')}</div></div>
 <h3>무엇을 하고 싶으세요?</h3><input id="mq" type="search" placeholder="찾기: 글자, 지우개" aria-label="사용법 찾기" autocomplete="off"><div class="mg"><h4>자주 찾는 것</h4>${MAN.slice(0,cutAt).map(q).join('')}</div><div class="mg"><h4>더 알고 싶을 때</h4>${MAN.slice(cutAt).map(q).join('')}</div><p id="mno" hidden>찾는 말이 없습니다. 다른 말로 찾아 보세요.</p>`;
 const sr=$('#mst .stv');sr.addEventListener('scroll',()=>{const i=Math.round(sr.scrollLeft/sr.clientWidth);if(i!==stI)stMark(i)},{passive:true});
 ['touchstart','touchend','pointerdown','wheel','keydown'].forEach(n=>sr.addEventListener(n,()=>stPlay(8000),{passive:true}));
