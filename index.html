@@ -9,7 +9,7 @@
 <meta name="claude:search" content="성경 읽기 앱 (가족용). 흑백 에덴동산이 결심 버튼으로 채색되고, 한 권을 다 읽을 때마다 동산의 66개 점선 자리에 열매와 동물, 새, 꽃 스티커가 붙고 이야기 책이 한 장씩 열리며, 결심한 지 며칠째인지 알려 줍니다. 글꼴과 글자 크기, 필기 굵기를 고를 수 있습니다. 책장 넘김 애니메이션이 있는 고정 페이지 본문에 절마다 체크 버튼이 있고, 펜과 형광펜으로 글자 위에 직접 필기할 수 있습니다. 이야기 책과 말씀 카드 만들기 기능이 들어 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Nanum+Myeongjo:wght@400;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* 목사님 결정: 기기의 밝은·어두운 모드와 상관없이 늘 진한 초록. html의 data-theme="dark"가 정한다. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1d16);--ink:light-dark(#17261c,#e8efe6);--mute:light-dark(#5b6b60,#9fb2a5);--deep:#1f4d2b;--gold:#e9a23b;--line:light-dark(#dfe7dc,#28432f);--paper:#fbf7ec}
@@ -28,7 +28,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261227043739';
+(function(){const APP_VER=window.APP_VER='20261227045626';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1678,9 +1678,14 @@ const MAN=[
 ['garden','스티커는 언제 붙나요?','성경 <b>한 권을 끝까지 체크하면</b> 동산에 하나씩 붙고, 이야기 책도 한 장 열립니다. 그림 왼쪽 위의 <b>스티커 개수</b>를 누르면 스티커북이 열려 모은 것과 남은 것을 볼 수 있습니다.','sticker','동산 이야기 책 그림자 66 스티커북 물음표'],
 ['wall','성벽은 어떻게 쌓이나요?','다 읽은 책은 벽돌이 <b>진하게</b> 칠해지고, 읽는 중인 책은 읽은 만큼 옅게 차오릅니다. 구약은 초록, 신약은 황토색입니다.','wall','벽돌 진행'],
 ['share','가족과 은혜를 나누고 싶어요','아래 <b>함께</b>에서 <b>오늘의 은혜 적기</b>를 누르세요. 가족이 오늘 읽었는지도 볼 수 있습니다.','share','나눔 글 함께'],
+/* 여기부터 숨겨진 기능: 눌러야 열리는 것. 그림은 '누르는 곳+열리는 것' */
+['stbook','스티커 개수를 누르면 스티커북','오늘이나 동산 그림의 왼쪽 위 <b>스티커 개수</b>를 누르세요. 창세기부터 요한계시록까지 모은 스티커가 붙어 있고, 아직 못 모은 것은 물음표로 보입니다. 동산에 있는 스티커나 그림자를 누르면 어느 성경의 자리인지 나옵니다.','h1a+h1b','숨은 기능 스티커북 물음표 그림자 66'],
+['story','이야기 책 펼치기를 누르면 동산 이야기','아래 <b>동산</b>에서 <b>이야기 책 펼치기</b>를 누르세요. 성경 한 권을 다 읽을 때마다 새 이야기가 한 장씩 열립니다.','h2a+h2b','숨은 기능 이야기책 66장'],
+['mybook','성경 이름을 누르면 구절 모음집','<b>내 기록</b>의 나의 구절 오른쪽에 있는 <b>성경 이름</b>을 누르세요. 그 성경에서 모은 구절만 책처럼 넘겨 볼 수 있고, <b>전체</b>를 누르면 모두 나옵니다. 구절을 두 개 이상 모으면 이름이 보입니다.','h3a+h3b','숨은 기능 나의 구절 모음집 각권 책'],
+['cards','카드 만들기를 누르면 말씀 카드','<b>내 기록</b>의 나의 구절에서 <b>카드 만들기</b>를 누르세요. 구절에 어울리는 그림 카드나 휴대폰 배경화면을 만들어 저장할 수 있습니다.','h4a+h4b','숨은 기능 그림 공유 나의 구절 배경화면 보내기'],
+['gold','구절을 꾹 누르면 황금 상자','구절을 <b>손가락으로 꾹 누르고 잠시 기다리세요</b>. 황금 상자가 생기고 <b>내 기록</b>의 나의 구절에 담깁니다. 한 번 더 꾹 누르면 풀립니다. 형광펜으로 그은 절도 함께 담깁니다.','gold','황금 상자 숨은 기능 나의 구절 저장'],
+['jump','오늘 화면에서 바로 가는 곳','<b>성경 이름</b>을 누르면 그 본문부터 펼쳐집니다. <b>원 그래프</b>는 내 기록으로, <b>동산 그림</b>은 동산으로, <b>가족 줄</b>은 함께로 바로 갑니다. 읽는 중에는 위쪽 성경 이름을 눌러 다음 본문으로 건너갈 수 있습니다.','h5a','숨은 기능 바로가기 그래프 가족 시편'],
 /* 여기부터 더 알고 싶을 때 */
-['gold','마음에 닿는 구절을 간직하고 싶어요','구절을 <b>손가락으로 꾹 누르고 잠시 기다리세요</b>. 황금 상자가 생기고 <b>내 기록</b>의 나의 구절에 담깁니다. 한 번 더 꾹 누르면 풀립니다. 형광펜으로 그은 절도 함께 담깁니다.','gold','황금 상자 숨은 기능 나의 구절 저장'],
-['cards','말씀 카드를 만들어 보내고 싶어요','아래 <b>내 기록</b>의 나의 구절에서 <b>카드 만들기</b>를 누르세요. 오른쪽 성경 이름을 누르면 그 성경에서 모은 구절만 볼 수 있습니다.','card','그림 공유 나의 구절'],
 ['tools','밑줄을 긋고 메모하고 싶어요','읽기 화면 위쪽의 <b>필기</b>를 누르면 볼펜, 색연필, 형광펜과 색, 굵기가 나옵니다. 다 쓰면 <b>필기 끝</b>을 누르세요.','pen','펜 연필 형광펜 색 굵기 펜슬'],
 ['erase','잘못 쓴 것을 지우고 싶어요','<b>지우개</b>로 문지르거나 <b>되돌리기</b>를 누르세요. 필기 중에 화면을 <b>두 번 톡톡</b> 하면 지우개로 바뀌고, <b>두 손가락으로 톡</b> 하면 방금 쓴 획이 지워집니다.','pen','지우개 되돌리기 취소 모두 지우기'],
 ['flip','필기 중에 책장이 안 넘어가요','<b>필기 끝</b>을 누르면 손가락으로 넘길 수 있습니다. 펜슬로 한 번 쓴 뒤에는 필기는 펜슬로, 넘기기는 손가락으로 합니다.','','넘기기 쪽 펜슬'],
@@ -1692,9 +1697,9 @@ function stMark(i){stI=i;$$('#mst .sb button').forEach((e,k)=>{e.classList.toggl
 function stGo(i,quick){const r=$('#mst .stv');r.scrollTo({left:i*r.clientWidth,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
 function stPlay(ms){clearTimeout(stT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;stT=setTimeout(()=>{if(!$('#manual').classList.contains('on'))return;if(!$('#mst').hidden&&!document.hidden)stGo((stI+1)%3);stPlay(5000)},ms)}
 function buildManual(){if(mBuilt)return;mBuilt=true;
-const q=m=>`<details id="m-${m[0]}" data-w="${m[4]}"><summary>${m[1]}</summary><div><p>${m[2]}</p>${m[3]?`<img src="howto/v5/${m[3]}.jpg" alt="" loading="lazy">`:''}</div></details>`,cutAt=MAN.findIndex(m=>m[0]==='gold');
+const q=m=>`<details id="m-${m[0]}" data-w="${m[4]}"><summary>${m[1]}</summary><div><p>${m[2]}</p>${m[3]?m[3].split('+').map((n,k,l)=>`${l[1]?`<small>${k?'열리는 것':'누르는 곳'}</small>`:''}<img src="howto/v5/${n}.jpg" alt="" loading="lazy">`).join(''):''}</div></details>`,[hid,cutAt]=['stbook','tools'].map(k=>MAN.findIndex(m=>m[0]===k));
 $('#mbody').innerHTML=`<div id="mst"><div class="sb">${STEPS.map((_,i)=>`<button data-st="${i}" aria-label="${i+1}번째 걸음">${i+1}</button>`).join('')}</div><div class="stv" tabindex="0" aria-label="세 걸음, 좌우로 밀어 보기">${STEPS.map((s,i)=>`<div class="stp"><div class="sc"><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div><div class="sp">${s[2].map((n,k)=>`<img src="howto/v5/${n}.jpg" alt="${k?'':s[0]}" draggable="false"${k?' class="aft"':''}>`).join('')}<i style="left:${s[3]}%;top:${s[4]}%"></i></div></div>`).join('')}</div></div>
-<h3>무엇을 하고 싶으세요?</h3><input id="mq" type="search" placeholder="찾기: 글자, 지우개" aria-label="사용법 찾기" autocomplete="off"><div class="mg"><h4>자주 찾는 것</h4>${MAN.slice(0,cutAt).map(q).join('')}</div><div class="mg"><h4>더 알고 싶을 때</h4>${MAN.slice(cutAt).map(q).join('')}</div><p id="mno" hidden>찾는 말이 없습니다. 다른 말로 찾아 보세요.</p>`;
+<h3>무엇을 하고 싶으세요?</h3><input id="mq" type="search" placeholder="찾기: 글자, 지우개" aria-label="사용법 찾기" autocomplete="off"><div class="mg"><h4>자주 찾는 것</h4>${MAN.slice(0,hid).map(q).join('')}</div><div class="mg mhid"><h4>숨겨진 기능</h4><p>눌러 보면 열리는 것들입니다.</p>${MAN.slice(hid,cutAt).map(q).join('')}</div><div class="mg"><h4>더 알고 싶을 때</h4>${MAN.slice(cutAt).map(q).join('')}</div><p id="mno" hidden>찾는 말이 없습니다. 다른 말로 찾아 보세요.</p>`;
 const sr=$('#mst .stv');sr.addEventListener('scroll',()=>{const i=Math.round(sr.scrollLeft/sr.clientWidth);if(i!==stI)stMark(i)},{passive:true});
 ['touchstart','touchend','pointerdown','wheel','keydown'].forEach(n=>sr.addEventListener(n,()=>stPlay(8000),{passive:true}));
 $('#mst .sb').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){stGo(+b.dataset.st);stPlay(8000)}});
@@ -2545,6 +2550,84 @@ why.addEventListener('click', (e) => {
   else if (e.target === wyb) { if (wyAt() === WHY.length - 1) why.classList.remove('on'); else wys.scrollTo({ left: (wyAt() + 1) * wys.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 });
 why.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+
+/* 완독 편지: 비둘기가 두루마리를 물고 와서, 봉인을 누르면 펼쳐진다. 글은 여기 HTML에서 고친다. ?demo=letter 로 기록 없이 볼 수 있다. */
+{
+const L=mk(`<div id="let"><div class="lt-bg"></div><div class="lt-ray"></div><div class="lt-big"><b>66권을 모두<br>읽으셨습니다</b><span>말씀의 동산이 완성되었습니다</span></div>
+<div class="lt-scr"><div class="lt-pw"><div class="lt-pap"><div class="lt-pin"><div class="lt-txt" tabindex="0"><h2>말씀의 동산을 완성하신 분께</h2>
+<p>창세기부터 요한계시록까지, 66권 1,189장을 모두 읽으셨습니다. 참 수고 많으셨습니다.</p>
+<p>성경을 처음부터 끝까지 읽고 싶은 마음은 있지만, 혼자서 끝까지 가기는 쉽지 않습니다. 그 마음을 돕고 싶어 하루에 읽을 만큼씩 나누고, 그 길을 함께 걸을 동산을 하나 그렸습니다.</p>
+<p>처음 만난 동산에는 색이 없었습니다. 지금은 열매와 새와 꽃이 가득합니다. 날마다 말씀 앞에 앉으신 그 마음에도 이렇게 열매가 맺혔으리라 믿습니다.</p>
+<p>읽기 힘든 날도, 며칠 놓친 날도 있으셨을 것입니다. 그때마다 다시 펼치셨기에 오늘이 왔습니다.</p>
+<p>이제 이 말씀의 기쁨이 가정으로, 교회로 흘러가기를 기도합니다. 그리고 첫 장을 다시 펼치시는 날, 이 동산에서 또 뵙겠습니다.</p>
+<p class="lt-v">너는 물 댄 동산 같겠고<br>물이 끊어지지 아니하는 샘 같을 것이라<small>이사야 58:11</small></p>
+<p class="lt-s">말씀의 동산을 만든 목사 드림<small id="ltdt"></small></p></div><div class="lt-more">아래로 밀어 이어 읽기</div></div></div></div>
+<div class="lt-rod lt-r1"><i></i></div><div class="lt-rod lt-r2"><i></i></div><div class="lt-tie"></div>
+<button class="lt-seal" aria-label="봉인을 눌러 편지 열기"></button></div>
+<div class="lt-dove"><svg viewBox="-9.4 -14.7 20.8 18.4"></svg></div>
+<div class="lt-say"><b>편지가 도착했습니다</b><span>붉은 봉인을 눌러 열어 보세요</span></div><button class="lt-cl">편지 간직하기</button></div>`);
+document.body.append(L);
+const q=(s)=>L.querySelector(s),scr=q('.lt-scr'),pap=q('.lt-pap'),pin=q('.lt-pin'),txt=q('.lt-txt'),r1=q('.r1,.lt-r1'),r2=q('.lt-r2'),dv=q('.lt-dove'),seal=q('.lt-seal'),say=q('.lt-say'),big=q('.lt-big'),cl=q('.lt-cl'),more=q('.lt-more'),tie=q('.lt-tie');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,zz=ms=>new Promise(r=>setTimeout(r,ms));
+const go=(e,k,o)=>e.animate(k,{fill:'both',...o,duration:calm?1:o.duration}).finished;
+/* 봉인: 둘레가 울퉁불퉁한 밀랍. 가운데에서 지그재그로 갈라진다 */
+const wax=(()=>{let d='';for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,r=36+Math.sin(a*5)*2+Math.sin(a*3+1)*1.6;d+=(i?'L':'M')+(40+Math.cos(a)*r).toFixed(1)+' '+(40+Math.sin(a)*r).toFixed(1)}return d+'Z'})();
+const half=(id,poly)=>`<svg viewBox="0 0 80 80" class="${id}"><defs><radialGradient id="g${id}" cx=".36" cy=".3"><stop offset="0" stop-color="#e2505c"/><stop offset=".55" stop-color="#b3202e"/><stop offset="1" stop-color="#7a0f1b"/></radialGradient><clipPath id="c${id}"><polygon points="${poly}"/></clipPath></defs><g clip-path="url(#c${id})"><path d="${wax}" fill="url(#g${id})"/><circle cx="40" cy="40" r="25" fill="#a01a28" stroke="#6d0c17" stroke-width="1.5"/><path d="M40 60V44M40 44c-11 0-14-7-13-14 8 0 12 4 13 10 1-6 5-10 13-10 1 7-2 14-13 14zM33 60h14M40 34v-9M36 28.500h8" fill="none" stroke="#f0a5a0" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+seal.innerHTML=half('lta','-9,-9 42,-9 36,20 45,38 35,56 41,89 -9,89')+half('ltb','89,-9 42,-9 36,20 45,38 35,56 41,89 89,89');
+/* 소리: 모두 그 자리에서 만들어 낸다(파일 없음) */
+let ac=null,vol=0;
+const on=()=>{vol=Math.min(.8,VOL()*1.7);ac=S.sound?edenAC():null;return ac};
+const tone=(f,t,len,v,type='sine')=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v*vol,T+.012);g.gain.exponentialRampToValueAtTime(.0001,T+len);o.connect(g).connect(ac.destination);o.start(T);o.stop(T+len+.05)};
+const harp=(ns,gap,t=0,v=.16)=>ns.forEach((f,i)=>{tone(f,t+i*gap,2.2,v,'triangle');tone(f*2,t+i*gap,1.1,v*.25)});
+let nb=null;const noise=(t,len,f0,f1,q,shape)=>{if(!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),T=ac.currentTime+t;s.buffer=nb;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f0,T);b.frequency.linearRampToValueAtTime(f1,T+len);g.gain.setValueCurveAtTime(Float32Array.from(shape,x=>x*vol),T,len);s.connect(b).connect(g).connect(ac.destination);s.start(T,Math.random()*.5);s.stop(T+len+.02)};
+const SND={done:()=>harp([392,493.9,587.3,784,987.8,1174.7],.13),wing:n=>{for(let i=0;i<n;i++)noise(i*.34,.24,420,900,.8,[0,.34*(1-i/n*.3),.1,0])},land:()=>{noise(0,.16,180,90,1,[0,.8,.2,0]);tone(98,0,.3,.3)},
+crack:()=>{noise(0,.07,2600,1200,1.2,[0,1,.3,0]);noise(.07,.1,1500,700,1,[0,.6,.1,0]);tone(150,0,.14,.35)},
+/* 종이: 바스락거림이 고르지 않게 */paper:len=>{const n=Math.round(len*26),a=Array.from({length:n},(_,i)=>(.1+Math.random()*.24)*Math.sin(Math.PI*Math.min(1,(i+1)/n*1.05))**.5||0);a[0]=a[n-1]=0;noise(0,len,2300,3400,.6,a);noise(0,len,700,520,.7,a.map(x=>x*.7))},
+song:()=>{harp([261.6,329.6,392,523.3],.32,0,.11);harp([220,261.6,329.6,440],.32,1.6,.11);harp([174.6,220,261.6,349.2],.32,3.2,.11);harp([196,246.9,293.7,392,523.3],.32,4.8,.11)}};
+for(let i=0;i<14;i++){const p=document.createElement('i');p.className='lt-pt';p.style.cssText=`left:${(i*7.3+3)%100}%;--x:${(i%5-2)*34}px;animation-duration:${8+i%6*1.7}s;animation-delay:${-i*1.9}s;scale:${.7+i%4*.2};background:${['#ffd3dc','#ffe9b0','#d8f0c4'][i%3]}`;if(!calm)q('.lt-bg').after(p)}
+let demo=false,H=0,mid=0,busy=false,opened=false;const R=46;
+/* 편지 길이는 화면에 맞추고, 넘치는 글은 종이 안에서 굴려 읽는다 */
+function size(){const top=scr.offsetTop,h=innerHeight-top-(cl.offsetHeight+26+Math.max(0,parseFloat(getComputedStyle(cl).bottom)-14));H=Math.min(h,txt.scrollHeight+R+4,1000);if(H<h)H=Math.min(h,Math.max(H,320));scr.style.setProperty('--H',H+'px');mid=innerHeight*.46-R/2-top}
+const roll=o=>`translateY(${o}px)`,moreOn=()=>more.classList.toggle('on',opened&&txt.scrollTop+txt.clientHeight<txt.scrollHeight-40);
+const show=()=>{const b=txt.getBoundingClientRect().bottom;[...txt.children].forEach(e=>{if(e.getBoundingClientRect().top<b-30)e.classList.add('lt-in')})};
+txt.addEventListener('scroll',()=>{moreOn();show()},{passive:true});
+function reset(){L.className='on';L.getAnimations({subtree:true}).forEach(a=>{if(!(a instanceof CSSAnimation||a instanceof CSSTransition))a.cancel()});[scr,dv].forEach(e=>e.style.visibility='hidden');[big,say,cl,more].forEach(e=>e.classList.remove('on'));[...txt.children].forEach(e=>e.classList.remove('lt-in'));txt.scrollTop=0;seal.disabled=true;seal.style.pointerEvents='';opened=false}
+async function ltPlay(again,test){if(L.classList.contains('on'))return;demo=!!test;{const n=S.ltr?new Date(S.ltr+'T00:00'):new Date();q('#ltdt').textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}
+q('.lt-dove svg').innerHTML=ART['비둘기']();L.style.setProperty('--ltbg','url(why/letter.jpg)');document.body.style.overflow='hidden';reset();size();on();
+if(again)L.classList.add('lt-night');else{await zz(500);big.classList.add('on');SND.done();await zz(2900);big.classList.remove('on');L.classList.add('lt-night');await zz(900)}
+
+/* 비둘기가 두루마리를 물고 온다 */
+const W=innerWidth,Y=innerHeight;scr.style.visibility=dv.style.visibility='visible';dv.classList.add('lt-flap');SND.wing(9);go(r2,[{transform:roll(-(H-R))},{transform:roll(-(H-R))}],{duration:1});go(pap,[{transform:roll(-(H-R-12))},{transform:roll(-(H-R-12))}],{duration:1});go(pin,[{transform:roll(H-R-12)},{transform:roll(H-R-12)}],{duration:1});
+const path=[[W*.62,-Y*.5,.5,14],[W*.22,-Y*.12,.66,-6],[-W*.12,-Y*.2,.8,8],[0,-34,1,0]],off=[0,.4,.72,1];
+await Promise.all([go(dv,path.map(([x,y,s,r],i)=>({offset:off[i],transform:`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`,easing:'ease-in-out'})),{duration:3000}),
+go(scr,path.map(([x,y,s,r],i)=>({offset:off[i],transform:`translate(${x*(1-.05*s)}px,${mid+y+ (i<3?18*s:0)}px) scale(${s*(i<3?.62:.7)}) rotate(${-r*.8}deg)`,transformOrigin:`50% ${R/2}px`,easing:'ease-in-out'})),{duration:3000})]);
+SND.wing(6);go(dv,[{transform:'translate(0,-34px)'},{transform:`translate(${-W*.2}px,${-Y*.2}px) scale(.85) rotate(-8deg)`,offset:.45},{transform:`translate(${-W*.75}px,${-Y*.55}px) scale(.5) rotate(-14deg)`}],{duration:2000,easing:'ease-in'}).then(()=>{dv.style.visibility='hidden';dv.classList.remove('lt-flap')});
+setTimeout(SND.land,330);await go(scr,[{transform:roll(mid-34)+' scale(.7)',transformOrigin:`50% ${R/2}px`},{transform:roll(mid+12)+' scale(1.03)',offset:.55,transformOrigin:`50% ${R/2}px`},{transform:roll(mid-5)+' scale(1)',offset:.8,transformOrigin:`50% ${R/2}px`},{transform:roll(mid)+' scale(1)',transformOrigin:`50% ${R/2}px`}],{duration:700,easing:'ease-in-out'});
+say.classList.add('on');scr.classList.add('lt-wait');seal.disabled=false;seal.focus({preventScroll:true})}
+async function open(){if(opened||busy)return;busy=true;if(!demo&&!S.ltr){S.ltr=ymd(new Date());save();ltBtn()}on();seal.disabled=true;scr.classList.remove('lt-wait');say.classList.remove('on');SND.crack();const [a,b]=seal.children;
+await go(seal,[{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1.05)'}],{duration:180});
+go(a,[{transform:'none',opacity:1},{transform:'translate(-16px,-8px) rotate(-14deg)',opacity:1,offset:.3},{transform:'translate(-70px,210px) rotate(-120deg)',opacity:0}],{duration:1000,easing:'ease-in'});go(b,[{transform:'none',opacity:1},{transform:'translate(16px,-8px) rotate(12deg)',opacity:1,offset:.3},{transform:'translate(74px,230px) rotate(130deg)',opacity:0}],{duration:1050,easing:'ease-in'});
+await go(tie,[{transform:'none',opacity:1},{transform:'translateY(26px) scaleY(.5) rotate(18deg)',opacity:0}],{duration:520,easing:'ease-in'});
+await unroll(true);opened=true;SND.song();show();moreOn();cl.classList.add('on');busy=false;txt.focus({preventScroll:true})}
+/* 펼치기와 말기: 종이가 드러나는 만큼 아래 막대가 내려가고, 말린 두께는 줄어든다 */
+function unroll(out){const D=out?3000:1900,E='cubic-bezier(.45,.05,.3,1)',o={duration:D,easing:E,direction:out?'normal':'reverse'};if(ac)SND.paper(D/1000*.9);if(out)[...txt.children].forEach((e,i)=>setTimeout(()=>e.getBoundingClientRect().top<innerHeight-60&&e.classList.add('lt-in'),calm?0:700+i*330));
+return Promise.all([go(scr,[{transform:roll(mid)},{transform:roll(0)}],o),go(pap,[{transform:roll(-(H-R-12))},{transform:roll(0)}],o),go(pin,[{transform:roll(H-R-12)},{transform:roll(0)}],o),go(r2,[{transform:roll(-(H-R))+' scaleY(1)'},{transform:roll(0)+' scaleY(.72)'}],o),go(r1,[{transform:'scaleY(1)'},{transform:'scaleY(.72)'}],o),...[...L.querySelectorAll('.lt-rod i')].map(e=>go(e,[{backgroundPositionY:'0px'},{backgroundPositionY:'270px'}],o))])}
+seal.addEventListener('click',open);
+cl.addEventListener('click',async()=>{if(busy)return;busy=true;opened=false;cl.classList.remove('on');more.classList.remove('on');on();await unroll(false);harp([523.3,659.3,784],.12);await go(scr,[{transform:roll(mid),opacity:1},{transform:roll(mid-30)+' scale(.5)',opacity:0}],{duration:600,easing:'ease-in'});busy=false;ltOff();if(!demo)toast('편지는 내 기록에서 다시 펼쳐 볼 수 있습니다')});
+addEventListener('resize',()=>{if(!opened)return;L.getAnimations({subtree:true}).forEach(a=>{if([scr,pap,pin].includes(a.effect.target)||a.effect.target===r2)a.cancel()});size();moreOn();requestAnimationFrame(()=>{show()})});
+const ltOff=()=>{L.className='';document.body.style.overflow=''};
+L.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+/* 내 기록에서 다시 펼치기 */
+const ltb=mk('<button type="button" id="ultb" hidden>완독 편지 펼치기</button>');$('#umine .uh').append(ltb);
+const ltBtn=()=>{ltb.hidden=!S.ltr};ltb.addEventListener('click',()=>ltPlay(true));
+/* 147일을 모두 읽었거나 66권을 다 채웠을 때, 스티커 축하와 이야기 책이 끝나고 조용해지면 한 번 온다.
+   봉인을 열어야 받은 것으로 남으므로, 그 전에 앱을 닫으면 다음에 다시 온다. */
+const busy2=window.edenBusy;window.edenBusy=()=>L.classList.contains('on')||busy2();
+let still=0;setInterval(()=>{ltBtn();if(!$('#reader').classList.contains('on'))$('#done').classList.remove('on'); /* 읽기 화면과 함께 닫힌 마침 창이 켜진 것으로 남아 있으면 정리한다 */
+if(S.ltr||!S.resolved||(S.dd.length<PLAN.length&&S.bd.length<66)||document.hidden||cube||edenBusy()||S.fresh?.length||document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on')){still=0;return}
+if(++still>3){still=0;ltPlay()}},700);
+if(/[?&]demo=letter/.test(location.search)){let n=0;const t=setInterval(()=>{if(++n>120)clearInterval(t);else if(S.resolved&&!edenBusy()&&!document.querySelector('.modal.on')){clearInterval(t);ltPlay(false,true)}},700)}
+}
 
 /* 스티커북: 스티커 개수를 누르면 열린다. 성경 순서(BOOKS 순서)대로 네 쪽이고, 넓은 화면은 두 쪽씩 펼친다.
    아직 못 모은 자리는 회색 그림자와 물음표, 모은 자리는 스티커. 새로 모은 것은 처음 열 때 한 번 붙는 모습을 보여 준다. */
@@ -3747,4 +3830,37 @@ body.ui #uwhy .sheet>.row{margin:0;padding:0 14px 0 18px;top:0}.wyn{padding:0 18
 .wys h3{font:700 25px/1.3 "Gowun Batang",serif;margin:20px 18px 0;text-wrap:balance}.wys p{margin:12px 18px 0;font-size:18px;line-height:1.6}.wys .q{font-family:"Gowun Batang",serif;color:light-dark(#7a5a12,#f0d898)}.wys .q small{font-size:15px}
 .wyn{display:flex;align-items:center;justify-content:space-between}.wyn span{display:flex;gap:8px}.wyn i{width:9px;height:9px;border-radius:9px;background:light-dark(#cfdccb,#ffffff40)}.wyn i.on{width:24px;background:var(--gold)}
 .wyn button{min-width:88px;min-height:46px;border:0;border-radius:99px;background:#2f7d4a;color:#fff;font-size:17px;cursor:pointer}
+/* 사용법: 숨겨진 기능 묶음 */
+#manual .mhid{margin:22px -8px;padding:4px 14px 8px;border:1.5px solid rgba(237,166,58,.55);border-radius:18px}#manual .mhid h4{margin-top:12px;font:700 20px/1.3 "Gowun Batang",serif;color:var(--ink)}#manual .mhid>p{margin:2px 0 4px;font-size:15px;color:var(--mute)}#manual .mhid details:last-child{border-bottom:0}
+#manual details small,.tipb small{display:block;max-width:460px;margin:0 auto 5px;font-size:14px;color:#f0c36a}
+/* 완독 편지 */
+#let{position:fixed;inset:0;z-index:140;display:none;overflow:hidden;background:#0f1d16;color:#fff;font:17px/1.6 "Gowun Dodum",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none;--W:min(86vw,440px);--R:46px}
+#let .lt-bg{position:absolute;inset:0;background:var(--ltbg,none) 50% 60%/cover;transition:filter 1.6s,transform 9s ease-out}#let.lt-night .lt-bg{filter:brightness(.34) saturate(.8);transform:scale(1.07)}
+#let .lt-ray{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax;background:repeating-conic-gradient(#ffe9a81f 0 7deg,#0000 7deg 20deg);-webkit-mask:radial-gradient(#000,#0000 48%);mask:radial-gradient(#000,#0000 48%);opacity:0;transition:opacity 1.5s;animation:ltspin 90s linear infinite}#let.lt-night .lt-ray{opacity:1}@keyframes ltspin{to{transform:rotate(1turn)}}
+#let.on{display:block}
+.lt-pt{position:absolute;top:-24px;width:11px;height:14px;border-radius:80% 10% 80% 10%;background:#ffd3dc;opacity:.85;animation:ltfall linear infinite}@keyframes ltfall{to{transform:translate(var(--x),108vh) rotate(620deg)}}
+.lt-big{isolation:isolate;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px;opacity:0;pointer-events:none;transition:opacity .9s}.lt-big.on{opacity:1}
+.lt-big::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(130vw,760px);height:380px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#0a2413e6,#0a2413b0 55%,#0a241300)}.lt-big b{font:700 clamp(30px,8.5vw,52px)/1.3 "Gowun Batang",serif;color:#fff3cf;text-shadow:0 2px 6px #0a2413,0 0 26px #0a2413}.lt-big span{font-size:19px;padding:4px 16px;border-radius:99px;background:#0a2413b8}
+/* 비둘기 */
+.lt-dove{position:absolute;left:50%;top:46%;width:150px;margin:-95px 0 0 -75px;visibility:hidden;z-index:5;pointer-events:none}.lt-dove svg{display:block;width:100%;overflow:visible;transform-origin:50% 60%;filter:drop-shadow(0 6px 8px #0007)}
+.lt-flap svg{animation:ltflap .34s ease-in-out infinite alternate}@keyframes ltflap{from{transform:scaleY(1.06) translateY(3px)}to{transform:scaleY(.8) translateY(-5px)}}
+/* 두루마리: 위 막대, 종이, 아래 막대. 종이는 처음부터 다 있고, 아래 막대가 내려가며 드러낸다 */
+.lt-scr{position:absolute;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 4px);width:var(--W);margin-left:calc(var(--W)/-2);height:var(--H);visibility:hidden;z-index:4}
+.lt-rod{position:absolute;left:-7px;right:-7px;height:var(--R);border-radius:7px;background:linear-gradient(#b5894a,#f7e6b8 24%,#fff6d8 36%,#e6c888 66%,#8f6530);box-shadow:0 7px 14px #0008;z-index:2}
+.lt-rod::before,.lt-rod::after{content:"";position:absolute;top:50%;width:19px;height:30px;margin-top:-15px;border-radius:6px;background:linear-gradient(#5d3316,#c98a4b 32%,#7d4720 66%,#3c1f0c)}.lt-rod::before{left:-17px}.lt-rod::after{right:-17px}
+.lt-rod i{position:absolute;inset:0;border-radius:7px;background:repeating-linear-gradient(#0000 0 8px,#8a5f2433 8px 9px);opacity:.8}.lt-r1{top:0}.lt-r2{top:calc(var(--H) - var(--R))}
+.lt-pw,.lt-pap{position:absolute;overflow:hidden}.lt-pw{inset:calc(var(--R)/2) 0}.lt-pap{inset:0}.lt-pin{position:absolute;inset:0;background:linear-gradient(90deg,#d8bb80,#f6e8c4 7%,#fbf1d6 50%,#f6e8c4 93%,#d8bb80);color:#33260f}
+.lt-txt{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--R)/2 + 22px) 26px calc(var(--R)/2 + 26px);font:18px/1.85 "Gowun Batang",serif;scrollbar-width:none;touch-action:pan-y}.lt-txt::-webkit-scrollbar{display:none}
+.lt-txt h2{font:700 23px/1.4 "Gowun Batang",serif;margin:0 0 14px}.lt-txt p{margin:0 0 16px}.lt-txt .lt-v{margin-top:24px;padding-top:18px;border-top:1px solid #b99a5c;color:#6b4a12;text-align:center;font-size:17px;text-wrap:balance}.lt-txt .lt-v small{display:block;font-size:15px}
+.lt-txt .lt-s{text-align:right;margin:22px 0 0;font:29px/1.25 "Nanum Pen Script","Gowun Batang",cursive}.lt-txt .lt-s small{display:block;font:15px/1.6 "Gowun Dodum",sans-serif;color:#6b5a35}
+.lt-txt>*{opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s}.lt-txt>.lt-in{opacity:1;transform:none}
+.lt-more{position:absolute;left:0;right:0;bottom:calc(var(--R)/2);height:74px;background:linear-gradient(#fbf1d600,#f6e8c4 80%);display:grid;place-items:end center;padding-bottom:6px;color:#6b4a12;font-size:15px;opacity:0;transition:opacity .5s;pointer-events:none}.lt-more.on{opacity:1}
+/* 끈과 봉인 */
+.lt-tie{position:absolute;left:50%;top:-5px;width:22px;margin-left:-11px;height:calc(var(--R) + 10px);background:linear-gradient(90deg,#7d1420,#c4323f 45%,#7d1420);border-radius:3px;z-index:3}
+.lt-seal{position:absolute;left:50%;top:calc(var(--R)/2);width:76px;height:76px;margin:-38px;border:0;padding:0;background:none;z-index:4;filter:drop-shadow(0 4px 5px #0008)}.lt-seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lt-wait .lt-seal{animation:ltbeat 1.5s ease-in-out infinite}@keyframes ltbeat{50%{transform:scale(1.13);filter:drop-shadow(0 0 16px #ffd97a)}}
+.lt-say{position:absolute;left:0;right:0;top:calc(46% + 72px);text-align:center;opacity:0;transition:opacity .8s;pointer-events:none;padding:0 20px;z-index:4}.lt-say.on{opacity:1}.lt-say b{display:block;font:700 25px/1.4 "Gowun Batang",serif;color:#fff3cf}.lt-say span{font-size:18px}
+.lt-cl{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:6;min-height:50px;padding:0 28px;border:0;border-radius:99px;background:#2f7d4a;color:#fff;font-size:18px;opacity:0;pointer-events:none;transition:opacity .6s;white-space:nowrap}.lt-cl.on{opacity:1;pointer-events:auto}
+#umine .uh:has(#ultb:not([hidden])){display:flex;align-items:center;justify-content:space-between}
+#ultb{border:1px solid rgba(237,166,58,.6);border-radius:99px;background:none;color:#f0c36a;font:400 15px/1 "Gowun Dodum",sans-serif;padding:0 14px;height:34px;margin:-6px 0;cursor:pointer}
 </style>

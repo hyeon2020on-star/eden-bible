@@ -447,6 +447,84 @@ why.addEventListener('click', (e) => {
 });
 why.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 
+/* 완독 편지: 비둘기가 두루마리를 물고 와서, 봉인을 누르면 펼쳐진다. 글은 여기 HTML에서 고친다. ?demo=letter 로 기록 없이 볼 수 있다. */
+{
+const L=mk(`<div id="let"><div class="lt-bg"></div><div class="lt-ray"></div><div class="lt-big"><b>66권을 모두<br>읽으셨습니다</b><span>말씀의 동산이 완성되었습니다</span></div>
+<div class="lt-scr"><div class="lt-pw"><div class="lt-pap"><div class="lt-pin"><div class="lt-txt" tabindex="0"><h2>말씀의 동산을 완성하신 분께</h2>
+<p>창세기부터 요한계시록까지, 66권 1,189장을 모두 읽으셨습니다. 참 수고 많으셨습니다.</p>
+<p>성경을 처음부터 끝까지 읽고 싶은 마음은 있지만, 혼자서 끝까지 가기는 쉽지 않습니다. 그 마음을 돕고 싶어 하루에 읽을 만큼씩 나누고, 그 길을 함께 걸을 동산을 하나 그렸습니다.</p>
+<p>처음 만난 동산에는 색이 없었습니다. 지금은 열매와 새와 꽃이 가득합니다. 날마다 말씀 앞에 앉으신 그 마음에도 이렇게 열매가 맺혔으리라 믿습니다.</p>
+<p>읽기 힘든 날도, 며칠 놓친 날도 있으셨을 것입니다. 그때마다 다시 펼치셨기에 오늘이 왔습니다.</p>
+<p>이제 이 말씀의 기쁨이 가정으로, 교회로 흘러가기를 기도합니다. 그리고 첫 장을 다시 펼치시는 날, 이 동산에서 또 뵙겠습니다.</p>
+<p class="lt-v">너는 물 댄 동산 같겠고<br>물이 끊어지지 아니하는 샘 같을 것이라<small>이사야 58:11</small></p>
+<p class="lt-s">말씀의 동산을 만든 목사 드림<small id="ltdt"></small></p></div><div class="lt-more">아래로 밀어 이어 읽기</div></div></div></div>
+<div class="lt-rod lt-r1"><i></i></div><div class="lt-rod lt-r2"><i></i></div><div class="lt-tie"></div>
+<button class="lt-seal" aria-label="봉인을 눌러 편지 열기"></button></div>
+<div class="lt-dove"><svg viewBox="-9.4 -14.7 20.8 18.4"></svg></div>
+<div class="lt-say"><b>편지가 도착했습니다</b><span>붉은 봉인을 눌러 열어 보세요</span></div><button class="lt-cl">편지 간직하기</button></div>`);
+document.body.append(L);
+const q=(s)=>L.querySelector(s),scr=q('.lt-scr'),pap=q('.lt-pap'),pin=q('.lt-pin'),txt=q('.lt-txt'),r1=q('.r1,.lt-r1'),r2=q('.lt-r2'),dv=q('.lt-dove'),seal=q('.lt-seal'),say=q('.lt-say'),big=q('.lt-big'),cl=q('.lt-cl'),more=q('.lt-more'),tie=q('.lt-tie');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,zz=ms=>new Promise(r=>setTimeout(r,ms));
+const go=(e,k,o)=>e.animate(k,{fill:'both',...o,duration:calm?1:o.duration}).finished;
+/* 봉인: 둘레가 울퉁불퉁한 밀랍. 가운데에서 지그재그로 갈라진다 */
+const wax=(()=>{let d='';for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,r=36+Math.sin(a*5)*2+Math.sin(a*3+1)*1.6;d+=(i?'L':'M')+(40+Math.cos(a)*r).toFixed(1)+' '+(40+Math.sin(a)*r).toFixed(1)}return d+'Z'})();
+const half=(id,poly)=>`<svg viewBox="0 0 80 80" class="${id}"><defs><radialGradient id="g${id}" cx=".36" cy=".3"><stop offset="0" stop-color="#e2505c"/><stop offset=".55" stop-color="#b3202e"/><stop offset="1" stop-color="#7a0f1b"/></radialGradient><clipPath id="c${id}"><polygon points="${poly}"/></clipPath></defs><g clip-path="url(#c${id})"><path d="${wax}" fill="url(#g${id})"/><circle cx="40" cy="40" r="25" fill="#a01a28" stroke="#6d0c17" stroke-width="1.5"/><path d="M40 60V44M40 44c-11 0-14-7-13-14 8 0 12 4 13 10 1-6 5-10 13-10 1 7-2 14-13 14zM33 60h14M40 34v-9M36 28.500h8" fill="none" stroke="#f0a5a0" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+seal.innerHTML=half('lta','-9,-9 42,-9 36,20 45,38 35,56 41,89 -9,89')+half('ltb','89,-9 42,-9 36,20 45,38 35,56 41,89 89,89');
+/* 소리: 모두 그 자리에서 만들어 낸다(파일 없음) */
+let ac=null,vol=0;
+const on=()=>{vol=Math.min(.8,VOL()*1.7);ac=S.sound?edenAC():null;return ac};
+const tone=(f,t,len,v,type='sine')=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v*vol,T+.012);g.gain.exponentialRampToValueAtTime(.0001,T+len);o.connect(g).connect(ac.destination);o.start(T);o.stop(T+len+.05)};
+const harp=(ns,gap,t=0,v=.16)=>ns.forEach((f,i)=>{tone(f,t+i*gap,2.2,v,'triangle');tone(f*2,t+i*gap,1.1,v*.25)});
+let nb=null;const noise=(t,len,f0,f1,q,shape)=>{if(!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),T=ac.currentTime+t;s.buffer=nb;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f0,T);b.frequency.linearRampToValueAtTime(f1,T+len);g.gain.setValueCurveAtTime(Float32Array.from(shape,x=>x*vol),T,len);s.connect(b).connect(g).connect(ac.destination);s.start(T,Math.random()*.5);s.stop(T+len+.02)};
+const SND={done:()=>harp([392,493.9,587.3,784,987.8,1174.7],.13),wing:n=>{for(let i=0;i<n;i++)noise(i*.34,.24,420,900,.8,[0,.34*(1-i/n*.3),.1,0])},land:()=>{noise(0,.16,180,90,1,[0,.8,.2,0]);tone(98,0,.3,.3)},
+crack:()=>{noise(0,.07,2600,1200,1.2,[0,1,.3,0]);noise(.07,.1,1500,700,1,[0,.6,.1,0]);tone(150,0,.14,.35)},
+/* 종이: 바스락거림이 고르지 않게 */paper:len=>{const n=Math.round(len*26),a=Array.from({length:n},(_,i)=>(.1+Math.random()*.24)*Math.sin(Math.PI*Math.min(1,(i+1)/n*1.05))**.5||0);a[0]=a[n-1]=0;noise(0,len,2300,3400,.6,a);noise(0,len,700,520,.7,a.map(x=>x*.7))},
+song:()=>{harp([261.6,329.6,392,523.3],.32,0,.11);harp([220,261.6,329.6,440],.32,1.6,.11);harp([174.6,220,261.6,349.2],.32,3.2,.11);harp([196,246.9,293.7,392,523.3],.32,4.8,.11)}};
+for(let i=0;i<14;i++){const p=document.createElement('i');p.className='lt-pt';p.style.cssText=`left:${(i*7.3+3)%100}%;--x:${(i%5-2)*34}px;animation-duration:${8+i%6*1.7}s;animation-delay:${-i*1.9}s;scale:${.7+i%4*.2};background:${['#ffd3dc','#ffe9b0','#d8f0c4'][i%3]}`;if(!calm)q('.lt-bg').after(p)}
+let demo=false,H=0,mid=0,busy=false,opened=false;const R=46;
+/* 편지 길이는 화면에 맞추고, 넘치는 글은 종이 안에서 굴려 읽는다 */
+function size(){const top=scr.offsetTop,h=innerHeight-top-(cl.offsetHeight+26+Math.max(0,parseFloat(getComputedStyle(cl).bottom)-14));H=Math.min(h,txt.scrollHeight+R+4,1000);if(H<h)H=Math.min(h,Math.max(H,320));scr.style.setProperty('--H',H+'px');mid=innerHeight*.46-R/2-top}
+const roll=o=>`translateY(${o}px)`,moreOn=()=>more.classList.toggle('on',opened&&txt.scrollTop+txt.clientHeight<txt.scrollHeight-40);
+const show=()=>{const b=txt.getBoundingClientRect().bottom;[...txt.children].forEach(e=>{if(e.getBoundingClientRect().top<b-30)e.classList.add('lt-in')})};
+txt.addEventListener('scroll',()=>{moreOn();show()},{passive:true});
+function reset(){L.className='on';L.getAnimations({subtree:true}).forEach(a=>{if(!(a instanceof CSSAnimation||a instanceof CSSTransition))a.cancel()});[scr,dv].forEach(e=>e.style.visibility='hidden');[big,say,cl,more].forEach(e=>e.classList.remove('on'));[...txt.children].forEach(e=>e.classList.remove('lt-in'));txt.scrollTop=0;seal.disabled=true;seal.style.pointerEvents='';opened=false}
+async function ltPlay(again,test){if(L.classList.contains('on'))return;demo=!!test;{const n=S.ltr?new Date(S.ltr+'T00:00'):new Date();q('#ltdt').textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}
+q('.lt-dove svg').innerHTML=ART['비둘기']();L.style.setProperty('--ltbg','url(why/letter.jpg)');document.body.style.overflow='hidden';reset();size();on();
+if(again)L.classList.add('lt-night');else{await zz(500);big.classList.add('on');SND.done();await zz(2900);big.classList.remove('on');L.classList.add('lt-night');await zz(900)}
+
+/* 비둘기가 두루마리를 물고 온다 */
+const W=innerWidth,Y=innerHeight;scr.style.visibility=dv.style.visibility='visible';dv.classList.add('lt-flap');SND.wing(9);go(r2,[{transform:roll(-(H-R))},{transform:roll(-(H-R))}],{duration:1});go(pap,[{transform:roll(-(H-R-12))},{transform:roll(-(H-R-12))}],{duration:1});go(pin,[{transform:roll(H-R-12)},{transform:roll(H-R-12)}],{duration:1});
+const path=[[W*.62,-Y*.5,.5,14],[W*.22,-Y*.12,.66,-6],[-W*.12,-Y*.2,.8,8],[0,-34,1,0]],off=[0,.4,.72,1];
+await Promise.all([go(dv,path.map(([x,y,s,r],i)=>({offset:off[i],transform:`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`,easing:'ease-in-out'})),{duration:3000}),
+go(scr,path.map(([x,y,s,r],i)=>({offset:off[i],transform:`translate(${x*(1-.05*s)}px,${mid+y+ (i<3?18*s:0)}px) scale(${s*(i<3?.62:.7)}) rotate(${-r*.8}deg)`,transformOrigin:`50% ${R/2}px`,easing:'ease-in-out'})),{duration:3000})]);
+SND.wing(6);go(dv,[{transform:'translate(0,-34px)'},{transform:`translate(${-W*.2}px,${-Y*.2}px) scale(.85) rotate(-8deg)`,offset:.45},{transform:`translate(${-W*.75}px,${-Y*.55}px) scale(.5) rotate(-14deg)`}],{duration:2000,easing:'ease-in'}).then(()=>{dv.style.visibility='hidden';dv.classList.remove('lt-flap')});
+setTimeout(SND.land,330);await go(scr,[{transform:roll(mid-34)+' scale(.7)',transformOrigin:`50% ${R/2}px`},{transform:roll(mid+12)+' scale(1.03)',offset:.55,transformOrigin:`50% ${R/2}px`},{transform:roll(mid-5)+' scale(1)',offset:.8,transformOrigin:`50% ${R/2}px`},{transform:roll(mid)+' scale(1)',transformOrigin:`50% ${R/2}px`}],{duration:700,easing:'ease-in-out'});
+say.classList.add('on');scr.classList.add('lt-wait');seal.disabled=false;seal.focus({preventScroll:true})}
+async function open(){if(opened||busy)return;busy=true;if(!demo&&!S.ltr){S.ltr=ymd(new Date());save();ltBtn()}on();seal.disabled=true;scr.classList.remove('lt-wait');say.classList.remove('on');SND.crack();const [a,b]=seal.children;
+await go(seal,[{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1.05)'}],{duration:180});
+go(a,[{transform:'none',opacity:1},{transform:'translate(-16px,-8px) rotate(-14deg)',opacity:1,offset:.3},{transform:'translate(-70px,210px) rotate(-120deg)',opacity:0}],{duration:1000,easing:'ease-in'});go(b,[{transform:'none',opacity:1},{transform:'translate(16px,-8px) rotate(12deg)',opacity:1,offset:.3},{transform:'translate(74px,230px) rotate(130deg)',opacity:0}],{duration:1050,easing:'ease-in'});
+await go(tie,[{transform:'none',opacity:1},{transform:'translateY(26px) scaleY(.5) rotate(18deg)',opacity:0}],{duration:520,easing:'ease-in'});
+await unroll(true);opened=true;SND.song();show();moreOn();cl.classList.add('on');busy=false;txt.focus({preventScroll:true})}
+/* 펼치기와 말기: 종이가 드러나는 만큼 아래 막대가 내려가고, 말린 두께는 줄어든다 */
+function unroll(out){const D=out?3000:1900,E='cubic-bezier(.45,.05,.3,1)',o={duration:D,easing:E,direction:out?'normal':'reverse'};if(ac)SND.paper(D/1000*.9);if(out)[...txt.children].forEach((e,i)=>setTimeout(()=>e.getBoundingClientRect().top<innerHeight-60&&e.classList.add('lt-in'),calm?0:700+i*330));
+return Promise.all([go(scr,[{transform:roll(mid)},{transform:roll(0)}],o),go(pap,[{transform:roll(-(H-R-12))},{transform:roll(0)}],o),go(pin,[{transform:roll(H-R-12)},{transform:roll(0)}],o),go(r2,[{transform:roll(-(H-R))+' scaleY(1)'},{transform:roll(0)+' scaleY(.72)'}],o),go(r1,[{transform:'scaleY(1)'},{transform:'scaleY(.72)'}],o),...[...L.querySelectorAll('.lt-rod i')].map(e=>go(e,[{backgroundPositionY:'0px'},{backgroundPositionY:'270px'}],o))])}
+seal.addEventListener('click',open);
+cl.addEventListener('click',async()=>{if(busy)return;busy=true;opened=false;cl.classList.remove('on');more.classList.remove('on');on();await unroll(false);harp([523.3,659.3,784],.12);await go(scr,[{transform:roll(mid),opacity:1},{transform:roll(mid-30)+' scale(.5)',opacity:0}],{duration:600,easing:'ease-in'});busy=false;ltOff();if(!demo)toast('편지는 내 기록에서 다시 펼쳐 볼 수 있습니다')});
+addEventListener('resize',()=>{if(!opened)return;L.getAnimations({subtree:true}).forEach(a=>{if([scr,pap,pin].includes(a.effect.target)||a.effect.target===r2)a.cancel()});size();moreOn();requestAnimationFrame(()=>{show()})});
+const ltOff=()=>{L.className='';document.body.style.overflow=''};
+L.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+/* 내 기록에서 다시 펼치기 */
+const ltb=mk('<button type="button" id="ultb" hidden>완독 편지 펼치기</button>');$('#umine .uh').append(ltb);
+const ltBtn=()=>{ltb.hidden=!S.ltr};ltb.addEventListener('click',()=>ltPlay(true));
+/* 147일을 모두 읽었거나 66권을 다 채웠을 때, 스티커 축하와 이야기 책이 끝나고 조용해지면 한 번 온다.
+   봉인을 열어야 받은 것으로 남으므로, 그 전에 앱을 닫으면 다음에 다시 온다. */
+const busy2=window.edenBusy;window.edenBusy=()=>L.classList.contains('on')||busy2();
+let still=0;setInterval(()=>{ltBtn();if(!$('#reader').classList.contains('on'))$('#done').classList.remove('on'); /* 읽기 화면과 함께 닫힌 마침 창이 켜진 것으로 남아 있으면 정리한다 */
+if(S.ltr||!S.resolved||(S.dd.length<PLAN.length&&S.bd.length<66)||document.hidden||cube||edenBusy()||S.fresh?.length||document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on')){still=0;return}
+if(++still>3){still=0;ltPlay()}},700);
+if(/[?&]demo=letter/.test(location.search)){let n=0;const t=setInterval(()=>{if(++n>120)clearInterval(t);else if(S.resolved&&!edenBusy()&&!document.querySelector('.modal.on')){clearInterval(t);ltPlay(false,true)}},700)}
+}
+
 /* 스티커북: 스티커 개수를 누르면 열린다. 성경 순서(BOOKS 순서)대로 네 쪽이고, 넓은 화면은 두 쪽씩 펼친다.
    아직 못 모은 자리는 회색 그림자와 물음표, 모은 자리는 스티커. 새로 모은 것은 처음 열 때 한 번 붙는 모습을 보여 준다. */
 const SBP = [[0, 20, '구약'], [20, 39, '구약'], [39, 53, '신약'], [53, 66, '신약']], SBK = 'eden-stkb-seen', sbBox = {};
