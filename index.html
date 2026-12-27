@@ -27,7 +27,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261226213411';
+(function(){const APP_VER=window.APP_VER='20261227042253';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2211,7 +2211,7 @@ const FLOOR = 308; /* 연못 바로 아래. 이 밑의 빈 풀밭은 보이지 �
 function fitBox() {
   const H = hero.clientHeight, r = hero.clientWidth / H, day = tab === 'today';
   /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다 */
-  const w = Math.max(day ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
+  const w = Math.max(day && innerWidth <= 640 ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
   const y = day ? Math.min(125 - h / 2, FLOOR - h) : FLOOR - h;
   return { k: +Math.max(1, w / 400).toFixed(3), box: [200 - w / 2, y, w, h].map((x) => x.toFixed(1)).join(' ') };
 }
@@ -3587,4 +3587,21 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 #ucoach b{font:700 20px/1.3 "Gowun Batang",serif}#ucoach p{margin:6px 0 12px;font-size:16px;line-height:1.55;word-break:keep-all}
 #ucoach .cb div{display:flex;justify-content:space-between;align-items:center}#ucoach button{min-height:44px;border:0;border-radius:999px;font:16px "Gowun Dodum",sans-serif;background:none;color:var(--mute);padding:0 4px}
 #ucoach [data-ok]{background:#2f7d4a;color:#fff;padding:0 22px;font-weight:700}
+
+/* 패드·컴퓨터의 오늘 화면: 위는 동산, 아래는 왼쪽에 하루 판, 오른쪽에 주차 판과 가족 줄 */
+@media(min-width:641px){
+  body.ui[data-tab=today]:not(.intro){display:flex;flex-direction:column;min-height:100dvh}
+  body.ui[data-tab=today]:not(.intro) #utop{margin-left:0}
+  body.ui[data-tab=today]:not(.intro) #hero{position:relative;inset:auto;flex:1 0 220px;width:100%;height:auto}
+  body.ui[data-tab=today]:not(.intro) main{box-sizing:border-box;width:100%;max-width:1240px;margin:0 auto;padding:18px 24px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto;gap:14px 18px;align-items:stretch}
+  body.ui[data-tab=today] main>*{max-width:none;justify-self:stretch;margin:0}
+  body.ui[data-tab=today] main>.today{grid-column:1;grid-row:1/3;display:grid;align-content:stretch}
+  body.ui[data-tab=today] main>#uweek{grid-column:2;grid-row:1;align-content:space-between;padding:10px 16px 14px;border:1.5px solid var(--line);border-radius:20px;background:var(--card)}
+  body.ui[data-tab=today] main>#ufam{grid-column:2;grid-row:2}
+  body.ui[data-tab=today] main>#uweek:has(~#ufam[hidden]){grid-row:1/3}
+  body.ui #uday{grid-template-rows:auto 1fr}
+  body.ui #uday .ps button{min-height:44px}body.ui #uday #uring{width:124px;height:124px}body.ui #uday #uring b{font-size:23px}body.ui #uday #uring small{font-size:13px}
+  body.ui #uweek .wd7 button{min-height:66px}
+}
+@media(min-width:641px) and (max-width:900px){body.ui[data-tab=today]:not(.intro) main{padding:16px 16px 14px;gap:12px 14px}body.ui #uday .ps button{font-size:17px}body.ui #uday .ps em{font-size:14px}body.ui #uday #uring{width:100px;height:100px}body.ui #uday #uring b{font-size:19px}body.ui #uday #uring small{font-size:12px}}
 </style>

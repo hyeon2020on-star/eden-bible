@@ -113,7 +113,7 @@ const FLOOR = 308; /* 연못 바로 아래. 이 밑의 빈 풀밭은 보이지 �
 function fitBox() {
   const H = hero.clientHeight, r = hero.clientWidth / H, day = tab === 'today';
   /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다 */
-  const w = Math.max(day ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
+  const w = Math.max(day && innerWidth <= 640 ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
   const y = day ? Math.min(125 - h / 2, FLOOR - h) : FLOOR - h;
   return { k: +Math.max(1, w / 400).toFixed(3), box: [200 - w / 2, y, w, h].map((x) => x.toFixed(1)).join(' ') };
 }

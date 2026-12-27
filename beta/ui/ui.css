@@ -536,3 +536,20 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 #ucoach b{font:700 20px/1.3 "Gowun Batang",serif}#ucoach p{margin:6px 0 12px;font-size:16px;line-height:1.55;word-break:keep-all}
 #ucoach .cb div{display:flex;justify-content:space-between;align-items:center}#ucoach button{min-height:44px;border:0;border-radius:999px;font:16px "Gowun Dodum",sans-serif;background:none;color:var(--mute);padding:0 4px}
 #ucoach [data-ok]{background:#2f7d4a;color:#fff;padding:0 22px;font-weight:700}
+
+/* 패드·컴퓨터의 오늘 화면: 위는 동산, 아래는 왼쪽에 하루 판, 오른쪽에 주차 판과 가족 줄 */
+@media(min-width:641px){
+  body.ui[data-tab=today]:not(.intro){display:flex;flex-direction:column;min-height:100dvh}
+  body.ui[data-tab=today]:not(.intro) #utop{margin-left:0}
+  body.ui[data-tab=today]:not(.intro) #hero{position:relative;inset:auto;flex:1 0 220px;width:100%;height:auto}
+  body.ui[data-tab=today]:not(.intro) main{box-sizing:border-box;width:100%;max-width:1240px;margin:0 auto;padding:18px 24px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto;gap:14px 18px;align-items:stretch}
+  body.ui[data-tab=today] main>*{max-width:none;justify-self:stretch;margin:0}
+  body.ui[data-tab=today] main>.today{grid-column:1;grid-row:1/3;display:grid;align-content:stretch}
+  body.ui[data-tab=today] main>#uweek{grid-column:2;grid-row:1;align-content:space-between;padding:10px 16px 14px;border:1.5px solid var(--line);border-radius:20px;background:var(--card)}
+  body.ui[data-tab=today] main>#ufam{grid-column:2;grid-row:2}
+  body.ui[data-tab=today] main>#uweek:has(~#ufam[hidden]){grid-row:1/3}
+  body.ui #uday{grid-template-rows:auto 1fr}
+  body.ui #uday .ps button{min-height:44px}body.ui #uday #uring{width:124px;height:124px}body.ui #uday #uring b{font-size:23px}body.ui #uday #uring small{font-size:13px}
+  body.ui #uweek .wd7 button{min-height:66px}
+}
+@media(min-width:641px) and (max-width:900px){body.ui[data-tab=today]:not(.intro) main{padding:16px 16px 14px;gap:12px 14px}body.ui #uday .ps button{font-size:17px}body.ui #uday .ps em{font-size:14px}body.ui #uday #uring{width:100px;height:100px}body.ui #uday #uring b{font-size:19px}body.ui #uday #uring small{font-size:12px}}
