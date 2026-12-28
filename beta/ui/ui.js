@@ -502,7 +502,7 @@ for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, t
    평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
    S.rday 마지막으로 읽은 날, S.rts 그 시각(가족 화면의 '오늘 읽음'), S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
    ?demo=wall3, ?demo=wall7 로 쉰 날의 장면을, ?demo=letter 로 완독 장면을 기록 없이 볼 수 있다. */
-const W3V = 2; /* wall3/ 안의 파일을 고치면 하나 올린다 */
+const W3V = 3; /* wall3/ 안의 파일을 고치면 하나 올린다 */
 const has3 = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch (e) { return false; } })();
 const w3 = mk(`<div id="w3"><canvas class="w3-c" role="img" aria-label="성 밖에서 바라본 말씀 성벽과 동산"></canvas><p class="w3-wait">성벽을 불러오는 중입니다</p>
 <div class="w3-say"><div></div></div><div class="w3-msg" role="status"><p>오늘 읽은 성경이<br>성벽 재건의 속도를 높였습니다</p></div><p class="w3-tip">책 이름을 누르면 그림책이 열립니다</p>
@@ -512,7 +512,7 @@ let w3p = null, wTask = null, wEnd = null, wBye = null;
 const wallUrl = () => `wall3/wall.js?v=${W3V}`;
 function wallLoad() {
   if (!w3p) w3p = new Promise((ok, no) => {
-    window.edenWallCfg = { root: w3, base: new URL('wall3/', location.href).href, vol: () => (S.sound ? VOL() : 0), hold: () => edenCover(), tap: () => { try { localStorage.setItem('eden-w3tip', 1); } catch (e) {} w3.querySelector('.w3-tip').hidden = true; },
+    window.edenWallCfg = { root: w3, base: new URL('wall3/', location.href).href, v: W3V, vol: () => (S.sound ? VOL() : 0), hold: () => edenCover(), tap: () => { try { localStorage.setItem('eden-w3tip', 1); } catch (e) {} w3.querySelector('.w3-tip').hidden = true; },
       order: () => S.bd, note: (i) => `읽은 장 ${(S.cd[i] || []).length} / ${CN[i]}`,
       frac: (i) => (S.bd.includes(i) ? 1 : Math.min(0.99, ((S.cd[i] || []).length + (S.rb === i ? 0.1 : 0)) / CN[i])) };
     const s = document.createElement('script'), bad = () => { clearTimeout(t); s.remove(); w3p = null; no(new Error('wall3')); }, t = setTimeout(bad, 20000);
@@ -540,7 +540,7 @@ function markRead() {
   const n = S.last + (S.xm?.[U.key]?.length || 0), was = rSeen; rSeen = { k: U.key, n };
   if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.rts = NOWD().getTime(); S.wnew = 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
 }
-new MutationObserver(() => { rSeen = null; if (rd.classList.contains('on')) { markRead(); if (has3 && !w3p) setTimeout(() => fetch(wallUrl()).catch(() => {}), 4000); } }).observe(rd, { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(() => { rSeen = null; if (rd.classList.contains('on')) { markRead(); if (has3 && !w3p) setTimeout(wallFetch, 1500); } }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const wDone = () => S.bd.length >= 66 || (S.ltr && S.dd.length >= PLAN.length);
 const wMode = () => { const d = restDays(); return wDemo ? (d > 6 ? 'siege' : 'near') : wDone() ? 'done' : d > 6 ? 'siege' : d > 2 ? 'near' : d === 0 && S.rday === ymd(NOWD()) && S.rb != null ? 'calm' : 'base'; };
 const wallReady = () => has3 && !!S.wnew && $('#wall').classList.contains('has3');
@@ -575,6 +575,17 @@ function wallAsk() {
   }, 150);
 }
 let wHid = 0; wallAsk();
+/* 성벽을 빨리 띄우기: 앱을 열면 파일을 먼저 받아 두고, 손을 쉬는 틈에 장면까지 갖추어 둔다. 바로 성벽부터 열 사람은 기다리지 않고 시작한다 */
+let wGot = 0, wTouch = 0;
+function wallFetch() { if (wGot || w3p) return; wGot = 1; for (const u of [wallUrl(), `wall3/atlas.webp?v=${W3V}`]) fetch(u).catch(() => { wGot = 0; }); }
+for (const e of ['pointerdown', 'pointermove', 'keydown', 'scroll']) addEventListener(e, () => { wTouch = Date.now(); }, { passive: true, capture: true });
+function wallWarm() {
+  if (!has3 || window.edenWall || w3p || navigator.connection?.saveData) return;
+  if (document.hidden || cube || !S.resolved || edenBusy() || Date.now() - wTouch < 1200 || document.querySelector('.modal.on,#tipw.on,#mybook.on,#ibk.on') || rd.classList.contains('on')) { setTimeout(wallWarm, 1500); return; }
+  const go = () => wallLoad().then((W) => { if (!W.mode) return W.warm(); }).catch(() => {});
+  window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 50);
+}
+if (has3) { if (S.resolved && (wDemo || (!wDone() && restDays() > 2))) wallLoad().catch(() => {}); else { setTimeout(wallFetch, 900); setTimeout(wallWarm, 2500); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) wHid = Date.now(); else if (wHid && Date.now() - wHid > 18e5) wallAsk(); });
 { const busyW = window.edenBusy; window.edenBusy = () => !!window.edenWall?.busy || busyW(); }
 
