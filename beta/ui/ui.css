@@ -65,7 +65,9 @@ body.ui .today.tlock .lock{display:none}
 #uweek .wd7 b{font-size:17px;line-height:1.2}
 #uweek .wd7 .dn{transform:none;background:light-dark(#dcefd6,#24492f);color:light-dark(#1f4a2a,#d5ecd8)}
 #uweek .wd7 .td{background:var(--deep);color:#fff}#uweek .wd7 .lk{color:var(--mute)}
-#uweek .wd7 .sel{border-color:var(--gold)}
+/* 아직 안 읽은 지난 말씀은 점선 칸 */
+#uweek .wd7 .op{border:1.5px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
+#uweek .wd7 .sel{border:1.5px solid var(--gold)}
 
 /* 오늘 화면 아래 두 줄 */
 .uline{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:60px;padding:10px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:17px;line-height:1.4}
