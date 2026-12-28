@@ -838,7 +838,7 @@ function planSet(id) {
   if (was === 'book' && begun()) S.plb = 1;
   movePlan(S, id); S.planAt = Date.now(); RET = null; VD = null;
   useUnit(S.unit); save(); saveNow(); uplan.classList.remove('on'); kSeen = null; if (id === 'kd') kLoad().catch(() => {}); renderHome(); renderGarden();
-  const name = josa(PLANS[id].nm, '으로', '로'), after = moved ? () => openPick(null, 'plan') : pMode === 'new' ? () => toast('오늘 분량부터 시작해 보세요') : null;
+  const name = josa(PLANS[id].nm, '으로', '로'), after = moved ? () => openPick(null, 'plan') : null; /* 처음 시작하는 분께는 비추는 안내(COACH)가 이어진다 */
   if (pMode !== 'menu') planTell(moved ? `${name} 옮겼습니다` : pMode === 'new' ? `${name} 시작합니다` : '지금 읽기표로 계속 읽습니다', after);
   else if (moved) { toast(`${name} 옮겼습니다`); after(); }
 }

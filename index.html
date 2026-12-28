@@ -406,26 +406,19 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 @media (prefers-reduced-motion:reduce){#gate{display:none}}
 #guide{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(8,18,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 #guide.on{opacity:1;visibility:visible;transition:opacity .45s}
-#guide .gcard{width:min(560px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:#fbf7ec;color:#2a2418;border-radius:26px;padding:26px 26px 20px;box-shadow:0 24px 70px rgba(0,0,0,.45);display:grid;gap:14px;transform:translateY(24px) scale(.96);transition:transform .5s cubic-bezier(.2,1.3,.4,1);touch-action:pan-y}
+#guide .gcard{width:min(440px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:#121d18;color:#eef4ee;border-radius:26px;padding:20px 18px 18px;box-shadow:0 24px 70px rgba(0,0,0,.45);display:grid;gap:14px;transform:translateY(24px) scale(.96);transition:transform .5s cubic-bezier(.2,1.3,.4,1);touch-action:pan-y}
 #guide.on .gcard{transform:none}
-#guide .gtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8a7a5a}
-#guide .gskip{border:0;background:none;color:#8a7a5a;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px}
-#guide .gpage{display:grid;gap:12px;animation:gin .4s ease}
-@keyframes gin{from{opacity:0;transform:translateX(var(--gdx,24px))}to{opacity:1;transform:none}}
-#guide .gic{font-size:46px;line-height:1}
-#guide h2{font-family:"Gowun Batang",serif;font-size:clamp(23px,3.6vw,29px);color:#1f4d2b;line-height:1.3}
-#guide p{font-size:clamp(15.5px,2.2vw,17.5px);line-height:1.75;color:#3a3224}
-#guide ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
-#guide li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;font-size:clamp(15px,2.1vw,16.5px);line-height:1.6;color:#3a3224;background:#f3ead6;border-radius:14px;padding:10px 12px}
-#guide li b{color:#1f4d2b}
-#guide li i{font-style:normal;font-size:20px;line-height:1.3;text-align:center}
-#guide blockquote{margin:0;padding:12px 16px;border-left:4px solid #e9a23b;background:#fff6df;border-radius:0 12px 12px 0;font-family:"Gowun Batang",serif;font-size:clamp(16px,2.3vw,18px);line-height:1.7;color:#4a3a1a}
-#guide blockquote small{display:block;margin-top:4px;font-family:inherit;font-size:13px;color:#8a7a5a}
-#guide .gdots{display:flex;gap:6px;justify-content:center}#guide .gdots i{width:8px;height:8px;border-radius:50%;background:#d8cba8;transition:.3s}#guide .gdots i.on{width:22px;border-radius:5px;background:#1f4d2b}
-#guide .gnav{display:flex;gap:10px;justify-content:space-between}
-#guide .gnav button{flex:1;min-height:50px;border-radius:999px;border:0;font-size:16px;font-weight:700;cursor:pointer}
-#guide .gprev{background:#ece2c8;color:#5a4a2a}#guide .gprev:disabled{opacity:.35}
-#guide .gnext{background:#1f4d2b;color:#fff}#guide .gnext.last{background:linear-gradient(135deg,#f2c230,#e9a23b);color:#3a2a08;box-shadow:0 4px 14px rgba(233,162,59,.45)}
+#guide .gtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#guide h2{margin:0;padding-top:5px;font-family:"Gowun Batang",serif;font-size:clamp(23px,6.6vw,28px);line-height:1.35;color:#eef4ee;word-break:keep-all}
+#guide .gx{flex:none;width:44px;height:44px;padding:0;border:1.5px solid #4f7f5c;border-radius:50%;background:#1a2a21;color:#eef4ee;font-size:24px;line-height:1;cursor:pointer}
+#guide ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+#guide li{display:grid;gap:8px;justify-items:center;padding:13px 12px 12px;border:1.5px solid #2f4a3a;border-radius:16px;background:#1a2a21;text-align:center;font-size:16px;line-height:1.5;color:#dbe7dd;word-break:keep-all}
+#guide .gb{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 18px;border-radius:19px;font-size:16px;font-weight:700;white-space:nowrap}
+#guide .g1{background:linear-gradient(#f3b454,#dd9530);color:#1d1503}#guide .g3{background:#cfe6d0;color:#1c4a2b}
+#guide .g2{padding:0 14px 0 8px;background:#fbf7ec;color:#2a2418;font-family:"Gowun Batang",serif;font-weight:400}
+#guide .g2 i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2f7d4a;color:#fff;font:700 14px/1 sans-serif}
+#guide .gsay{margin:0;font-size:15px;line-height:1.6;text-align:center;color:#b9cabd;word-break:keep-all}
+#guide .gnext{width:100%;min-height:54px;border:0;border-radius:27px;background:linear-gradient(#f3b454,#dd9530);color:#1d1503;font-family:inherit;font-size:18px;font-weight:700;white-space:nowrap;cursor:pointer}
 .howbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:2px dashed #b9cdb4;background:#f2f7ef;color:#1f4d2b;font-size:16px;font-weight:700;cursor:pointer}
 .howbtn:hover{background:#e8f1e3}
 #manual{position:fixed;inset:0;z-index:72;background:rgba(8,18,12,.7);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
@@ -440,7 +433,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:99;transform:translate(-50%,20px);background:#17261c;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div id="guide" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="gcard"><div class="gtop"><span id="gstep">1 / 2</span><button class="gskip" id="gskip">건너뛰기</button></div><div id="gbody"></div><div class="gdots" id="gdots"></div><div class="gnav"><button class="gprev" id="gprev">이전</button><button class="gnext" id="gnext">다음</button></div></div></div><div id="manual" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="msheet"><div class="mhead"><h2>사용법</h2><button class="mx" id="mclose" aria-label="닫기">✕</button></div><div class="mbody" id="mbody"></div></div></div><div id="toast" role="status"></div><div id="warn" role="alert"><b>✋</b><span></span><small></small></div>
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="gttl"><div class="gcard"><div class="gtop"><h2 id="gttl">세 가지만 누르세요</h2><button type="button" class="gx" id="gclose" aria-label="닫기">×</button></div><ol><li><span class="gb g1">읽기 시작</span>오늘 읽을 말씀이 펼쳐집니다</li><li><span class="gb g2"><i>✓</i>태초에 하나님이</span>읽은 절의 동그라미를 누르세요</li><li><span class="gb g3">여기까지 읽음</span>읽은 곳을 저장하고 마칩니다</li></ol><p class="gsay">읽지 못한 날이 있어도 괜찮습니다.<br>다시 펼치는 그날이 새로운 시작입니다.</p><button type="button" class="gnext" id="gnext">시작하기</button></div></div><div id="manual" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="msheet"><div class="mhead"><h2>사용법</h2><button class="mx" id="mclose" aria-label="닫기">✕</button></div><div class="mbody" id="mbody"></div></div></div><div id="toast" role="status"></div><div id="warn" role="alert"><b>✋</b><span></span><small></small></div>
 
 <script src="bible.js"></script>
 <script>
@@ -1722,20 +1715,12 @@ $('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(Math.max(
 `<div class="mybk"><button data-mb="all" class="${myF==null?'on':''}">전체<small>(${all.length})</small></button>${bks.map(([i,n])=>`<button data-mb="${i}" class="${myF===i?'on':''}" title="${esc(NB[i])}">${esc(AB[i])}<small>(${n})</small></button>`).join('')}</div>`;
 }
 
-const GUIDE=[
-['🌱','말씀을 읽는다는 것',`<p>성경 읽기는 지식을 쌓는 일이기 전에, 날마다 하나님 앞에 서서 그분의 음성을 듣는 일입니다. 하루 분량을 꾸준히 읽으면 약 4개월 만에 성경 전체를 한 번 읽게 됩니다.</p><blockquote>주의 말씀은 내 발에 등이요 내 길에 빛이니이다<small>시편 119:105</small></blockquote><p>오늘 결심한 이 걸음이, 말씀으로 가꾸는 하나의 동산이 됩니다.</p>`],
-['🙏','이제 함께 시작합니다',`<p>완벽하게 읽지 못한 날이 있어도 괜찮습니다. 다시 펼치는 그날이 새로운 시작입니다. 날마다 조금씩, 말씀이 마음에 심기고 자라 가기를 바랍니다.</p><blockquote>너희는 여호와의 선하심을 맛보아 알지어다<small>시편 34:8</small></blockquote><p style="font-size:14px;color:#8a7a5a">처음 며칠은 필요한 순간에 짧은 안내가 나옵니다. 자세한 사용법은 오른쪽 위 <b>더보기</b>의 <b>사용법 보기</b>에서 언제든 볼 수 있습니다.</p>`]];
-let gi=0;function gRender(dir){const [ic,t,b]=GUIDE[gi];$('#gbody').innerHTML=`<div class="gpage" style="--gdx:${dir<0?'-24px':'24px'}"><div class="gic">${ic}</div><h2>${t}</h2>${b}</div>`;
-$('#gstep').textContent=`${gi+1} / ${GUIDE.length}`;$('#gdots').innerHTML=GUIDE.map((_,i)=>`<i class="${i===gi?'on':''}"></i>`).join('');
-$('#gprev').disabled=gi===0;const n=$('#gnext');n.textContent=gi===GUIDE.length-1?'동산으로 들어가기 🌳':'다음';n.classList.toggle('last',gi===GUIDE.length-1);$('#gskip').style.visibility=gi===GUIDE.length-1?'hidden':''}
-function openGuide(){gi=0;gRender(1);$('#guide').classList.add('on');document.body.style.overflow='hidden'}
+/* 시작 안내: 한 장. 읽기표 고르기와 비추는 안내(COACH)가 이어진다 */
+function openGuide(){$('#gnext').textContent=S.guided?'확인':'시작하기';$('#guide .gcard').scrollTop=0;$('#guide').classList.add('on');document.body.style.overflow='hidden'}
 function gate(w){if(w&&window.WELCOME){try{return WELCOME(w)}catch(e){}}const g=document.createElement('div');g.id='gate';g.innerHTML='<div class="dr dl"></div><div class="dr dR"></div><div class="bm"></div><div class="gl"></div><div class="sp"></div>'+(w?'<div class="vl"></div><div class="gwl"><b></b><span></span></div>':'');if(w){g.querySelector('.gwl b').textContent=w[0];g.querySelector('.gwl span').textContent=w[1]}document.body.appendChild(g);scrollTo(0,0);setTimeout(()=>{const b=document.body;if(b.classList.contains('wrev'))return;b.classList.add('wrev');setTimeout(()=>b.classList.remove('wrev'),3300)},w?2900:1900);setTimeout(()=>g.remove(),w?4300:3100)}
 function closeGuide(){if($('#guide').classList.contains('on'))gate();$('#guide').classList.remove('on');document.body.style.overflow='';if(!S.guided){S.guided=1;save()}}
-$('#gnext').addEventListener('click',()=>{if(gi<GUIDE.length-1){gi++;gRender(1)}else{closeGuide();toast('오늘 분량부터 시작해 보세요')}});
-$('#gprev').addEventListener('click',()=>{if(gi>0){gi--;gRender(-1)}});
-$('#gskip').addEventListener('click',closeGuide);$('#howto').addEventListener('click',openGuide);
-{let gx=null,gy=0;const g=$('#guide .gcard');g.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;gx=e.clientX;gy=e.clientY});g.addEventListener('pointerup',e=>{if(gx==null)return;const dx=e.clientX-gx,dy=e.clientY-gy;gx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){if(dx<0&&gi<GUIDE.length-1){gi++;gRender(1)}else if(dx>0&&gi>0){gi--;gRender(-1)}}});}
-addEventListener('keydown',e=>{if(!$('#guide').classList.contains('on'))return;if(e.key==='ArrowRight')$('#gnext').click();if(e.key==='ArrowLeft')$('#gprev').click();if(e.key==='Escape')closeGuide()});
+$('#gnext').addEventListener('click',closeGuide);$('#gclose').addEventListener('click',closeGuide);$('#howto').addEventListener('click',openGuide);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#guide').classList.contains('on'))closeGuide()});
 
 /* 사용법: 맨 위는 꼭 필요한 세 걸음, 그 아래는 "하고 싶은 일"로 찾는 질문 목록.
    MAN = [열쇠말, 질문, 답, 그림(없으면 ''), 찾기에만 쓰는 말]. 열쇠말은 매주 한 가지 알려 주기(checkTip)에서도 쓴다. */
@@ -3023,7 +3008,7 @@ function planSet(id) {
   if (was === 'book' && begun()) S.plb = 1;
   movePlan(S, id); S.planAt = Date.now(); RET = null; VD = null;
   useUnit(S.unit); save(); saveNow(); uplan.classList.remove('on'); kSeen = null; if (id === 'kd') kLoad().catch(() => {}); renderHome(); renderGarden();
-  const name = josa(PLANS[id].nm, '으로', '로'), after = moved ? () => openPick(null, 'plan') : pMode === 'new' ? () => toast('오늘 분량부터 시작해 보세요') : null;
+  const name = josa(PLANS[id].nm, '으로', '로'), after = moved ? () => openPick(null, 'plan') : null; /* 처음 시작하는 분께는 비추는 안내(COACH)가 이어진다 */
   if (pMode !== 'menu') planTell(moved ? `${name} 옮겼습니다` : pMode === 'new' ? `${name} 시작합니다` : '지금 읽기표로 계속 읽습니다', after);
   else if (moved) { toast(`${name} 옮겼습니다`); after(); }
 }
@@ -4519,6 +4504,8 @@ html.vz,html.vz *{touch-action:auto!important}
 #uplan .pl [aria-checked=true]{border-color:#efab46;background:#24563a}#uplan .pl [aria-checked=true] b::before{content:"✓ "}#uplan .pl [aria-checked=true] span{color:#e6f0e8}
 #uplan .pb{grid-area:1/2/3/3;display:flex;align-items:flex-end;gap:3px;height:46px}#uplan .pb i{flex:1;border-radius:2px 2px 0 0;background:#74c08f}#uplan .pb i:nth-child(n+6){background:#ffc45c}
 #uplan .go{min-height:54px;border:0;border-radius:27px;background:linear-gradient(#f3b454,#dd9530);color:#1d1503;font-size:18px;font-weight:700;font-family:inherit}
+#uplan .go[data-next]{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px #121d18,0 16px 0 8px #121d18}#uplan .go[data-next]~*{position:relative;z-index:3}
+#fam:not(.adm) .fc{word-break:keep-all}
 #uplan .ln{min-height:44px;border:0;background:none;color:#9fd3b0;font-size:16px;font-weight:400;font-family:inherit}
 #uplan .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#uplan .pk div{padding:10px 4px;border-radius:14px;background:#1a2a21;text-align:center;font-size:14px;color:#b9cabd}#uplan .pk b{display:block;font-size:23px;line-height:1.3;color:#ffd58a}
 #uplan ul{display:grid;gap:9px;margin:0;padding:0;list-style:none;font-size:15px;line-height:1.55;word-break:keep-all}#uplan li{position:relative;padding-left:24px}#uplan li::before{content:"✓";position:absolute;left:3px;color:#74c08f;font-weight:700}
