@@ -725,6 +725,8 @@ function planAsk() {
   return !S.plLater || wDay(ymd(NOWD())) - wDay(S.plLater) >= 3;
 }
 const pBars = (id) => `<span class="pb" aria-hidden="true">${PINFO[id][2].map((v) => `<i style="height:${(v / 37) * 100}%"></i>`).join('')}</span>`;
+/* ×: 고르는 창과 확인 창에서는 바꾸지 않고 닫고, 고른 뒤의 안내에서는 확인과 같다. 처음 시작하는 분은 하나를 골라야 하므로 없다 */
+const pHead = (t) => `<div class="row"><h2 id="upt">${t}</h2><button type="button" class="x" data-px aria-label="닫기">×</button></div>`;
 function planList() {
   const cur = planId(S), fresh = pMode === 'new', ids = ['wk', 'mt', 'eq'].filter((id) => fresh || id !== cur);
   if (!fresh) { ids.unshift(cur); if (cur !== 'book' && S.plb) ids.push('book'); }
@@ -734,7 +736,7 @@ function planList() {
     const keep = !fresh && id === cur, [say, time] = PINFO[id];
     return `<button type="button" role="radio" aria-checked="${id === pSel}" data-pl="${id}"${id === 'kd' ? ' class="kd"' : ''}><b>${keep ? '지금 읽기표 그대로' : PLANS[id].nm}</b><span>${fresh || (id === 'kd' && !keep) ? `${say}<br>` : keep && S.plan ? `${PLANS[id].nm}<br>` : ''}${time}</span>${pBars(id)}</button>`;
   };
-  uplan.firstElementChild.innerHTML = `<h2 id="upt">${fresh ? '어떻게 읽을까요?' : '읽기표를 다시 고를 수 있습니다'}</h2>
+  uplan.firstElementChild.innerHTML = `${fresh ? '<h2 id="upt">어떻게 읽을까요?</h2>' : pHead('읽기표를 다시 고를 수 있습니다')}
     <p>${fresh ? '위의 세 가지는 21주에 성경 한 번을 읽습니다. 어린이용은 어른과 함께 21주 동안 66권의 이야기를 읽습니다.' : '주말이 바쁜 분, 날마다 고르게 읽고 싶은 분을 위해 새로 만들었습니다. <strong>읽은 말씀과 스티커는 그대로 있습니다.</strong>'}</p>
     <div class="pl" role="radiogroup" aria-labelledby="upt">${ids.map(row).join('')}</div>
     <p class="pn">막대는 월요일부터 일요일까지의 분량입니다. ${fresh ? '첫 3주는 모두 하루 한 권씩 짧게 시작합니다. ' : ''}시간은 5주차부터의 평균입니다.</p>
@@ -758,7 +760,7 @@ function planCheck() {
   if (part) li.push('읽다가 만 책은 그 차례가 되면 읽던 절부터 이어집니다.');
   if (gap.length) li.push(`앞쪽에 더 읽을 날이 ${gap.length}일${gb.length ? `(${names(gb)})` : ''} 생깁니다. 모두 열려 있고, 밀린 것으로 세지 않습니다.`);
   if (Object.values(S.strokes).some((a) => (a || []).length)) li.push('지금까지 쓴 필기는 전체 읽기표의 "지난 필기"에서 볼 수 있습니다.');
-  uplan.firstElementChild.innerHTML = `<h2 id="upt">${josa(PLANS[pSel].nm, '으로', '로')} 옮길까요?</h2>
+  uplan.firstElementChild.innerHTML = `${pHead(`${josa(PLANS[pSel].nm, '으로', '로')} 옮길까요?`)}
     <div class="pk"><div><b>${daysRead(X)}일</b>읽은 날</div><div><b>${X.bd.length}개</b>스티커</div><div><b>${X.bd.length}개</b>성경 벽돌</div></div>
     <p>모두 그대로 이어집니다.</p><ul>${li.map((t) => `<li>${t}</li>`).join('')}</ul>
     <button type="button" class="go" data-move>이대로 옮기기</button><button type="button" class="ln" data-back>다른 읽기표 보기</button>`;
@@ -820,7 +822,7 @@ setInterval(() => {
 let pAfter = null;
 function planTell(title, after) {
   pAfter = after;
-  uplan.firstElementChild.innerHTML = `<h2 id="upt">${title}</h2>
+  uplan.firstElementChild.innerHTML = `${pHead(title)}
     <p>읽기표는 <strong>언제든 다시 고를 수 있습니다.</strong> 화면 오른쪽 위의 <strong>더보기</strong>를 누르고 <strong>읽기표 바꾸기</strong>를 선택하세요.</p>
     <div class="pw" aria-hidden="true"><span>${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</span><i>›</i><span>읽기표 바꾸기</span></div>
     <p>바꾸어도 읽은 말씀과 스티커는 그대로 이어집니다.</p>
@@ -846,8 +848,9 @@ uplan.addEventListener('click', (e) => {
   if (e.target.closest('[data-next]')) { if (pMode !== 'new' && pSel !== planId(S) && begun()) planCheck(); else if (pMode === 'menu' && pSel === planId(S)) uplan.classList.remove('on'); else planSet(pSel); return; }
   if (e.target.closest('[data-move]')) return planSet(pSel);
   if (e.target.closest('[data-back]')) return planList();
-  if (e.target.closest('[data-told]')) return planTold();
-  if (e.target.closest('[data-later]')) { if (pMode === 'ask') { S.plLater = ymd(NOWD()); save(); planTell('나중에 고르셔도 됩니다', null); } else uplan.classList.remove('on'); }
+  const px = e.target.closest('[data-px]');
+  if (e.target.closest('[data-told]') || (px && uplan.querySelector('[data-told]'))) return planTold();
+  if (px || e.target.closest('[data-later]')) { if (pMode === 'ask') { S.plLater = ymd(NOWD()); save(); planTell('나중에 고르셔도 됩니다', null); } else uplan.classList.remove('on'); }
 });
 let pCalm = 0;
 setInterval(() => {
