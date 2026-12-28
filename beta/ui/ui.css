@@ -323,7 +323,7 @@ body.ui #famList .fr.me b{color:var(--leaf)}
   body.ui #noteCard #noteList{grid-column:1/-1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
   body.ui .famc[hidden]{display:none!important}
 }
-@media(max-width:380px){body.ui #famList .fd{font-size:13px}body.ui #famList .fs{font-size:12px}body.ui #famList .fr b{font-size:15px}body.ui .famc .fsub{font-size:12px}}
+@media(max-width:380px){body.ui #famList .fd{font-size:13px;letter-spacing:-.06em}body.ui #famList .fs{font-size:12px;letter-spacing:-.04em}body.ui #famList .fr b{font-size:15px}body.ui .famc .fsub{font-size:12px}}
 @media(max-width:640px){body.ui #famCard .fsub{font-size:12px;letter-spacing:-.02em}}
 @media(max-width:380px){body.ui #famCard .fsub{display:none}}
 /* 키가 작은 폰: 여섯 가족이 모두 있어도 한 화면에 */
@@ -793,3 +793,8 @@ body.ui #wall.has3 #w3{display:block;position:relative;flex:1;min-height:260px;m
 /* 폰이 아닌 화면은 남는 높이를 그대로 준다 */
 @media(min-width:641px){body.ui #wall.has3 #w3{height:max(300px,calc(100dvh - var(--w3h,284px)))}}
 .p3 #w3 .w3-say div{font-size:22px}.p3 #w3 .w3-msg p{font-size:29px}
+
+/* 화면 전체 확대는 막는다. 확대된 채 읽기 화면에 들어가면 손가락으로 옮기지도 줄이지도 못해 멈춘 것처럼 보인다(아이패드).
+   글자 크기와 동산 확대는 앱이 따로 처리한다. vz는 그래도 확대되었을 때 옮기고 줄일 수 있게 풀어 주는 표시(ui.js) */
+html{touch-action:pan-x pan-y}
+html.vz,html.vz *{touch-action:auto!important}

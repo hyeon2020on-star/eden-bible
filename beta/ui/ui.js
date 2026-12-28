@@ -6,6 +6,16 @@ const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const HG = ic('<path d="M6 3h12M6 21h12M7.5 3v3.5c0 2.4 4.5 3.6 4.5 5.5s-4.5 3.1-4.5 5.5V21M16.5 3v3.5c0 2.4-4.5 3.6-4.5 5.5s4.5 3.1 4.5 5.5V21"/><path class="f" d="M9 20.2c.3-2 1.6-2.9 3-2.9s2.7.9 3 2.9z"/>');
 const SPK = (on) => ic(`<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>${on ? '<path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}`);
 const main = $('main'), sec = $('.today'), hero = $('#hero');
+/* 화면 전체 확대 막기. 아이패드는 메뉴 줄이나 창 위에서 벌리면 앱 대신 화면 전체를 키우는데, 그대로 읽기 화면에 들어가면 옮길 수도 줄일 수도 없다.
+   그래도 확대되었으면(기기 설정 등) html.vz로 손가락을 기기에 돌려주어 옮기고 줄이게 하고, 앱의 넘기기·글자 크기·새로 고침은 쉬게 한다. */
+{
+  const vv = window.visualViewport, big = () => !!vv && vv.scale > 1.02;
+  const mark = () => document.documentElement.classList.toggle('vz', big());
+  if (vv) { vv.addEventListener('resize', mark); mark(); }
+  for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, (e) => { if (big()) e.stopPropagation(); else e.preventDefault(); }, { capture: true, passive: false });
+  document.addEventListener('touchstart', (e) => { if (big()) e.stopPropagation(); }, { capture: true, passive: true });
+  document.addEventListener('pointerdown', (e) => { if (big() && e.pointerType === 'touch' && e.target.closest('#stage,#hero')) e.stopPropagation(); }, true);
+}
 const TABS = [
   ['garden', '동산', '<path d="M12 21v-7M12 14a6 6 0 01-5.7-8 6 6 0 0111.4 0A6 6 0 0112 14zM7 21h10"/>'],
   ['mine', '내 기록', '<path d="M7 3h10v18l-5-4-5 4z"/>'],
@@ -490,7 +500,7 @@ const close0 = closeReader; closeReader = function () { reward(); close0(); };
 for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
 /* 말씀 성벽(입체): 그림은 wall3/wall.js가 그리고, 여기서는 언제 어떤 장면을 보일지 정한다.
    평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
-   S.rday 마지막으로 읽은 날, S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
+   S.rday 마지막으로 읽은 날, S.rts 그 시각(가족 화면의 '오늘 읽음'), S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
    ?demo=wall3, ?demo=wall7 로 쉰 날의 장면을, ?demo=letter 로 완독 장면을 기록 없이 볼 수 있다. */
 const W3V = 2; /* wall3/ 안의 파일을 고치면 하나 올린다 */
 const has3 = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch (e) { return false; } })();
@@ -528,7 +538,7 @@ let rSeen = null;
 function markRead() {
   if (!rd.classList.contains('on') || !U) { rSeen = null; return; }
   const n = S.last + (S.xm?.[U.key]?.length || 0), was = rSeen; rSeen = { k: U.key, n };
-  if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.wnew = 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
+  if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.rts = NOWD().getTime(); S.wnew = 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
 }
 new MutationObserver(() => { rSeen = null; if (rd.classList.contains('on')) { markRead(); if (has3 && !w3p) setTimeout(() => fetch(wallUrl()).catch(() => {}), 4000); } }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const wDone = () => S.bd.length >= 66 || (S.ltr && S.dd.length >= PLAN.length);
