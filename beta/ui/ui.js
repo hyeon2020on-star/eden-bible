@@ -67,6 +67,26 @@ if ($('.top h1')) new MutationObserver(name0).observe($('.top h1'), { childList:
 name0();
 menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#uhid,#uplanb,#howto,#famBtn')) menu.classList.remove('on'); });
 $('#umore').addEventListener('click', () => menu.classList.add('on'));
+/* 더보기에서 연 창을 닫으면 더보기로 돌아온다. 창 안에서 할 일을 마친 단추(옮기기, 동산으로 들어가기)로 닫히면 메인에 남는다 */
+let mFrom = null; /* { el 연 창, x 닫기를 눌렀는지 } */
+const M_TO = { uwhyb: 'uwhy', howto2: 'manual', uhid: 'manual', uplanb: 'uplan', howto: 'guide', famBtn: 'fam' };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#umenu button');
+  if (b) { const el = document.getElementById(M_TO[b.id]); mFrom = el ? { el, x: false } : null; if (el) mWatch.observe(el, { attributes: true, attributeFilter: ['class'] }); return; }
+  if (!mFrom || !mFrom.el.contains(e.target)) return;
+  const { el } = mFrom;
+  mFrom.x = e.target === el || !!e.target.closest('.x,.mx,[aria-label="닫기"],[data-x],[data-px],[data-later],#gskip');
+  /* 시작 안내를 다시 보다 닫을 때는 동산 문이 열리는 장면을 거치지 않는다 */
+  if (mFrom.x && el.id === 'guide' && e.target !== el) { e.stopPropagation(); el.classList.remove('on'); document.body.style.overflow = ''; }
+}, true);
+const mWatch = new MutationObserver(() => {
+  const f = mFrom; if (!f || f.el.classList.contains('on')) return;
+  setTimeout(() => {
+    if (mFrom !== f || f.el.classList.contains('on')) return;
+    mFrom = null; mWatch.disconnect();
+    if ((f.x || f.el.id === 'manual' || f.el.id === 'uwhy') && !document.querySelector('#reader.on,.modal.on,#gate,#wst')) menu.classList.add('on');
+  }, 0);
+});
 
 /* 화면 바꾸기 */
 let tab = 'today';
