@@ -171,7 +171,7 @@ function stopWin() { horns.stop(); clearTimeout(vt); $('#say').classList.remove(
 const SCN = [['성벽 메뉴<br>열기 (평소)', 1, '평소에는 들 끝에 적군이 몰려와 있습니다.'], ['여기까지 읽음<br>누르기', 1, '읽기를 마치면 바로 성벽으로 넘어옵니다.'], ['한 절 체크 후<br>성벽 메뉴', 1, '한 절이라도 읽은 날에는 성벽을 열면 돌이 날아옵니다.'], ['3~6일 만에<br>앱 열기', 2.2, '앱을 열자마자, 들을 건너오는 적군이 보입니다.'], ['7일 넘어<br>앱 열기', 4, '적군이 성벽을 오르려고 사다리를 놓습니다.'], ['66권 완독<br>편지 받기', 1, '편지를 다 읽고 닫으면 성벽으로 이어집니다.']];
 let cur = 0, wait = []; const later = (f, ms) => wait.push(setTimeout(f, ms)), show = (q, v) => $(q).classList.toggle('on', v);
 const VS = [`하나님이 그들의 꾀를 폐하셨으므로<br>우리가 다 성에 돌아와서 각각 일하였는데<small>느헤미야 4:15</small>`, `예루살렘이 즐거워하는 소리가 멀리 들렸느니라<small>느헤미야 12:43</small>`];
-const DV = { 3: `우리가 우리 하나님께 기도하며<br>그들로 말미암아 파수꾼을 두어<br>주야로 방비하는데<small>느헤미야 4:9</small>`, 4: `너희는 그들을 두려워하지 말고<br>지극히 크시고 두려우신<br>주를 기억하고<small>느헤미야 4:14</small>` };
+const DV = { 3: `만군의 여호와가 말하노니<br>너희는 자기의 행위를 살필지니라<small>학개 1:7</small>`, 4: `구원의 투구와 성령의 검<br>곧 하나님의 말씀을 가지라<small>에베소서 6:17</small>` };
 /* 완독 나팔: 금관 소리를 그 자리에서 만들어(파일 없음) 스위치를 끌 때까지 되풀이한다 */
 const horns = (() => { let ac, out, on = false, tm = 0, next = 0, bar = 0; const B = 0.56, N = (m) => 440 * 2 ** ((m - 69) / 12);
   const make = (c) => { const g = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = c.createConvolver(), cp = c.createDynamicsCompressor(), n = c.sampleRate * 2.6 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } cv.buffer = ir; wet.gain.value = 0.3; dry.gain.value = 0.85; g.connect(dry).connect(cp); g.connect(cv).connect(wet).connect(cp); cp.connect(c.destination); return g; };
