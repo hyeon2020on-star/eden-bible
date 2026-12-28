@@ -986,7 +986,7 @@ function coachOff(all) {
 }
 /* 다른 창이나 효과가 떠 있거나 필기 중이면 기다린다 */
 const other = () => window.__fxRun || document.body.classList.contains('wrev') || (inRd() && rd.dataset.tool && rd.dataset.tool !== 'hand')
-  || document.querySelector(':is(#fx,#pfx,#smodal,#stkb,#uwhy,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#pmodal,#uplan,#sets,#story,#mybook,#ubye,#tipw,#warn).on,#gate,#wst,#bootc,#osm,#icontip');
+  || document.querySelector(':is(#fx,#pfx,#smodal,#stkb,#uwhy,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#pmodal,#uplan,#sets,#story,#mybook,#ubye,#tipw,#warn,.modal).on,#gate,#wst,#bootc,#osm,#icontip');
 setInterval(() => {
   if (now) { if (!aim.isConnected || !aim.getBoundingClientRect().width) { now = aim = null; coach.hidden = true; } else coachAt(); return; }
   if (S.coOff || !S.resolved || !S.guided || document.hidden || cube) { calm = 0; return; }
