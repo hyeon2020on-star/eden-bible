@@ -2570,7 +2570,7 @@ const rd = $('#reader');
 localStorage.setItem('eden-fshint', '1');
 $('#back').insertAdjacentHTML('afterend', `<button class="ib" id="uclose">${ic('<path d="M15 5l-7 7 7 7"/>')}나가기</button>`);
 $('#back').style.display = 'none';
-$('#uclose').addEventListener('click', () => $('#back').click());
+$('#uclose').addEventListener('click', () => { if (!wallLeave()) $('#back').click(); });
 const pen = mk(`<button class="pill" id="upen">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>')}<span>필기</span></button>`);
 $('.rbar').append($('#aa'), pen);
 $('#aa').querySelector('span').textContent = '글자';
@@ -2679,6 +2679,16 @@ bye.addEventListener('click', (e) => { if (e.target.closest('[data-main]')) byeO
 /* 앱을 내렸다가 다시 열면 메인 화면부터 보인다 */
 let hid = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) hid = bye.classList.contains('on'); else if (hid) { hid = false; byeOff(); } });
+
+/* 절을 체크한 뒤 나가기를 눌러도 성벽 장면을 먼저 보여 준다. 새로 붙을 스티커나 조각이 있으면 장면 뒤에 동산으로 이어진다 */
+function wallLeave() {
+  if (!wallReady()) return false;
+  const got = [S.fresh, S.pfx], gift = !!(got[0]?.length || got[1]), next = () => { if (gift) closeReader(); };
+  if (got[0]?.length) S.rb = got[0].at(-1);
+  S.fresh = false; S.pfx = null; closeReader(); [S.fresh, S.pfx] = got; saveNow();
+  wallWin(next, () => { if (gift) setTimeout(closeReader, 0); else toast('읽은 곳을 저장했습니다'); });
+  return true;
+}
 
 /* 한 권을 마쳐 스티커가 날아갈 때는 동산 화면에서 보여 준다 */
 $('#toGarden').textContent = '동산으로 가기';
