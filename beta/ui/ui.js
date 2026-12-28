@@ -607,6 +607,8 @@ function wallFinale() { wTask = 'finale'; if (tab === 'wall') wallShow(); else s
 function wallEnd() { const f = wEnd; wEnd = wBye = null; f?.(); }
 function wallShow() {
   if (!has3) return;
+  /* 저절로 나오는 장면(읽은 뒤, 완독, 사흘 넘게 쉰 뒤)은 늘 입체로. 그 밖에는 마지막에 고른 성벽 */
+  if (wTask || (S.wnew && !wDemo) || /near|siege/.test(wMode())) flatPut(false); else if (wFlat) { flatPut(true); return; }
   wallLoad().then((W) => {
     if (tab !== 'wall') return;
     const task = wTask || (S.wnew && !wDemo && 'win'); wTask = null;
@@ -618,6 +620,42 @@ function wallShow() {
 function wallTab(on, was) {
   if (on) { if (!(was && window.edenWall?.busy)) { if (!w3p) $('#wall').classList.toggle('has3', has3); wallShow(); } return; }
   window.edenWall?.off(); wTask = null; if (was && wBye) { const f = wBye; wEnd = wBye = null; f(); }
+}
+/* 입체 성벽과 처음의 평면 성벽: 성벽을 위나 아래로 밀거나 제목 옆 단추로 바꾼다. 고른 쪽은 이 기기에 남는다 */
+let wFlat = false; try { wFlat = localStorage.getItem('eden-wflat') === '1'; } catch (e) {}
+const wBox = $('#wall'), wSeg = mk('<span id="wseg" role="group" aria-label="성벽 모양"><button type="button" data-fl="0">입체</button><button type="button" data-fl="1">평면</button></span>');
+$('#wall h3').append(wSeg);
+const isFlat = () => wBox.classList.contains('wflat');
+function flatPut(f) { wBox.classList.toggle('wflat', f); wSeg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.fl === '1') === f)); if (f) window.edenWall?.off(); }
+flatPut(wFlat);
+/* up: 1이면 위로 밀어 다음 것이 아래에서 올라온다 */
+function flatGo(f, up = f ? 1 : -1) {
+  if (f === isFlat() || !wBox.classList.contains('has3') || window.edenWall?.busy) return false;
+  wFlat = f; try { localStorage.setItem('eden-wflat', f ? 1 : 0); } catch (e) {}
+  flatPut(f); if (!f) wallLoad().then((W) => { if (tab === 'wall' && !isFlat() && !W.busy) W.scene(wMode()); }).catch(() => { wBox.classList.remove('has3'); });
+  const el = f ? $('#wallBody') : w3;
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateY(${up * 45}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  return true;
+}
+wSeg.addEventListener('click', (e) => { const b = e.target.closest('[data-fl]'); if (b) flatGo(b.dataset.fl === '1'); });
+{
+  let at = null; const view = () => (isFlat() ? $('#wallBody') : w3);
+  const back = (y) => { const v = view(); v.style.transform = ''; if (y) v.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); };
+  /* 화면이 짧아 아래로 굴러가는 때(눕힌 폰)는 밀기가 굴리기라서 단추로만 바꾼다 */
+  const free = () => wBox.classList.contains('has3') && document.documentElement.scrollHeight - innerHeight < 3;
+  const fitTouch = () => wBox.classList.toggle('wsw', free());
+  addEventListener('resize', () => setTimeout(fitTouch, 200)); new MutationObserver(() => setTimeout(fitTouch, 60)).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
+  wBox.addEventListener('touchstart', (e) => { if (wBox.classList.contains('wsw') && e.target.closest('#w3,#wallBody')) e.stopPropagation(); }, { passive: true }); /* 당겨서 새로 고침 대신 성벽 바꾸기 */
+  wBox.addEventListener('pointerdown', (e) => { at = e.isPrimary && !cube && wBox.classList.contains('wsw') && e.target.closest('#w3,#wallBody') && !e.target.closest('.w3-sec,.w3-snd') && !window.edenWall?.busy ? { x: e.clientX, y: e.clientY, id: e.pointerId, d: 0 } : null; });
+  addEventListener('pointermove', (e) => { if (!at || e.pointerId !== at.id) return; const dx = e.clientX - at.x, dy = e.clientY - at.y; at.d = Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.5 ? dy * 0.35 : 0; view().style.transform = at.d ? `translateY(${at.d}px)` : ''; });
+  addEventListener('pointercancel', () => { if (at) back(at.d); at = null; });
+  addEventListener('pointerup', (e) => {
+    if (!at || e.pointerId !== at.id) return;
+    const dx = e.clientX - at.x, dy = e.clientY - at.y, d = at.d; at = null;
+    if (d) { tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); }
+    if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5) { view().style.transform = ''; if (flatGo(!isFlat(), dy < 0 ? 1 : -1)) return; }
+    back(d);
+  });
 }
 /* 다른 기기의 기록이 합쳐지면 성벽도 다시 맞춘다 */
 const wall0 = renderWall; renderWall = function () { wall0(); const W = window.edenWall; if (tab !== 'wall' || !W || W.busy || !W.mode) return; if (W.mode !== 'done' && W.mode !== wMode()) W.scene(wMode()); else W.refresh(); };
