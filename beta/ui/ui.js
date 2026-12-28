@@ -270,7 +270,7 @@ function paintWeek() {
   const t = today(), c = VD ?? t, w = Math.floor(c / 7), a = w * 7, last = Math.min(PLAN.length, a + 7);
   let h = '';
   for (let i = a; i < last; i++) {
-    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? 'td' : dayLock(i) ? 'lk' : 'op', i === c ? 'sel' : ''].join(' ');
+    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? (dayLock(i) ? 'td' : 'td now') : dayLock(i) ? 'lk' : 'op', i === c ? 'sel' : ''].join(' ');
     h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : dayLock(i) ? '잠김' : i === calIdx() ? '오늘' : '아직 안 읽음'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
   }
   $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><p class="wkn">${calNote()}</p><div class="wd7">${h}</div>`;
@@ -288,7 +288,7 @@ function paintLines() {
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
 }
 const today0 = renderToday;
-renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
+renderToday = function () { const r = today0(); sec.classList.toggle('topen', sec.classList.contains('tpast') && !dayDone(VD)); paintDay(); paintWeek(); paintLines(); return r; };
 /* 하루 판: 글자 크기는 날마다 같게 두고, 이름이 길어 오른쪽 그래프에 닿는 줄은 절수를 뺀다. 그래도 닿으면 줄인다 */
 function fitDay() {
   const ps = $('#uday .ps');
