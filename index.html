@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228113739';
+(function(){const APP_VER=window.APP_VER='20261228121655';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2884,9 +2884,9 @@ document.body.append(uplan);
 { const busyP = window.edenBusy; window.edenBusy = () => uplan.classList.contains('on') || busyP(); }
 let pMode = 'menu', pSel = 'wk';
 const begun = () => S.dd.length > 0 || S.last > 0 || Object.keys(S.cd).length > 0 || Object.values(S.pos).some((v) => v > 0) || Object.values(S.xm || {}).some((a) => a.length > 0);
-/* 아직 고르지 않은 분에게만. "나중에 고를게요"를 누르면 사흘 뒤에 다시 묻는다 */
+/* 아직 고르지 않은 분에게만. 시작 안내가 생기기 전부터 읽던 분은 S.guided가 없으므로 읽은 기록으로 가린다. "나중에 고를게요"를 누르면 사흘 뒤에 다시 묻는다 */
 function planAsk() {
-  if (S.plan || !S.resolved || !S.guided || S.bd.length >= 66 || S.dd.length >= PLAN.length || /[?&]demo=/.test(location.search)) return false;
+  if (S.plan || !S.resolved || (!S.guided && !begun()) || S.bd.length >= 66 || S.dd.length >= PLAN.length || /[?&]demo=/.test(location.search)) return false;
   return !S.plLater || wDay(ymd(NOWD())) - wDay(S.plLater) >= 3;
 }
 const pBars = (id) => `<span class="pb" aria-hidden="true">${PINFO[id][2].map((v) => `<i style="height:${(v / 37) * 100}%"></i>`).join('')}</span>`;
@@ -2947,7 +2947,7 @@ uplan.addEventListener('click', (e) => {
 });
 let pCalm = 0;
 setInterval(() => {
-  if (!planAsk() || document.hidden || cube || edenBusy() || S.fresh?.length || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on,#osbar')) { pCalm = 0; return; }
+  if (!planAsk() || document.hidden || cube || edenBusy() || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on')) { pCalm = 0; return; }
   if (++pCalm > (begun() ? 4 : 1)) { pCalm = 0; planPick(begun() ? 'ask' : 'new'); }
 }, 600);
 
@@ -4434,4 +4434,6 @@ html.vz,html.vz *{touch-action:auto!important}
 #uweek .wd7 .hf.lk{background:linear-gradient(#24492f 46%,var(--soft) 46%);color:#d5ecd8}#uweek .wd7 .hf.lk b{color:var(--mute)}
 body.ui #pbody .pkg button.hf[data-day]:not(.done),body.ui #pbody .pkg button.hf.lk{background:linear-gradient(90deg,#2a5236 50%,#1b2f23 50%);border-color:#74c08f;color:#e3f3dc;opacity:1}
 body.ui #pbody .pkg button.hf[data-day]:not(.done){border-color:#e3bf55}body.ui #pbody .pkg button.hf small{color:#c4d6c9!important}
+/* 알림 띠는 고르는 창의 단추를 덮으므로 창이 닫힐 때까지 숨긴다 */
+body:has(#uplan.on) #osbar{display:none!important}
 </style>
