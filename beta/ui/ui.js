@@ -56,14 +56,16 @@ document.body.append(menu);
 $('#howto2').textContent = '사용법 보기';
 const hidBtn = mk('<button type="button" id="uhid">숨겨진 기능</button>');
 hidBtn.addEventListener('click', () => openManual('hid'));
-menu.firstElementChild.append($('#howto2'), hidBtn, $('#howto'), $('#famBtn'), $('#reset'));
+const planBtn = mk('<button type="button" id="uplanb">읽기표 바꾸기</button>');
+planBtn.addEventListener('click', () => planPick('menu'));
+menu.firstElementChild.append($('#howto2'), hidBtn, planBtn, $('#howto'), $('#famBtn'), $('#reset'));
 while ($('#syncst').nextSibling) $('#syncst').nextSibling.remove(); /* 단추를 옮기고 남은 줄바꿈과 점 */
 menu.firstElementChild.append($('main>.note'), $('#appver'));
 /* 가족 이름이 들어간 제목을 위 줄에도 */
 const name0 = () => { const h = $('.top h1'), n = h && h.querySelector('#myname'); $('#utop b').innerHTML = n && n.textContent ? `말씀의 <em>${esc(n.textContent)}</em> 동산` : '말씀의 동산'; };
 if ($('.top h1')) new MutationObserver(name0).observe($('.top h1'), { childList: true, subtree: true, characterData: true });
 name0();
-menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#uhid,#howto,#famBtn')) menu.classList.remove('on'); });
+menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.x,#howto2,#uhid,#uplanb,#howto,#famBtn')) menu.classList.remove('on'); });
 $('#umore').addEventListener('click', () => menu.classList.add('on'));
 
 /* 화면 바꾸기 */
@@ -292,8 +294,8 @@ function paintWeek() {
   const t = today(), c = VD ?? t, w = Math.floor(c / 7), a = w * 7, last = Math.min(PLAN.length, a + 7);
   let h = '';
   for (let i = a; i < last; i++) {
-    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? (dayLock(i) ? 'td' : 'td now') : dayLock(i) ? 'lk' : 'op', i === c ? 'sel' : ''].join(' ');
-    h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : dayLock(i) ? '잠김' : i === calIdx() ? '오늘' : '아직 안 읽음'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
+    const dn = dayDone(i), hf = halfDay(i), cls = [dn ? 'dn' : i === t ? (dayLock(i) ? 'td' : 'td now') : `${dayLock(i) ? 'lk' : 'op'}${hf ? ' hf' : ''}`, i === c ? 'sel' : ''].join(' ');
+    h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : dayLock(i) ? '잠김' : i === calIdx() ? '오늘' : '아직 안 읽음'}${!dn && hf ? ', 본문은 읽음' : ''}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
   }
   $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><p class="wkn">${calNote()}</p><div class="wd7">${h}</div>`;
 }
@@ -304,7 +306,7 @@ function paintLines() {
   $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
   const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
   if (ring) $('#wring').replaceChildren(ring);
-  $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b> / 1,189장<br>읽은 날 ${S.dd.length} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
+  $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b> / 1,189장<br>읽은 날 ${daysRead()} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
   const fr = $$('#famList .fr'), f = $('#ufam');
   f.hidden = !fr.length;
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
@@ -692,6 +694,86 @@ if(++still>3){still=0;ltPlay()}},700);
 if(/[?&]demo=letter/.test(location.search)){let n=0;const t=setInterval(()=>{if(++n>120)clearInterval(t);else if(S.resolved&&!edenBusy()&&!document.querySelector('.modal.on')){clearInterval(t);ltPlay(false,true)}},700)}
 }
 
+/* 읽기표 고르기: 처음 시작하는 분은 결심과 시작 안내 뒤에, 읽던 분은 앱을 열었을 때 한 번 묻는다. 뒤에는 더보기에서 바꾼다.
+   막대는 5주차부터의 요일별 평균 시간(분). 기록을 옮기는 계산은 index.html의 movePlan */
+const PINFO = {
+  wk: ['평일은 가볍게, 토·일에 넉넉히 읽습니다.', '평일 14분 · 주말 33분', [13, 13, 14, 14, 14, 33, 33]],
+  mt: ['월·화에 많이 읽고, 주말은 가볍게 보냅니다.', '월화 33분 · 다른 날 14분', [33, 33, 14, 14, 14, 13, 13]],
+  eq: ['요일과 상관없이 날마다 비슷하게 읽습니다.', '날마다 19분쯤', [17, 17, 21, 21, 21, 18, 18]],
+  book: ['주중에는 짧은 책, 주말에는 긴 책을 읽습니다.', '평일 11분 · 주말 37분', [10, 10, 11, 11, 11, 37, 37]],
+};
+const uplan = mk('<div class="modal" id="uplan" role="dialog" aria-modal="true" aria-labelledby="upt"><div class="sheet"></div></div>');
+document.body.append(uplan);
+{ const busyP = window.edenBusy; window.edenBusy = () => uplan.classList.contains('on') || busyP(); }
+let pMode = 'menu', pSel = 'wk';
+const begun = () => S.dd.length > 0 || S.last > 0 || Object.keys(S.cd).length > 0 || Object.values(S.pos).some((v) => v > 0) || Object.values(S.xm || {}).some((a) => a.length > 0);
+/* 아직 고르지 않은 분에게만. "나중에 고를게요"를 누르면 사흘 뒤에 다시 묻는다 */
+function planAsk() {
+  if (S.plan || !S.resolved || !S.guided || S.bd.length >= 66 || S.dd.length >= PLAN.length || /[?&]demo=/.test(location.search)) return false;
+  return !S.plLater || wDay(ymd(NOWD())) - wDay(S.plLater) >= 3;
+}
+const pBars = (id) => `<span class="pb" aria-hidden="true">${PINFO[id][2].map((v) => `<i style="height:${(v / 37) * 100}%"></i>`).join('')}</span>`;
+function planList() {
+  const cur = planId(S), fresh = pMode === 'new', ids = ['wk', 'mt', 'eq'].filter((id) => fresh || id !== cur);
+  if (!fresh) { ids.unshift(cur); if (cur !== 'book' && S.plb) ids.push('book'); }
+  if (!ids.includes(pSel)) pSel = ids[0];
+  const row = (id) => {
+    const keep = !fresh && id === cur, [say, time] = PINFO[id];
+    return `<button type="button" role="radio" aria-checked="${id === pSel}" data-pl="${id}"><b>${keep ? '지금 읽기표 그대로' : PLANS[id].nm}</b><span>${fresh ? `${say}<br>` : keep && S.plan ? `${PLANS[id].nm}<br>` : ''}${time}</span>${pBars(id)}</button>`;
+  };
+  uplan.firstElementChild.innerHTML = `<h2 id="upt">${fresh ? '어떻게 읽을까요?' : '읽기표를 다시 고를 수 있습니다'}</h2>
+    <p>${fresh ? '세 가지 모두 21주에 성경 한 번을 읽습니다.' : '주말이 바쁜 분, 날마다 고르게 읽고 싶은 분을 위해 새로 만들었습니다. <strong>읽은 말씀과 스티커는 그대로 있습니다.</strong>'}</p>
+    <div class="pl" role="radiogroup" aria-labelledby="upt">${ids.map(row).join('')}</div>
+    <p class="pn">막대는 월요일부터 일요일까지의 분량입니다. ${fresh ? '첫 3주는 모두 하루 한 권씩 짧게 시작합니다. ' : ''}시간은 5주차부터의 평균입니다.</p>
+    <button type="button" class="go" data-next>${fresh ? '이 읽기표로 시작하기' : pSel === cur ? '그대로 읽기' : '다음'}</button>
+    ${fresh ? '<p class="pn c">나중에 더보기에서 바꿀 수 있습니다</p>' : `<button type="button" class="ln" data-later>${pMode === 'ask' ? '나중에 고를게요' : '닫기'}</button>`}`;
+}
+const josa = (w, a, b) => { const k = w.charCodeAt(w.length - 1) - 0xAC00; return w + (k >= 0 && k % 28 ? a : b); };
+const names = (l) => (l.length > 3 ? `${l.slice(0, 3).join(', ')} 등 ${l.length}권` : l.join(', '));
+/* 옮긴 뒤를 미리 계산해 무엇이 남고 무엇이 달라지는지 보여 준다 */
+function planCheck() {
+  save();
+  const X = movePlan(JSON.parse(JSON.stringify({ ...S, strokes: undefined })), pSel), B = PLANS[pSel].d, uniq = (a) => [...new Set(a)];
+  const len = (m) => { let n = 0; for (let c = m[1]; c <= m[2]; c++) n += clen(m[0], c); return n; };
+  const ahead = uniq(B.filter(([, , m], i) => !X.dd.includes(i) && (X.pos['d' + i] || 0) >= len(m)).map((d) => d[2][0])).filter((b) => X.bd.includes(b)).map((b) => NB[b]);
+  const gap = Object.keys(X.gap || {}).map(Number), gb = uniq(gap.map((i) => B[i][2][0])).filter((b) => !X.bd.includes(b)).map((b) => NB[b]);
+  const part = B.some(([, , m], i) => !X.bd.includes(m[0]) && ((X.cd[m[0]] || []).length || X.pos['d' + i]));
+  const li = ['읽은 장은 새 읽기표에도 읽음으로 표시됩니다.'];
+  if (ahead.length) li.push(`이미 읽은 ${josa(names(ahead), '은', '는')} 그 차례가 되면 본문이 체크되어 있어, 시편과 지혜서만 읽으면 됩니다.`);
+  if (part) li.push('읽다가 만 책은 그 차례가 되면 읽던 절부터 이어집니다.');
+  if (gap.length) li.push(`앞쪽에 더 읽을 날이 ${gap.length}일${gb.length ? `(${names(gb)})` : ''} 생깁니다. 모두 열려 있고, 밀린 것으로 세지 않습니다.`);
+  if (Object.values(S.strokes).some((a) => (a || []).length)) li.push('지금까지 쓴 필기는 전체 읽기표의 "지난 필기"에서 볼 수 있습니다.');
+  uplan.firstElementChild.innerHTML = `<h2 id="upt">${josa(PLANS[pSel].nm, '으로', '로')} 옮길까요?</h2>
+    <div class="pk"><div><b>${daysRead(X)}일</b>읽은 날</div><div><b>${X.bd.length}개</b>스티커</div><div><b>${X.bd.length}개</b>성경 벽돌</div></div>
+    <p>모두 그대로 이어집니다.</p><ul>${li.map((t) => `<li>${t}</li>`).join('')}</ul>
+    <button type="button" class="go" data-move>이대로 옮기기</button><button type="button" class="ln" data-back>다른 읽기표 보기</button>`;
+  uplan.firstElementChild.scrollTop = 0;
+}
+window.planPick = function (mode) { pMode = mode; pSel = mode === 'menu' ? planId(S) : 'wk'; planList(); uplan.classList.add('on'); uplan.firstElementChild.scrollTop = 0; };
+function planSet(id) {
+  save(); saveNow();
+  const was = planId(S), moved = begun() && id !== was;
+  /* 만일을 위해 옮기기 직전의 기록을 이 기기에 하나 남긴다(필기는 지워지지 않으므로 뺀다) */
+  if (moved) try { localStorage.setItem('eden-before-plan', JSON.stringify({ ...S, strokes: undefined })); } catch (e) {}
+  if (was === 'book' && begun()) S.plb = 1;
+  movePlan(S, id); S.planAt = Date.now(); RET = null; VD = null;
+  useUnit(S.unit); save(); saveNow(); uplan.classList.remove('on'); renderHome(); renderGarden();
+  if (moved) { toast(`${josa(PLANS[id].nm, '으로', '로')} 옮겼습니다`); openPick(null, 'plan'); } else if (pMode === 'new') toast('오늘 분량부터 시작해 보세요');
+}
+uplan.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-pl]');
+  if (o) { pSel = o.dataset.pl; planList(); uplan.querySelector(`[data-pl=${pSel}]`).focus({ preventScroll: true }); return; }
+  if (e.target.closest('[data-next]')) { if (pMode !== 'new' && pSel !== planId(S) && begun()) planCheck(); else if (pMode === 'menu' && pSel === planId(S)) uplan.classList.remove('on'); else planSet(pSel); return; }
+  if (e.target.closest('[data-move]')) return planSet(pSel);
+  if (e.target.closest('[data-back]')) return planList();
+  if (e.target.closest('[data-later]')) { if (pMode === 'ask') { S.plLater = ymd(NOWD()); save(); toast('더보기의 읽기표 바꾸기에서 언제든 고를 수 있습니다'); } uplan.classList.remove('on'); }
+});
+let pCalm = 0;
+setInterval(() => {
+  if (!planAsk() || document.hidden || cube || edenBusy() || S.fresh?.length || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on,#osbar')) { pCalm = 0; return; }
+  if (++pCalm > (begun() ? 4 : 1)) { pCalm = 0; planPick(begun() ? 'ask' : 'new'); }
+}, 600);
+
 /* 스티커북: 스티커 개수를 누르면 열린다. 성경 순서(BOOKS 순서)대로 네 쪽이고, 넓은 화면은 두 쪽씩 펼친다.
    아직 못 모은 자리는 회색 그림자와 물음표, 모은 자리는 스티커. 새로 모은 것은 처음 열 때 한 번 붙는 모습을 보여 준다. */
 const SBP = [[0, 20, '구약'], [20, 39, '구약'], [39, 53, '신약'], [53, 66, '신약']], SBK = 'eden-stkb-seen', sbBox = {};
@@ -800,10 +882,11 @@ function coachOff(all) {
 }
 /* 다른 창이나 효과가 떠 있거나 필기 중이면 기다린다 */
 const other = () => window.__fxRun || document.body.classList.contains('wrev') || (inRd() && rd.dataset.tool && rd.dataset.tool !== 'hand')
-  || document.querySelector(':is(#fx,#pfx,#smodal,#stkb,#uwhy,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#sets,#story,#mybook,#ubye,#tipw,#warn).on,#gate,#wst,#bootc,#osm,#icontip');
+  || document.querySelector(':is(#fx,#pfx,#smodal,#stkb,#uwhy,#manual,#guide,#done,#notem,#fam,#umenu,#pick,#pmodal,#uplan,#sets,#story,#mybook,#ubye,#tipw,#warn).on,#gate,#wst,#bootc,#osm,#icontip');
 setInterval(() => {
   if (now) { if (!aim.isConnected || !aim.getBoundingClientRect().width) { now = aim = null; coach.hidden = true; } else coachAt(); return; }
   if (S.coOff || !S.resolved || !S.guided || document.hidden || cube) { calm = 0; return; }
+  if (planAsk()) { calm = 0; return; } /* 읽기표를 고른 다음에 */
   if (seen(1) ? COACH.every((c) => seen(c.n)) : S.dd.length) return;
   const c = !other() && COACH.find((x) => !seen(x.n) && x.el());
   if (!c) { calm = 0; return; }
