@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>말씀 성벽 애니메이션 시안</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap");
+*{box-sizing:border-box}html,body{margin:0;background:#0f1d16;color:#eef3ec;font:17px/1.55 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+body{min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;max-width:1100px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #ffd66e;outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:max(8px,env(safe-area-inset-top)) 12px 8px}
+#tabs button{min-height:48px;border-radius:14px;background:#1b2f23;color:#b9cdbd;font-size:16px;line-height:1.2;padding:4px}
+#tabs button.on{background:#2f7d4a;color:#fff;font-weight:700}
+#st{position:relative;min-height:0;overflow:hidden;background:#0a120e}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#say{position:absolute;left:0;right:0;bottom:16px;display:grid;justify-items:center;padding:0 16px;pointer-events:none;opacity:0;transition:opacity .6s}#say.on{opacity:1}
+#say div{max-width:520px;padding:12px 20px;border-radius:16px;background:rgba(10,30,18,.92);text-align:center;font:700 18px/1.55 "Gowun Batang",serif;color:#fff3cf;text-wrap:balance}#say small{display:block;font:15px/1.6 "Gowun Dodum",sans-serif;color:#c9d8c4}
+#ctl{padding:10px 12px max(12px,env(safe-area-inset-bottom));display:grid;gap:8px;background:#0f1d16}
+#ds{display:grid;grid-template-columns:auto repeat(5,1fr);gap:5px;align-items:center}#ds span{font-size:15px;line-height:1.2;color:#b9cdbd;padding-right:4px}
+#ds button{min-height:44px;border-radius:12px;background:#1b2f23;font-size:16px;padding:0}#ds button.on{background:#7a2f22;color:#fff;font-weight:700}#ds button.on:first-of-type{background:#2f7d4a}
+#go{min-height:50px;border-radius:99px;background:linear-gradient(#ffd98a,#eda63a);color:#33260f;font-weight:700;font-size:18px}
+#ds2{margin:0;min-height:50px;font-size:16px;line-height:1.55;color:#dbe6d8}
+@media(min-width:700px){#ctl{grid-template-columns:1.25fr 1fr;align-items:center;gap:10px 18px;padding-inline:20px}#ds2{grid-column:1/-1;min-height:0}#say div{font-size:21px}}
+</style></head><body>
+<div id="tabs" role="group" aria-label="시안 고르기"></div>
+<div id="st"><canvas id="c" role="img" aria-label="성벽 장면"></canvas><div id="say" aria-live="polite"><div></div></div></div>
+<div id="ctl"><p id="ds2"></p><div id="ds"><span>안 읽은<br>날</span></div><button id="go">오늘 말씀을 읽었을 때 보기</button></div>
+<script src="wall.js"></script></body></html>
