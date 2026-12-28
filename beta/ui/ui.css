@@ -820,3 +820,13 @@ body.ui #pbody .pkg button.hf[data-day]:not(.done),body.ui #pbody .pkg button.hf
 body.ui #pbody .pkg button.hf[data-day]:not(.done){border-color:#e3bf55}body.ui #pbody .pkg button.hf small{color:#c4d6c9!important}
 /* 알림 띠는 고르는 창의 단추를 덮으므로 창이 닫힐 때까지 숨긴다 */
 body:has(#uplan.on) #osbar{display:none!important}
+/* 어린이용 읽기: 고르는 창 맨 아래의 하늘색 칸, 이어 주는 이야기 */
+#uplan .pl .kd{border-color:#5db4e6;background:#143c55}#uplan .pl .kd b{color:#a9dcfa}#uplan .pl .kd span:not(.pb){color:#d3e8f4}
+#uplan .pl .kd[aria-checked=true]{border-color:#ffc45c;background:#1c5a80}#uplan .pl .kd .pb i{background:#7cc8f2}
+#kst .sheet{max-width:460px;max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:12px;padding:22px 20px 16px;background:#fff1cf;color:#33260c}
+#kst h2{position:static;margin:0;padding:0;font-size:25px;line-height:1.25;background:none;color:inherit}#kst h3{margin:14px 0 4px;font-size:18px}
+#kst p{margin:0;word-break:keep-all}#kst .kd1{font-size:16px;color:#6b5420}#kst .ktx p{font-size:20px;line-height:1.75}#kst .kn{font-size:14px;color:#6b5420}
+#kst .go{min-height:54px;border:0;border-radius:27px;background:#1f5a3a;color:#fff;font-size:18px;font-weight:700;font-family:inherit}
+#kst .ln{min-height:44px;border:0;background:none;color:#5a4617;font-size:16px;font-family:inherit}
+#uday .ps .kst i{background:#ffc45c;color:#3b2906}#uday .ps .kst i::after{content:"★";background:none;width:auto;height:auto;font:700 13px/1 system-ui}
+body:has(#kst.on) #osbar,body:has(#kst.on) #fsbub{display:none!important}

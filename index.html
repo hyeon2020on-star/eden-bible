@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228121655';
+(function(){const APP_VER=window.APP_VER='20261228123022';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1492,14 +1492,22 @@ function pickArt(book,ref,text,shuffle=0){
 
 const NB=BOOKS.map(b=>b[0]);
 /* 읽기표 네 가지. 하루는 [주차, 요일, 본문[책,시작 장,끝 장], 시편[[편,시작 절,끝 절]…], 지혜서[책,장]].
-   시편과 지혜서는 네 표가 날짜까지 같아서 새 표는 본문만 적는다. 원본과 설명은 plans/에 있다. 고르기와 옮기기는 movePlan */
+   시편과 지혜서는 모든 표가 날짜까지 같아서 새 표는 본문만 적는다. 원본과 설명은 plans/에 있다. 고르기와 옮기기는 movePlan */
 const PLAN0=[[1,0,[56,1,1],[[1,1,6],[2,1,12]],[19,1]],[1,1,[62,1,1],[[3,1,8],[4,1,8]],[19,2]],[1,2,[63,1,1],[[5,1,12]],[19,3]],[1,3,[30,1,1],[[6,1,10]],[19,4]],[1,4,[64,1,1],[[9,1,20],[10,1,18]],[19,5]],[1,5,[6,1,11],[[7,1,17]],[19,6]],[1,6,[6,12,21],[[8,1,9]],[19,7]],[2,0,[36,1,2],[[11,1,7]],[19,8]],[2,1,[28,1,3],[[12,1,8]],[19,9]],[2,2,[52,1,3],[[13,1,6]],[19,10]],[2,3,[33,1,3],[[18,1,30]],[19,11]],[2,4,[55,1,3],[[18,31,50]],[19,12]],[2,5,[42,1,11],[[14,1,7]],[19,13]],[2,6,[42,12,21],[[15,1,5]],[19,14]],[3,0,[34,1,3],[[16,1,11]],[19,15]],[3,1,[60,1,3],[[17,1,15]],[19,16]],[3,2,[35,1,3],[[19,1,14]],[19,17]],[3,3,[54,1,4],[[20,1,9],[21,1,13]],[19,18]],[3,4,[7,1,4],[[22,1,31]],[19,19]],[3,5,[65,1,11],[[23,1,6]],[19,20]],[3,6,[65,12,22],[[24,1,10]],[19,21]],[4,0,[50,1,4],[[25,1,22]],[19,22]],[4,1,[38,1,4],[[26,1,12]],[19,23]],[4,2,[49,1,4],[[27,1,14]],[19,24]],[4,3,[31,1,4],[[28,1,9]],[19,25]],[4,4,[61,1,5],[[31,1,24]],[19,26]],[4,5,[9,1,12],[[29,1,11]],[19,27]],[4,6,[9,13,24],[[30,1,12]],[19,28]],[5,0,[51,1,5],[[32,1,11]],[19,29]],[5,1,[58,1,5],[[33,1,22]],[19,30]],[5,2,[24,1,5],[[34,1,22]],[19,31]],[5,3,[59,1,5],[[36,1,12]],[17,1]],[5,4,[10,1,3],[[35,1,28]],[17,2]],[5,5,[10,4,13],[[38,1,22]],[17,3]],[5,6,[10,14,22],[[39,1,13]],[17,4]],[6,0,[29,1,5],[[40,1,17]],[17,5]],[6,1,[29,6,9],[[41,1,13]],[17,6]],[6,2,[48,1,3],[[42,1,11],[43,1,5]],[17,7]],[6,3,[48,4,6],[[45,1,17]],[17,8]],[6,4,[5,1,3],[[37,1,40]],[17,9]],[6,5,[5,4,14],[[46,1,11]],[17,10]],[6,6,[5,15,24],[[47,1,9]],[17,11]],[7,0,[53,1,3],[[48,1,14]],[17,12]],[7,1,[53,4,6],[[49,1,20]],[17,13]],[7,2,[32,1,3],[[50,1,23]],[17,14]],[7,3,[32,4,5],[[51,1,19]],[17,15]],[7,4,[32,6,7],[[44,1,26]],[17,16]],[7,5,[41,1,12],[[52,1,9]],[17,17]],[7,6,[41,13,24],[[53,1,6]],[17,18]],[8,0,[47,1,3],[[54,1,7]],[17,19]],[8,1,[47,4,6],[[55,1,23]],[17,20]],[8,2,[14,1,4],[[56,1,13]],[17,21]],[8,3,[14,5,7],[[57,1,11]],[17,22]],[8,4,[14,8,10],[[68,1,35]],[17,23]],[8,5,[11,1,13],[[58,1,11]],[17,24]],[8,6,[11,14,25],[[59,1,17]],[17,25]],[9,0,[16,1,5],[[60,1,12]],[17,26]],[9,1,[16,6,10],[[61,1,8]],[17,27]],[9,2,[26,1,4],[[62,1,12]],[17,28]],[9,3,[26,5,8],[[63,1,11]],[17,29]],[9,4,[26,9,12],[[69,1,36]],[17,30]],[9,5,[2,1,14],[[64,1,10]],[17,31]],[9,6,[2,15,27],[[65,1,13]],[17,32]],[10,0,[15,1,4],[[66,1,20]],[17,33]],[10,1,[15,5,7],[[67,1,7]],[17,34]],[10,2,[15,8,10],[[70,1,5]],[17,35]],[10,3,[15,11,13],[[71,1,24]],[17,36]],[10,4,[39,1,3],[[73,1,28]],[17,37]],[10,5,[39,4,16],[[72,1,20]],[17,38]],[10,6,[39,17,28],[[74,1,23]],[17,39]],[11,0,[46,1,4],[[75,1,10]],[17,40]],[11,1,[46,5,7],[[76,1,12]],[17,41]],[11,2,[46,8,10],[[77,1,20]],[17,42]],[11,3,[46,11,13],[[78,1,39]],[20,1]],[11,4,[43,1,3],[[78,40,72]],[20,2]],[11,5,[43,4,16],[[79,1,13]],[20,3]],[11,6,[43,17,28],[[80,1,19]],[20,4]],[12,0,[57,1,4],[[81,1,16]],[20,5]],[12,1,[57,5,7],[[82,1,8]],[20,6]],[12,2,[57,8,10],[[83,1,18]],[20,7]],[12,3,[57,11,13],[[89,1,37]],[20,8]],[12,4,[12,1,3],[[89,38,52]],[20,9]],[12,5,[12,4,16],[[84,1,12]],[20,10]],[12,6,[12,17,29],[[85,1,13]],[20,11]],[13,0,[27,1,4],[[86,1,17]],[20,12]],[13,1,[27,5,8],[[87,1,7]],[21,1]],[13,2,[27,9,11],[[88,1,18]],[21,2]],[13,3,[27,12,14],[[90,1,17]],[21,3]],[13,4,[8,1,3],[[102,1,28]],[21,4]],[13,5,[8,4,17],[[91,1,16]],[21,5]],[13,6,[8,18,31],[[92,1,15]],[21,6]],[14,0,[37,1,4],[[93,1,5]],[21,7]],[14,1,[37,5,8],[[94,1,23]],[21,8]],[14,2,[37,9,11],[[95,1,11]],[19,1]],[14,3,[37,12,14],[[96,1,13]],[19,2]],[14,4,[4,1,4],[[104,1,35]],[19,3]],[14,5,[4,5,19],[[97,1,12]],[19,4]],[14,6,[4,20,34],[[98,1,9]],[19,5]],[15,0,[40,1,6],[[99,1,9]],[19,6]],[15,1,[40,7,11],[[100,1,5]],[19,7]],[15,2,[40,12,16],[[101,1,8]],[19,8]],[15,3,[3,1,3],[[103,1,22]],[19,9]],[15,4,[3,4,6],[[105,1,45]],[19,10]],[15,5,[3,7,21],[[108,1,13]],[19,11]],[15,6,[3,22,36],[[110,1,7]],[19,12]],[16,0,[45,1,6],[[111,1,10],[112,1,10]],[19,13]],[16,1,[45,7,11],[[113,1,9],[114,1,8]],[19,14]],[16,2,[45,12,16],[[115,1,18]],[19,15]],[16,3,[13,1,3],[[116,1,19],[117,1,2]],[19,16]],[16,4,[13,4,6],[[106,1,48]],[19,17]],[16,5,[13,7,21],[[120,1,7]],[19,18]],[16,6,[13,22,36],[[121,1,8]],[19,19]],[17,0,[44,1,6],[[122,1,9]],[19,20]],[17,1,[44,7,11],[[123,1,4]],[19,21]],[17,2,[44,12,16],[[124,1,8]],[19,22]],[17,3,[1,1,5],[[125,1,5]],[19,23]],[17,4,[1,6,10],[[107,1,43]],[19,24]],[17,5,[1,11,25],[[126,1,6]],[19,25]],[17,6,[1,26,40],[[127,1,5]],[19,26]],[18,0,[25,1,4],[[128,1,6]],[19,27]],[18,1,[25,5,8],[[129,1,8]],[19,28]],[18,2,[25,9,12],[[130,1,8]],[19,29]],[18,3,[25,13,15],[[131,1,3]],[19,30]],[18,4,[25,16,18],[[109,1,31]],[19,31]],[18,5,[25,19,33],[[132,1,18]],[20,1]],[18,6,[25,34,48],[[133,1,3],[134,1,3]],[20,2]],[19,0,[0,1,4],[[135,1,21]],[20,3]],[19,1,[0,5,8],[[137,1,9]],[20,4]],[19,2,[0,9,12],[[138,1,8]],[20,5]],[19,3,[0,13,16],[[139,1,24]],[20,6]],[19,4,[0,17,20],[[118,1,29]],[20,7]],[19,5,[0,21,35],[[140,1,13]],[20,8]],[19,6,[0,36,50],[[141,1,10]],[20,9]],[20,0,[23,1,5],[[142,1,7]],[20,10]],[20,1,[23,6,10],[[119,1,48]],[20,11]],[20,2,[23,11,14],[[119,49,96]],[20,12]],[20,3,[23,15,18],[[119,97,136]],[14,1]],[20,4,[23,19,22],[[119,137,176]],[14,2]],[20,5,[23,23,37],[[143,1,12]],[14,3]],[20,6,[23,38,52],[[144,1,15]],[14,4]],[21,0,[22,1,6],[[145,1,21]],[14,5]],[21,1,[22,7,12],[[146,1,10]],[14,6]],[21,2,[22,13,18],[[147,1,20]],[14,7]],[21,3,[22,19,24],[[148,1,14]],[14,8]],[21,4,[22,25,30],[[136,1,26]],[14,9]],[21,5,[22,31,48],[[149,1,9]],[14,10]],[21,6,[22,49,66],[[150,1,6]],null]];
 const planOf=(nm,main)=>({nm,d:main?PLAN0.map((d,i)=>[d[0],d[1],main[i],d[3],d[4]]):PLAN0});
 const PLANS={book:planOf('권별 집중 읽기'),
 wk:planOf('주말 중심 읽기',[[56,1,1],[62,1,1],[63,1,1],[30,1,1],[64,1,1],[36,1,2],[28,1,3],[52,1,3],[33,1,3],[55,1,3],[34,1,3],[60,1,3],[53,1,6],[47,1,6],[35,1,3],[54,1,4],[7,1,4],[50,1,4],[38,1,4],[32,1,7],[29,1,9],[0,1,5],[0,6,10],[0,11,15],[0,16,20],[0,21,25],[48,1,6],[26,1,12],[0,26,30],[0,31,35],[0,36,40],[0,41,45],[0,46,50],[42,1,10],[42,11,21],[1,1,5],[1,6,10],[1,11,15],[51,1,5],[65,1,3],[1,16,27],[1,28,40],[2,1,3],[2,4,7],[65,4,7],[65,8,11],[65,12,16],[43,1,14],[43,15,28],[44,1,4],[44,5,8],[44,9,12],[44,13,16],[2,8,10],[39,1,14],[39,15,28],[45,1,4],[45,5,7],[45,8,11],[45,12,16],[2,11,15],[27,1,14],[57,1,13],[41,1,4],[41,5,9],[41,10,14],[41,15,19],[41,20,24],[2,16,27],[37,1,14],[23,1,5],[23,6,10],[65,17,20],[3,1,5],[3,6,10],[3,11,24],[3,25,36],[40,1,3],[40,4,7],[40,8,11],[40,12,16],[4,1,5],[4,6,19],[4,20,34],[5,1,4],[5,5,9],[5,10,14],[5,15,19],[5,20,24],[6,1,9],[6,10,21],[23,11,15],[23,16,20],[58,1,5],[23,21,25],[8,1,4],[8,5,18],[8,19,31],[9,1,4],[9,5,9],[9,10,14],[9,15,19],[9,20,24],[23,26,38],[23,39,52],[59,1,5],[22,1,4],[22,5,7],[22,8,12],[61,1,5],[12,1,14],[12,15,29],[10,1,4],[10,5,8],[10,9,13],[10,14,17],[10,18,22],[22,13,25],[22,26,39],[24,1,5],[25,1,3],[25,4,7],[25,8,11],[31,1,4],[22,40,53],[22,54,66],[11,1,5],[11,6,10],[11,11,15],[11,16,20],[11,21,25],[25,12,25],[25,26,39],[49,1,4],[25,40,43],[25,44,48],[13,1,4],[13,5,9],[13,10,23],[13,24,36],[65,21,22],[16,1,5],[16,6,10],[14,1,5],[14,6,10],[15,1,13],[46,1,13]]),
 mt:planOf('월화 중심 읽기',[[56,1,1],[62,1,1],[63,1,1],[30,1,1],[64,1,1],[36,1,2],[28,1,3],[53,1,6],[47,1,6],[52,1,3],[33,1,3],[55,1,3],[34,1,3],[60,1,3],[32,1,7],[29,1,9],[35,1,3],[54,1,4],[7,1,4],[50,1,4],[38,1,4],[42,1,10],[42,11,21],[0,1,5],[0,6,10],[0,11,15],[0,16,20],[0,21,25],[26,1,12],[46,1,13],[0,26,30],[0,31,35],[0,36,40],[0,41,45],[0,46,50],[1,1,12],[1,13,25],[1,26,30],[1,31,35],[1,36,40],[65,1,3],[51,1,5],[43,1,14],[43,15,28],[2,1,3],[2,4,7],[65,4,7],[65,8,11],[65,12,16],[39,1,14],[39,15,28],[44,1,4],[44,5,8],[44,9,12],[44,13,16],[2,8,10],[57,1,13],[37,1,14],[45,1,4],[45,5,7],[45,8,11],[45,12,16],[2,11,15],[2,16,27],[27,1,14],[41,1,4],[41,5,9],[41,10,14],[41,15,19],[41,20,24],[3,1,12],[3,13,26],[3,27,31],[3,32,36],[23,1,5],[23,6,10],[65,17,20],[4,1,14],[4,15,29],[4,30,34],[40,1,3],[40,4,7],[40,8,11],[40,12,16],[5,1,12],[5,13,24],[6,1,5],[6,6,9],[6,10,12],[6,13,16],[6,17,21],[8,1,12],[8,13,26],[8,27,31],[23,11,15],[23,16,20],[58,1,5],[23,21,25],[23,26,38],[23,39,52],[9,1,4],[9,5,9],[9,10,14],[9,15,19],[9,20,24],[12,1,14],[12,15,29],[22,1,4],[22,5,7],[22,8,12],[59,1,5],[61,1,5],[22,13,25],[22,26,39],[10,1,4],[10,5,8],[10,9,13],[10,14,17],[10,18,22],[22,40,53],[22,54,66],[24,1,5],[25,1,3],[25,4,7],[25,8,11],[31,1,4],[25,12,25],[25,26,39],[11,1,5],[11,6,10],[11,11,15],[11,16,20],[11,21,25],[13,1,14],[13,15,28],[13,29,32],[13,33,36],[25,40,43],[25,44,48],[49,1,4],[14,1,10],[15,1,13],[16,1,5],[16,6,10],[48,1,3],[48,4,6],[65,21,22]]),
-eq:planOf('매일 균등 읽기',[[56,1,1],[62,1,1],[63,1,1],[30,1,1],[64,1,1],[36,1,2],[28,1,3],[52,1,3],[33,1,3],[53,1,6],[55,1,3],[34,1,3],[47,1,6],[60,1,3],[35,1,3],[54,1,4],[32,1,7],[7,1,4],[50,1,4],[29,1,9],[38,1,4],[0,1,5],[0,6,11],[0,12,17],[0,18,24],[42,1,6],[42,7,12],[42,13,21],[48,1,6],[51,1,5],[26,1,6],[26,7,12],[0,25,33],[0,34,41],[0,42,50],[49,1,4],[65,1,3],[1,1,6],[1,7,15],[1,16,24],[1,25,31],[1,32,40],[2,1,7],[43,1,7],[43,8,12],[43,13,20],[43,21,28],[65,4,11],[65,12,16],[2,8,15],[39,1,7],[39,8,13],[39,14,20],[39,21,28],[44,1,8],[44,9,16],[2,16,22],[45,1,7],[45,8,16],[57,1,7],[57,8,13],[37,1,8],[37,9,14],[2,23,27],[27,1,7],[27,8,14],[41,1,6],[41,7,12],[41,13,18],[41,19,24],[59,1,5],[61,1,5],[3,1,6],[3,7,14],[3,15,21],[3,22,27],[3,28,36],[40,1,5],[40,6,10],[40,11,16],[23,1,6],[23,7,13],[23,14,20],[23,21,25],[58,1,5],[31,1,4],[4,1,4],[4,5,11],[4,12,18],[4,19,26],[4,27,34],[5,1,8],[5,9,14],[5,15,24],[23,26,33],[23,34,39],[23,40,45],[23,46,52],[6,1,5],[6,6,12],[6,13,21],[46,1,7],[46,8,13],[22,1,6],[22,7,12],[8,1,7],[8,8,15],[8,16,23],[8,24,31],[22,13,23],[22,24,31],[22,32,39],[9,1,5],[9,6,12],[9,13,20],[9,21,24],[22,40,48],[22,49,57],[22,58,66],[10,1,4],[10,5,11],[10,12,16],[10,17,22],[25,1,7],[25,8,11],[25,12,19],[11,1,8],[11,9,17],[11,18,25],[25,20,24],[25,25,32],[25,33,39],[25,40,48],[12,1,9],[12,10,20],[12,21,29],[13,1,9],[13,10,20],[13,21,28],[13,29,36],[24,1,5],[14,1,6],[14,7,10],[16,1,10],[15,1,7],[15,8,13],[65,17,22]])};
+eq:planOf('매일 균등 읽기',[[56,1,1],[62,1,1],[63,1,1],[30,1,1],[64,1,1],[36,1,2],[28,1,3],[52,1,3],[33,1,3],[53,1,6],[55,1,3],[34,1,3],[47,1,6],[60,1,3],[35,1,3],[54,1,4],[32,1,7],[7,1,4],[50,1,4],[29,1,9],[38,1,4],[0,1,5],[0,6,11],[0,12,17],[0,18,24],[42,1,6],[42,7,12],[42,13,21],[48,1,6],[51,1,5],[26,1,6],[26,7,12],[0,25,33],[0,34,41],[0,42,50],[49,1,4],[65,1,3],[1,1,6],[1,7,15],[1,16,24],[1,25,31],[1,32,40],[2,1,7],[43,1,7],[43,8,12],[43,13,20],[43,21,28],[65,4,11],[65,12,16],[2,8,15],[39,1,7],[39,8,13],[39,14,20],[39,21,28],[44,1,8],[44,9,16],[2,16,22],[45,1,7],[45,8,16],[57,1,7],[57,8,13],[37,1,8],[37,9,14],[2,23,27],[27,1,7],[27,8,14],[41,1,6],[41,7,12],[41,13,18],[41,19,24],[59,1,5],[61,1,5],[3,1,6],[3,7,14],[3,15,21],[3,22,27],[3,28,36],[40,1,5],[40,6,10],[40,11,16],[23,1,6],[23,7,13],[23,14,20],[23,21,25],[58,1,5],[31,1,4],[4,1,4],[4,5,11],[4,12,18],[4,19,26],[4,27,34],[5,1,8],[5,9,14],[5,15,24],[23,26,33],[23,34,39],[23,40,45],[23,46,52],[6,1,5],[6,6,12],[6,13,21],[46,1,7],[46,8,13],[22,1,6],[22,7,12],[8,1,7],[8,8,15],[8,16,23],[8,24,31],[22,13,23],[22,24,31],[22,32,39],[9,1,5],[9,6,12],[9,13,20],[9,21,24],[22,40,48],[22,49,57],[22,58,66],[10,1,4],[10,5,11],[10,12,16],[10,17,22],[25,1,7],[25,8,11],[25,12,19],[11,1,8],[11,9,17],[11,18,25],[25,20,24],[25,25,32],[25,33,39],[25,40,48],[12,1,9],[12,10,20],[12,21,29],[13,1,9],[13,10,20],[13,21,28],[13,29,36],[24,1,5],[14,1,6],[14,7,10],[16,1,10],[15,1,7],[15,8,13],[65,17,22]]),
+kd:planOf('어린이용 읽기',[[56,1,1],[62,1,1],[63,1,1],[30,1,1],[64,1,1],[36,1,2],[28,2,2],[52,2,3],[33,1,2],[55,2,3],[34,2,3],[60,1,1],[53,3,4],[47,5,6],[35,3,3],[54,3,4],[7,1,2],[50,3,4],[38,3,4],[32,4,5],[29,7,8],[0,1,2],[0,7,8],[0,12,13],[0,18,18],[0,21,22],[48,5,6],[26,6,6],[0,27,28],[0,32,33],[0,37,37],[0,44,45],[0,50,50],[42,9,9],[42,20,21],[1,3,4],[1,7,8],[1,14,15],[51,4,5],[65,1,1],[1,19,20],[1,39,40],[2,1,2],[2,4,4],[65,4,5],[65,8,9],[65,12,13],[43,1,2],[43,27,28],[44,3,4],[44,8,8],[44,12,12],[44,14,15],[2,8,9],[39,1,2],[39,27,28],[45,3,4],[45,7,7],[45,8,9],[45,12,13],[2,11,11],[27,11,11],[57,11,12],[41,2,2],[41,7,7],[41,10,10],[41,15,15],[41,24,24],[2,19,19],[37,7,8],[23,1,1],[23,7,7],[65,19,20],[3,2,2],[3,9,9],[3,13,14],[3,27,27],[40,1,2],[40,4,5],[40,10,10],[40,15,16],[4,5,5],[4,6,6],[4,33,34],[5,3,4],[5,5,6],[5,10,10],[5,18,18],[5,23,24],[6,7,7],[6,16,16],[23,13,13],[23,18,19],[58,1,2],[23,24,25],[8,3,3],[8,17,17],[8,20,20],[9,1,1],[9,5,6],[9,12,12],[9,18,18],[9,24,24],[23,36,36],[23,39,40],[59,1,2],[22,1,1],[22,6,7],[22,11,12],[61,4,4],[12,13,14],[12,15,16],[10,3,4],[10,5,6],[10,12,12],[10,17,17],[10,18,18],[22,24,25],[22,36,37],[24,3,3],[25,2,3],[25,4,4],[25,10,11],[31,1,4],[22,40,40],[22,54,55],[11,5,5],[11,6,7],[11,11,12],[11,20,20],[11,24,25],[25,17,17],[25,37,37],[49,1,2],[25,43,43],[25,47,47],[13,1,2],[13,5,5],[13,20,20],[13,30,30],[65,21,22],[16,4,5],[16,6,7],[14,3,4],[14,6,6],[15,1,2],[46,4,5]])};
 const planId=X=>X&&PLANS[X.plan]?X.plan:'book';
+/* 어린이용 읽기(kd)는 장을 골라 읽는다. 그 표에 있는 장을 다 읽으면 한 권을 마친 것으로 보고 스티커와 벽돌을 준다.
+   그렇게 마친 책은 S.kb에 적어, 어른 표로 옮길 때 건너뛴 장까지 읽은 것으로 치지 않는다 */
+let KDN=null;const kidNeed=b=>{if(!KDN){KDN=NB.map(()=>new Set());PLANS.kd.d.forEach(([,,m,ps,x])=>{for(let c=m[1];c<=m[2];c++)KDN[m[0]].add(c);ps.forEach(p=>KDN[18].add(p[0]));if(x)KDN[x[0]].add(x[1])})}return KDN[b]};
+const bookFull=(b,a,id=planId(S))=>a.length>=BIBLE[b].length||(id==='kd'&&[...kidNeed(b)].every(c=>a.includes(c)));
+const bookPart=(b,X=S)=>{if(X.bd.includes(b))return 1;const a=X.cd[b]||[];if(planId(X)!=='kd')return Math.min(1,a.length/BIBLE[b].length);const n=[...kidNeed(b)];return n.filter(c=>a.includes(c)).length/n.length};
+/* 전체 가운데 읽은 몫(%). 어린이용은 어린이가 읽을 장만 센다 */
+const readPct=(X=S,n)=>{if(planId(X)!=='kd')return (n??Object.values(X.cd||{}).reduce((a,x)=>a+x.length,0))/1189*100;let g=0,t=0;NB.forEach((_,b)=>kidNeed(b).forEach(c=>{t++;if((X.cd?.[b]||[]).includes(c))g++}));return g/t*100};
 let PLAN=PLAN0; /* 지금 기록(S.plan)의 읽기표. useUnit이 맞춘다 */
 const DOW='월화수목금토일';
 let U=null,V=[];
@@ -1578,7 +1586,7 @@ function movePlan(X,to){
  const from=planId(X),A=PLANS[from].d,B=PLANS[to].d,before=daysRead(X);X.plan=to;if(A===B)return X;
  const dd=new Set(X.dd||[]),pos=X.pos||{},xm=X.xm||{},rt=X.rt||{},cd=X.cd||(X.cd={}),bd=X.bd||(X.bd=[]),got={},rest={};
  const add=(b,c,v)=>{const k=b+'_'+c;if(got[k]!==true)(got[k]||(got[k]=new Set())).add(v)},has=(b,c,v)=>{const g=got[b+'_'+c];return g===true||!!g&&g.has(v)};
- bd.forEach(b=>BIBLE[b].forEach((_,c)=>{got[b+'_'+(c+1)]=true}));for(const b in cd)cd[b].forEach(c=>{got[b+'_'+c]=true});
+ const kb=new Set(X.kb||[]);bd.forEach(b=>{if(!kb.has(b))BIBLE[b].forEach((_,c)=>{got[b+'_'+(c+1)]=true})});for(const b in cd)cd[b].forEach(c=>{got[b+'_'+c]=true});
  const read=(key)=>{const p=pos[key]||0,x=new Set(xm[key]||[]);return j=>j<=p||x.has(j)};
  A.forEach(([,,m],i)=>{const k='d'+i,all=dd.has(i);if(!all&&!pos[k]&&!(xm[k]||[]).length)return;const ok=read(k);let j=0;
   for(let c=m[1];c<=m[2];c++)for(let v=1;v<=clen(m[0],c);v++){j++;if(all||ok(j))add(m[0],c,v)}
@@ -1590,7 +1598,7 @@ function movePlan(X,to){
   const total=unitOf(k,B).segs.reduce((a,s)=>a+s[3]-s[2]+1,0)-f.length;for(let v=1;v<=total;v++)f.push(!!rest[i]&&rest[i](v));
   let p=0;while(f[p])p++;if(p)np[k]=p;had[i]=f.filter(Boolean).length;
   if(p===f.length){nd.push(i);const a=cd[m[0]]||(cd[m[0]]=[]);for(let c=m[1];c<=m[2];c++)if(!a.includes(c))a.push(c);
-   if(a.length>=BIBLE[m[0]].length&&!bd.includes(m[0])){bd.push(m[0]);(X.bat||(X.bat={}))[m[0]]=ymd(new Date());X.fresh=(Array.isArray(X.fresh)?X.fresh:[]).concat(m[0])}return}
+   if(bookFull(m[0],a,to)&&!bd.includes(m[0])){bd.push(m[0]);if(a.length<BIBLE[m[0]].length)X.kb=[...(X.kb||[]),m[0]];(X.bat||(X.bat={}))[m[0]]=ymd(new Date());X.fresh=(Array.isArray(X.fresh)?X.fresh:[]).concat(m[0])}return}
   const xs=[];f.forEach((ok,j)=>{if(ok&&j>=p)xs.push(j+1)});if(xs.length)nx[k]=xs;
   const o=Object.assign({},rt[k]);delete o[0];if(seen)o[0]=Math.round(Math.min(1200,len/20)*seen/len);if(Object.keys(o).length)nr[k]=o}); /* 이미 읽은 절만큼은 읽은 시간으로 친다(RTS) */
  const ci=X.startMon?Math.max(0,Math.round((d0(new Date(NOWD().getTime()+2*3600e3))-monOf(new Date(X.startMon+'T00:00:00')))/SD)):Math.max(-1,...dd)+1;
@@ -1600,7 +1608,7 @@ function movePlan(X,to){
  if(!X.unit||X.unit[0]==='d'){const n=B.findIndex((_,i)=>!done.has(i)&&gap[i]==null);X.unit='d'+(n<0?0:n)}
  delete X.pfx;return X}
 /* 새 읽기표에서 마친 날은 그날 본문의 장이 모두 읽은 장(S.cd)에 있어야 한다. 옛 앱이 켜져 있던 기기의 일차가 섞이면 걸러 낸다 */
-function fixDays(X){const id=planId(X);if(id==='book')return;X.dd=[...new Set(X.dd)].filter(i=>{const m=PLANS[id].d[i]?.[2];if(!m)return false;if(X.bd.includes(m[0]))return true;const a=X.cd[m[0]]||[];for(let c=m[1];c<=m[2];c++)if(!a.includes(c))return false;return true})}
+function fixDays(X){const id=planId(X);if(id==='book')return;X.dd=[...new Set(X.dd)].filter(i=>{const m=PLANS[id].d[i]?.[2];if(!m)return false;if(X.bd.includes(m[0])&&!(X.kb||[]).includes(m[0]))return true;const a=X.cd[m[0]]||[];for(let c=m[1];c<=m[2];c++)if(!a.includes(c))return false;return true})}
 /* 본문은 다 읽고 시편이나 지혜서가 남은 날 */
 const halfDay=i=>{if(dayDone(i))return false;const m=PLAN[i][2];let n=0;for(let c=m[1];c<=m[2];c++)n+=clen(m[0],c);return (S.pos['d'+i]||0)>=n};
 /* 필기가 남아 있는 지난 읽기표의 날 */
@@ -1649,10 +1657,10 @@ renderStickers(pop);
 }
 const CN=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
 function renderWall(){const per=6.5,nm=n=>n.length>=6?n.slice(0,-2)+'<br>'+n.slice(-2):n.length===5?n.slice(0,-2)+'<br class="b5">'+n.slice(-2):n;
-const bk=i=>{const r=(S.cd[i]||[]).length,d=S.bd.includes(i);return `<div class="bk${i>38?' nt':''}${d?' done':''}"${d?` role="button" tabindex="0" data-ib="${i}" aria-label="${NB[i]} 그림책 열기"`:''} title="${NB[i]} ${r}/${CN[i]}장"><i style="width:${d?100:r/CN[i]*100}%"></i><span${NB[i].length>=6?' class="l"':''}>${nm(NB[i])}</span></div>`};
+const kid=planId(S)==='kd',bk=i=>{const r=(S.cd[i]||[]).length,d=S.bd.includes(i);return `<div class="bk${i>38?' nt':''}${d?' done':''}"${d?` role="button" tabindex="0" data-ib="${i}" aria-label="${NB[i]} 그림책 열기"`:''} title="${NB[i]} ${kid?r:`${r}/${CN[i]}`}장"><i style="width:${bookPart(i)*100}%"></i><span${NB[i].length>=6?' class="l"':''}>${nm(NB[i])}</span></div>`};
 let h='';for(let k=0;k<11;k++){if(k%2)h+='<div class="bh"></div>';for(let j=k*6;j<k*6+6;j++)h+=bk(j);if(!(k%2))h+='<div class="bh"></div>'}
 const dn=(f,t)=>S.bd.filter(i=>i>=f&&i<t).length;
-const wp=S.bd.length+NB.reduce((a,_,i)=>a+(S.bd.includes(i)?0:Math.min(1,(S.cd[i]||[]).length/CN[i])),0),wv=Math.floor(wp*10)/10;
+const wp=NB.reduce((a,_,i)=>a+bookPart(i),0),wv=Math.floor(wp*10)/10;
 $('#wallBody').innerHTML=`<div class="wtop"><div class="dbox wdn"><svg class="dn" viewBox="0 0 36 36" aria-hidden="true"><circle class="dt" cx="18" cy="18" r="15.915"/><circle class="dv" cx="18" cy="18" r="15.915" stroke-dasharray="${(wp/66*100).toFixed(2)} 100"/></svg><b>${wv.toFixed(1)}<small>/ 66권</small></b></div><div class="gwl"><span><i style="background:#2f7d4a"></i>구약 ${dn(0,39)} / 39</span><span><i style="background:#b4762a"></i>신약 ${dn(39,66)} / 27</span></div></div><div class="bw" style="grid-template-columns:repeat(13,1fr)">${h}</div>`;
 $('#wallMeta').textContent=S.bd.length?`다 읽은 책 ${S.bd.length} / 66권 · 칠해진 벽돌이 다 읽은 책입니다.`:'다 읽은 책은 벽돌이 칠해지고, 읽는 중인 책은 읽은 장만큼 옅게 차오릅니다.'}
 let VD=null,RET=null;
@@ -1677,7 +1685,7 @@ const n=ckN(),fin=U.n!=null?dayDone(U.n):S.last===V.length;
 $('#tname').innerHTML=`${esc(U.title)} <small>${esc(U.sub)}</small><span class="tp">${U.parts.map(esc).join('<i>·</i>')}</span>`;$('#tstats').innerHTML=U.n!=null?statsHTML(wkDone(U.n),7,n,V.length):statsHTML(wkDone(nextDay()),7,n,V.length).replace('오늘의 전체 절수','이 장의 절수');
 $('#plan').innerHTML=`<button data-pick>읽기표 · 성경 목록</button>`+(U.n==null?`<button class="on" data-today>읽기표로 돌아가기 · ${nextDay()+1}일차</button>`:'');
 const pc=V.length?n/V.length*100:0;$('#pdn').setAttribute('stroke-dasharray',`${pc.toFixed(2)} 100`);$('#ppct').textContent=Math.round(pc)+'%';
-const ch=Object.values(S.cd).reduce((a,x)=>a+x.length,0),ap=ch/1189*100;$('#adn').setAttribute('stroke-dasharray',`${ap.toFixed(2)} 100`);$('#apct').textContent=ap.toFixed(1)+'%';$('#ameta').innerHTML=`성경 전체 1,189장 중 <b class="chglow">${ch}장</b><br>읽은 날 ${daysRead()} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
+const ch=Object.values(S.cd).reduce((a,x)=>a+x.length,0),ap=readPct();$('#adn').setAttribute('stroke-dasharray',`${ap.toFixed(2)} 100`);$('#apct').textContent=ap.toFixed(1)+'%';$('#ameta').innerHTML=`${planId(S)==='kd'?'읽은 장':'성경 전체 1,189장 중'} <b class="chglow">${ch}장</b><br>읽은 날 ${daysRead()} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
 $('#ptext').textContent=fin&&n===V.length?'읽기 완료':'';
 const go=$('#go');go.disabled=!S.resolved;
 go.textContent=!S.resolved?'결심 후 시작':fin&&n===V.length?'다시 펼쳐 보기':n?'이어 읽기':'읽기 시작';
@@ -1915,7 +1923,7 @@ function rtBlock(pp){const l=rtLeft(pp);if(!l)return false;warn(`${esc(shortRef(
 function willDone(fn){const ps=[...new Set(V.map(x=>x.part))];for(const q of ps){const now=V.every((x,i)=>x.part!==q||isCk(i+1));if(now)continue;if(V.every((x,i)=>x.part!==q||isCk(i+1)||fn(i+1))&&rtBlock(q))return true}return false}
 function curPart(){const p=pages[cur];if(!p||!p.v.length)return null;return V[p.v[0]-1]?.part??null}
 function hgPaint(){const h=$('#hg');if(!h)return;const pp=curPart();const l=pp==null?0:rtLeft(pp);if(!l){h.hidden=true;return}h.hidden=false;h.textContent=`⏳ ${l>=60?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):l+'초'}`}
-setInterval(()=>{if(!$('#reader').classList.contains('on')||document.hidden||!V.length)return;const pp=curPart();if(pp==null)return;if(!rtFree(pp)){S.rt=S.rt||{};const o=S.rt[U.key]||(S.rt[U.key]={});o[pp]=(o[pp]||0)+1;if(o[pp]%10===0)saveNow()}hgPaint()},1000);
+setInterval(()=>{if(!$('#reader').classList.contains('on')||document.hidden||!V.length||document.querySelector('#kst.on'))return;const pp=curPart();if(pp==null)return;if(!rtFree(pp)){S.rt=S.rt||{};const o=S.rt[U.key]||(S.rt[U.key]={});o[pp]=(o[pp]||0)+1;if(o[pp]%10===0)saveNow()}hgPaint()},1000);
 function paintGold(){const g=new Set(S.gold||[]);$$('#book .v').forEach(d=>d.classList.toggle('gold',g.has(vkey(+d.dataset.v))))}
 function toggleGold(i,el){S.gold=S.gold||[];const k=vkey(i),it=V[i-1],ref=`${NB[it.b]} ${it.c}:${it.v}`;
 if(S.gold.includes(k)){S.gold=S.gold.filter(x=>x!==k);const keep=new Set();Object.values(S.strokes).forEach(a=>(a||[]).forEach(s=>(s.vk||[]).forEach(x=>keep.add(x))));if(!keep.has(k))S.my=S.my.filter(x=>x!==k);toast(`황금 상자를 풀었어요 · ${ref}`)}
@@ -1934,12 +1942,12 @@ if(n>S.last&&XK().includes(n))S.xm[U.key]=XK().filter(v=>v!==n);else{S.last=n<=S
 if(S.last===V.length)finishUnit()});
 function finishUnit(){const fr=[],pb={};U.segs.forEach(([b,,,,pt])=>{if(!pt&&!(b in pb))pb[b]=(S.cd[b]||[]).length});
 U.segs.forEach(([b,c,f,t])=>{if(t!==clen(b,c))return;const a=S.cd[b]||(S.cd[b]=[]);if(!a.includes(c))a.push(c);
-if(a.length>=BIBLE[b].length&&!S.bd.includes(b)){S.bd.push(b);(S.bat||(S.bat={}))[b]=ymd(new Date());fr.push(b)}});
+if(a.length>=BIBLE[b].length&&S.kb)S.kb=S.kb.filter(x=>x!==b);if(bookFull(b,a)&&!S.bd.includes(b)){S.bd.push(b);if(a.length<BIBLE[b].length)S.kb=[...(S.kb||[]),b];(S.bat||(S.bat={}))[b]=ymd(new Date());fr.push(b)}});
 const first=U.n!=null&&!dayDone(U.n);if(U.n!=null&&first){S.dd.push(U.n);const dt=S.dt||(S.dt={}),rk=rdKey();dt[rk]=(dt[rk]||[]).concat(U.n);Object.keys(dt).sort().slice(0,-10).forEach(k=>delete dt[k])}if(S.rt)delete S.rt[U.key];
 if(fr.length)S.fresh=(Array.isArray(S.fresh)?S.fresh:[]).concat(fr);if(first){const px=Object.keys(pb).map(Number).filter(b=>!S.bd.includes(b)&&(S.cd[b]||[]).length>pb[b]).map(b=>[b,pb[b],(S.cd[b]||[]).length]);if(px.length)S.pfx=px}save();
 if(!first&&!fr.length&&U.n!=null)return;
 let txt=U.n!=null?`${U.n+1}일차 분량을 다 읽었어요.<br>${U.parts.map(esc).join(' · ')}`:`${esc(U.title)}을(를) 다 읽었어요.`;
-if(fr.length)txt+=`<br><b>${fr.map(b=>esc(NB[b])).join(', ')}</b>을(를) 모두 읽었습니다. 동산에 ${fr.map(b=>esc(BOOKS[b][1])).join(', ')} 스티커가 붙습니다.`;
+if(fr.length)txt+=`<br><b>${fr.map(b=>esc(NB[b])).join(', ')}</b>을(를) ${planId(S)==='kd'?'마쳤습니다':'모두 읽었습니다'}. 동산에 ${fr.map(b=>esc(BOOKS[b][1])).join(', ')} 스티커가 붙습니다.`;
 $('#doneTxt').innerHTML=txt;
 const nx=U.n!=null?(dayDone(nextDay())?null:`d${nextDay()}`):(!U.old&&U.c<BIBLE[U.b].length?`c${U.b}_${U.c+1}`:null);
 $('#nextCh').style.display=nx?'':'none';$('#nextCh').dataset.k=nx||'';$('#nextCh').textContent=U.n!=null?`이어서 ${nextDay()+1}일차 읽기`:`이어서 ${U.c+1}${unit(U.b)} 읽기`;
@@ -2059,7 +2067,7 @@ sec.addEventListener('pointercancel',()=>sx=null);
 $('#plan').addEventListener('click',e=>{if(e.target.closest('[data-vtoday]')){const k=VD;VD=null;renderHome();sec.classList.remove('slideL','slideR');void sec.offsetWidth;sec.classList.add(k<(U.n??nextDay())?'slideL':'slideR')}})}
 $('#plan').addEventListener('click',e=>{if(e.target.closest('[data-pick]'))openPick();const go=k=>{save();useUnit(k);save();renderHome()};if(e.target.closest('[data-nextday]'))go('d'+(U.n+1));if(e.target.closest('[data-today]'))go('d'+nextDay())});
 let pkB=null,pkT='plan';
-function openCh(){const o=new Set(),nd=nextDay(),lim=Math.min(calIdx(),PLAN.length-1);for(let i=0;i<=lim;i++)unitOf('d'+i).segs.forEach(([b,c])=>o.add(b+'_'+c));for(const b in S.cd)(S.cd[b]||[]).forEach(c=>o.add(b+'_'+c));return o}
+function openCh(){const o=new Set(),nd=nextDay(),lim=Math.min(calIdx(),PLAN.length-1);for(let i=0;i<=lim;i++)unitOf('d'+i).segs.forEach(([b,c])=>o.add(b+'_'+c));if(planId(S)==='kd')for(let i=0;i<=lim;i++){const m=PLANS.wk.d[i][2];for(let c=m[1];c<=m[2];c++)o.add(m[0]+'_'+c)} /* 건너뛴 장도 읽고 싶으면 읽게 */for(const b in S.cd)(S.cd[b]||[]).forEach(c=>o.add(b+'_'+c));return o}
 function openPick(b,t){const OI=oldInk();if(t)pkT=t;if(pkT==='old'&&!OI.length)pkT='plan';pkB=b??null;const el=$('#pbody'),cdn=i=>(S.cd[i]||[]).length,OC=openCh(),ND=nextDay(),bOpen=i=>BIBLE[i].some((_,k)=>OC.has(i+'_'+(k+1)));
 const tabs=`<div class="seg pkt"><button data-tab="plan" class="${pkT==='plan'?'on':''}">읽기표</button><button data-tab="bible" class="${pkT==='bible'?'on':''}">성경 목록</button>${OI.length?`<button data-tab="old" class="${pkT==='old'?'on':''}">지난 필기</button>`:''}</div>`;
 if(pkT==='plan'){$('#ptitle').textContent=S.plan?PLANS[planId(S)].nm:'성경 1년 1독 읽기표';let h='',w=0;
@@ -2067,7 +2075,7 @@ PLAN.forEach(([wk,dw,m],i)=>{if(wk!==w){if(w)h+='</div>';w=wk;h+=`<h3 class="pkh
 h+=dayLock(i)?`<button class="lk${halfDay(i)?' hf':''}" data-lk><small>${DOW[dw]} · ${i+1}일차</small>${halfDay(i)?'✓':'🔒'} ${NB[m[0]]} ${range(m[1],m[2])}</button>`:`<button data-day="${i}" class="${U.key==='d'+i?'cur':''}${dayDone(i)?' done':halfDay(i)?' hf':''}"><small>${DOW[dw]} · ${i+1}일차</small>${dayDone(i)||halfDay(i)?'✓ ':''}${NB[m[0]]} ${range(m[1],m[2])}</button>`});
 el.innerHTML=tabs+h+'</div>';setTimeout(()=>{const c=el.querySelector('.cur');if(c)c.scrollIntoView({block:'center'})},30)}
 else if(pkT==='old'){$('#ptitle').textContent='지난 읽기표의 필기';el.innerHTML=tabs+`<p class="mute" style="margin:8px 0 0;font-size:14px">읽기표를 바꾸기 전에 쓴 필기입니다. 날을 누르면 그날의 말씀과 함께 펼쳐집니다.</p>`+OI.map(([id,ds])=>`<h3 class="pkh">${PLANS[id].nm}</h3><div class="pkg wk">${ds.map(i=>{const m=PLANS[id].d[i][2];return `<button data-oldday="${id}_${i}" class="done"><small>${i+1}일차</small>${NB[m[0]]} ${range(m[1],m[2])}</button>`}).join('')}</div>`).join('')}
-else if(pkB==null){const sec=(t,a,z)=>`<h3 class="pkh">${t}</h3><div class="pkg">`+NB.slice(a,z).map((n,k)=>{const i=a+k,dn=S.bd.includes(i);if(!BIBLE[i].length)return `<button disabled style="opacity:.35">${n}</button>`;if(!dn&&!bOpen(i))return `<button class="lk" data-lk>🔒 ${n}</button>`;return `<button data-bk="${i}" class="${dn?'done':''}">${dn?'✓ ':''}${n}${cdn(i)&&!dn?`<small>${cdn(i)}/${BIBLE[i].length}</small>`:''}</button>`}).join('')+'</div>';
+else if(pkB==null){const sec=(t,a,z)=>`<h3 class="pkh">${t}</h3><div class="pkg">`+NB.slice(a,z).map((n,k)=>{const i=a+k,dn=S.bd.includes(i);if(!BIBLE[i].length)return `<button disabled style="opacity:.35">${n}</button>`;if(!dn&&!bOpen(i))return `<button class="lk" data-lk>🔒 ${n}</button>`;return `<button data-bk="${i}" class="${dn?'done':''}">${dn?'✓ ':''}${n}${cdn(i)&&!dn?`<small>${cdn(i)}/${planId(S)==='kd'?kidNeed(i).size:BIBLE[i].length}</small>`:''}</button>`}).join('')+'</div>';
 $('#ptitle').textContent='성경 목록';el.innerHTML=tabs+sec('구약',0,39)+sec('신약',39,66)}
 else{const a=S.cd[pkB]||[];$('#ptitle').textContent=NB[pkB];el.innerHTML=tabs+`<button class="btn ghost mini" data-back>← 성경 목록</button><p class="mute" style="margin:8px 0 0;font-size:13px">여기서 고른 장은 읽기표와 따로 읽는 자유 읽기입니다. 🔒 장은 읽기표의 날짜에 맞춰 열립니다.</p><div class="pkg ch">`+BIBLE[pkB].map((_,k)=>!OC.has(pkB+'_'+(k+1))?`<button class="lk" data-lk>🔒${k+1}</button>`:`<button data-ch="${k+1}" class="${U.key===`c${pkB}_${k+1}`?'cur':''}${a.includes(k+1)?' done':''}">${k+1}</button>`).join('')+'</div>'}
 $('#pmodal').classList.add('on')}
@@ -2453,16 +2461,17 @@ setInterval(() => {
   if (!e || document.hidden) return;
   if (NOWD() >= +e.dataset.t) { paintDay(); fitDay(); paintWeek(); } else e.textContent = leftTxt(+e.dataset.t);
 }, 1000);
+function isKid() { return planId(S) === 'kd'; } /* 어린이용 읽기 */
 function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 전날 밤 10시에 열리는 날 */
   const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : other ? '미리 읽기' : got ? '이어서 읽기' : '읽기 시작';
-  const ch = chapters(), pc = (ch / 1189) * 100;
+  const ch = chapters(), kid = isKid(), pc = kid ? readPct() : (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(u.sub)}</span><h2>${esc(u.title)}</h2></div>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${wait ? `aria-label="${whenTxt(wait.until)}에 열립니다"` : ''} ${lock ? 'disabled' : ''}>${go}</button></div>
-    <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
-    <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
+    <div class="pg"><div class="ps">${kid && u.n != null ? `<button data-kst="${u.n}" class="kst" ${lock || wait ? 'disabled' : ''}><i></i><b>이어 주는 이야기</b><em>먼저 읽기</em></button>` : ''}${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
+    <button id="uring" aria-label="${kid ? `어린이용 읽기 ${pc.toFixed(1)}%` : `성경 전체 1,189장 중 ${ch}장`} 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>${kid ? '어린이용' : '성경 전체'}</small><b>${pc.toFixed(1)}%</b></span></button></div>
     ${lock ? `<div class="veil0"></div>` : ''}
     ${[[-1, '이전 날', '15 4 7 12 15 20'], [1, '다음 날', '9 4 17 12 9 20']].map(([k, n, d]) => `<button class="mv${k}" data-mv="${k}" aria-label="${n}" ${PLAN[(VD ?? today()) + k] ? '' : 'hidden'}>${ic(`<polyline points="${d}"/>`)}</button>`).join('')}
     ${!other && U.n == null ? '<button id="uback" data-plan-day>읽기표로 돌아가기</button>' : ''}`;
@@ -2483,7 +2492,7 @@ function paintLines() {
   $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
   const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
   if (ring) $('#wring').replaceChildren(ring);
-  $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b> / 1,189장<br>읽은 날 ${daysRead()} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
+  $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b>${isKid() ? '장' : ' / 1,189장'}<br>읽은 날 ${daysRead()} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
   const fr = $$('#famList .fr'), f = $('#ufam');
   f.hidden = !fr.length;
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
@@ -2692,8 +2701,8 @@ const wallUrl = () => `wall3/wall.js?v=${W3V}`;
 function wallLoad() {
   if (!w3p) w3p = new Promise((ok, no) => {
     window.edenWallCfg = { root: w3, base: new URL('wall3/', location.href).href, v: W3V, vol: () => (S.sound ? VOL() : 0), hold: () => edenCover(), tap: () => { try { localStorage.setItem('eden-w3tip', 1); } catch (e) {} w3.querySelector('.w3-tip').hidden = true; },
-      order: () => S.bd, note: (i) => `읽은 장 ${(S.cd[i] || []).length} / ${CN[i]}`,
-      frac: (i) => (S.bd.includes(i) ? 1 : Math.min(0.99, ((S.cd[i] || []).length + (S.rb === i ? 0.1 : 0)) / CN[i])) };
+      order: () => S.bd, note: (i) => `읽은 장 ${(S.cd[i] || []).length}${isKid() ? '' : ` / ${CN[i]}`}`,
+      frac: (i) => (S.bd.includes(i) ? 1 : isKid() ? Math.min(0.99, bookPart(i) + (S.rb === i ? 0.02 : 0)) : Math.min(0.99, ((S.cd[i] || []).length + (S.rb === i ? 0.1 : 0)) / CN[i])) };
     const s = document.createElement('script'), bad = () => { clearTimeout(t); s.remove(); w3p = null; no(new Error('wall3')); }, t = setTimeout(bad, 20000);
     s.src = wallUrl(); s.onerror = bad; s.onload = () => { if (!window.edenWall) { $('#wall').classList.remove('has3'); return bad(); } clearTimeout(t); w3.classList.add('ok'); ok(window.edenWall); };
     document.head.append(s);
@@ -2834,7 +2843,7 @@ const roll=o=>`translateY(${o}px)`,moreOn=()=>more.classList.toggle('on',opened&
 const show=()=>{const b=txt.getBoundingClientRect().bottom;[...txt.children].forEach(e=>{if(e.getBoundingClientRect().top<b-30)e.classList.add('lt-in')})};
 txt.addEventListener('scroll',()=>{moreOn();show()},{passive:true});
 function reset(){L.className='on';L.getAnimations({subtree:true}).forEach(a=>{if(!(a instanceof CSSAnimation||a instanceof CSSTransition))a.cancel()});[scr,dv].forEach(e=>e.style.visibility='hidden');[big,say,cl,more].forEach(e=>e.classList.remove('on'));[...txt.children].forEach(e=>e.classList.remove('lt-in'));txt.scrollTop=0;seal.disabled=true;seal.style.pointerEvents='';opened=false}
-async function ltPlay(again,test){if(L.classList.contains('on'))return;demo=!!test;first=!again;if(first&&has3)wallLoad().catch(()=>{});{const n=S.ltr?new Date(S.ltr+'T00:00'):new Date();q('#ltdt').textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}
+async function ltPlay(again,test){if(L.classList.contains('on'))return;demo=!!test;first=!again;if(isKid()){txt.querySelector('p').textContent='창세기부터 요한계시록까지, 66권의 이야기를 모두 만나셨습니다. 참 수고 많으셨습니다.';big.querySelector('b').innerHTML='66권 이야기를<br>모두 만났습니다'}if(first&&has3)wallLoad().catch(()=>{});{const n=S.ltr?new Date(S.ltr+'T00:00'):new Date();q('#ltdt').textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}
 q('.lt-dove svg').innerHTML=ART['비둘기']();L.style.setProperty('--ltbg','url(why/letter.jpg)');document.body.style.overflow='hidden';reset();size();on();
 if(again)L.classList.add('lt-night');else{await zz(500);big.classList.add('on');SND.done();await zz(2900);big.classList.remove('on');L.classList.add('lt-night');await zz(900)}
 
@@ -2877,6 +2886,7 @@ const PINFO = {
   wk: ['평일은 가볍게, 토·일에 넉넉히 읽습니다.', '평일 14분 · 주말 33분', [13, 13, 14, 14, 14, 33, 33]],
   mt: ['월·화에 많이 읽고, 주말은 가볍게 보냅니다.', '월화 33분 · 다른 날 14분', [33, 33, 14, 14, 14, 13, 13]],
   eq: ['요일과 상관없이 날마다 비슷하게 읽습니다.', '날마다 19분쯤', [17, 17, 21, 21, 21, 18, 18]],
+  kd: ['하루 한두 장을 읽고, 건너뛴 장은 짧은 이야기로 만납니다.', '날마다 17분쯤, 소리 내어', [17, 17, 16, 17, 19, 16, 17]],
   book: ['주중에는 짧은 책, 주말에는 긴 책을 읽습니다.', '평일 11분 · 주말 37분', [10, 10, 11, 11, 11, 37, 37]],
 };
 const uplan = mk('<div class="modal" id="uplan" role="dialog" aria-modal="true" aria-labelledby="upt"><div class="sheet"></div></div>');
@@ -2893,13 +2903,14 @@ const pBars = (id) => `<span class="pb" aria-hidden="true">${PINFO[id][2].map((v
 function planList() {
   const cur = planId(S), fresh = pMode === 'new', ids = ['wk', 'mt', 'eq'].filter((id) => fresh || id !== cur);
   if (!fresh) { ids.unshift(cur); if (cur !== 'book' && S.plb) ids.push('book'); }
+  if (!ids.includes('kd')) ids.push('kd'); /* 어린이용은 늘 맨 아래 */
   if (!ids.includes(pSel)) pSel = ids[0];
   const row = (id) => {
     const keep = !fresh && id === cur, [say, time] = PINFO[id];
-    return `<button type="button" role="radio" aria-checked="${id === pSel}" data-pl="${id}"><b>${keep ? '지금 읽기표 그대로' : PLANS[id].nm}</b><span>${fresh ? `${say}<br>` : keep && S.plan ? `${PLANS[id].nm}<br>` : ''}${time}</span>${pBars(id)}</button>`;
+    return `<button type="button" role="radio" aria-checked="${id === pSel}" data-pl="${id}"${id === 'kd' ? ' class="kd"' : ''}><b>${keep ? '지금 읽기표 그대로' : PLANS[id].nm}</b><span>${fresh || (id === 'kd' && !keep) ? `${say}<br>` : keep && S.plan ? `${PLANS[id].nm}<br>` : ''}${time}</span>${pBars(id)}</button>`;
   };
   uplan.firstElementChild.innerHTML = `<h2 id="upt">${fresh ? '어떻게 읽을까요?' : '읽기표를 다시 고를 수 있습니다'}</h2>
-    <p>${fresh ? '세 가지 모두 21주에 성경 한 번을 읽습니다.' : '주말이 바쁜 분, 날마다 고르게 읽고 싶은 분을 위해 새로 만들었습니다. <strong>읽은 말씀과 스티커는 그대로 있습니다.</strong>'}</p>
+    <p>${fresh ? '위의 세 가지는 21주에 성경 한 번을 읽습니다. 어린이용은 어른과 함께 21주 동안 66권의 이야기를 읽습니다.' : '주말이 바쁜 분, 날마다 고르게 읽고 싶은 분을 위해 새로 만들었습니다. <strong>읽은 말씀과 스티커는 그대로 있습니다.</strong>'}</p>
     <div class="pl" role="radiogroup" aria-labelledby="upt">${ids.map(row).join('')}</div>
     <p class="pn">막대는 월요일부터 일요일까지의 분량입니다. ${fresh ? '첫 3주는 모두 하루 한 권씩 짧게 시작합니다. ' : ''}시간은 5주차부터의 평균입니다.</p>
     <button type="button" class="go" data-next>${fresh ? '이 읽기표로 시작하기' : pSel === cur ? '그대로 읽기' : '다음'}</button>
@@ -2915,7 +2926,9 @@ function planCheck() {
   const ahead = uniq(B.filter(([, , m], i) => !X.dd.includes(i) && (X.pos['d' + i] || 0) >= len(m)).map((d) => d[2][0])).filter((b) => X.bd.includes(b)).map((b) => NB[b]);
   const gap = Object.keys(X.gap || {}).map(Number), gb = uniq(gap.map((i) => B[i][2][0])).filter((b) => !X.bd.includes(b)).map((b) => NB[b]);
   const part = B.some(([, , m], i) => !X.bd.includes(m[0]) && ((X.cd[m[0]] || []).length || X.pos['d' + i]));
-  const li = ['읽은 장은 새 읽기표에도 읽음으로 표시됩니다.'];
+  const li = ['읽은 장은 새 읽기표에도 읽음으로 표시됩니다.'], kb = (X.kb || []).length;
+  if (pSel === 'kd') li.unshift('하루 한두 장을 읽습니다. 건너뛴 장은 짧은 이야기로 들려줍니다.');
+  else if (kb) li.push(`어린이용으로 마친 ${kb}권의 스티커와 벽돌은 그대로 두고, 건너뛰었던 장은 그 차례에 새로 읽습니다.`);
   if (ahead.length) li.push(`이미 읽은 ${josa(names(ahead), '은', '는')} 그 차례가 되면 본문이 체크되어 있어, 시편과 지혜서만 읽으면 됩니다.`);
   if (part) li.push('읽다가 만 책은 그 차례가 되면 읽던 절부터 이어집니다.');
   if (gap.length) li.push(`앞쪽에 더 읽을 날이 ${gap.length}일${gb.length ? `(${names(gb)})` : ''} 생깁니다. 모두 열려 있고, 밀린 것으로 세지 않습니다.`);
@@ -2927,6 +2940,57 @@ function planCheck() {
   uplan.firstElementChild.scrollTop = 0;
 }
 window.planPick = function (mode) { pMode = mode; pSel = mode === 'menu' ? planId(S) : 'wk'; planList(); uplan.classList.add('on'); uplan.firstElementChild.scrollTop = 0; };
+/* 어린이용 읽기: 건너뛴 장을 짧게 이어 주는 글. 본문을 펴면 먼저 보이고, 오늘 화면의 첫 줄에서 다시 볼 수 있다.
+   글은 kids/story.json에 일차 순서로 있다([제목, 이어 주는 이야기, 책을 마친 뒤 이야기?]) */
+const kst = mk('<div class="modal" id="kst" role="dialog" aria-modal="true" aria-labelledby="kstt"><div class="sheet"></div></div>');
+document.body.append(kst);
+{ const busyK = window.edenBusy; window.edenBusy = () => kst.classList.contains('on') || busyK(); }
+let kTxt = null, kTail = null, kSeen = null, kDay = 0;
+const kLoad = () => (kTxt ||= fetch(`kids/story.json?v=${window.APP_VER || ''}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { kTxt = null; throw e; }));
+/* 이 날 본문 앞에서 건너뛴 장: 같은 책을 지난번에 읽은 데까지와 오늘 사이 */
+function kSkip(n) {
+  const [b, a] = PLANS.kd.d[n][2]; let e = 0;
+  for (let i = 0; i < n; i++) if (PLANS.kd.d[i][2][0] === b) e = PLANS.kd.d[i][2][2];
+  return a > e + 1 ? `${NB[b]} ${range(e + 1, a - 1)}장` : '';
+}
+async function kShow(n, tail) {
+  const box = kst.firstElementChild, m = PLANS.kd.d[n][2], inR = rd.classList.contains('on'), skip = kSkip(n), ref = `${NB[m[0]]} ${range(m[1], m[2])}장`;
+  kDay = n; kst.classList.add('on');
+  const paint = (x) => {
+    const end = x && x[2] && (tail || dayDone(n)), first = !tail;
+    box.innerHTML = `<h2 id="kstt">${tail ? '그 뒤 이야기' : '이어 주는 이야기'}</h2><p class="kd1">${n + 1}일차, ${ref}</p>
+      <div class="ktx">${x === null ? '<p>이야기를 불러오는 중입니다.</p>' : !x ? '<p>이야기를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>' : `${first ? `<p>${esc(x[1])}</p>` : ''}${end ? `${first ? '<h3>그 뒤 이야기</h3>' : ''}<p>${esc(x[2])}</p>` : ''}`}</div>
+      ${x ? `<p class="kn">${first && skip ? `건너뛴 ${skip}을 간추린 글입니다. ` : ''}성경 본문이 아닙니다.</p>` : ''}
+      <button type="button" class="go" data-kgo>${tail ? '닫기' : `${ref} 읽기`}</button>${first && !inR ? '<button type="button" class="ln" data-kx>닫기</button>' : ''}`;
+    box.scrollTop = 0;
+  };
+  kst.dataset.tail = tail ? 1 : ''; paint(null);
+  let x = false; try { x = (await kLoad())[n]; } catch (e) {}
+  if (kDay === n && kst.classList.contains('on')) { paint(x); box.querySelector('.go').focus({ preventScroll: true }); }
+}
+kst.addEventListener('click', (e) => {
+  if (e.target.closest('[data-kx]')) kst.classList.remove('on');
+  if (!e.target.closest('[data-kgo]')) return;
+  kst.classList.remove('on'); kSeen = kDay;
+  if (!kst.dataset.tail && !rd.classList.contains('on')) { want = 0; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
+});
+$('#uday').addEventListener('click', (e) => { const b = e.target.closest('[data-kst]'); if (b) kShow(+b.dataset.kst); });
+const kOpen0 = openReader, kUnit0 = toUnit, kFin0 = finishUnit;
+/* 아직 한 절도 읽지 않은 날의 본문을 펼 때만 저절로 보인다 */
+const kAuto = () => { if (isKid() && U.n != null && kSeen !== U.n && !dayDone(U.n) && !ckN() && !want) kShow(U.n); };
+openReader = function () { const r = kOpen0(); kAuto(); return r; };
+toUnit = async function (k) { const r = kUnit0(k); kAuto(); return r; };
+finishUnit = function () {
+  const n = U.n, first = n != null && !dayDone(n), r = kFin0();
+  if (first && isKid() && dayDone(n)) kLoad().then((l) => { if (l[n][2]) kTail = n; }).catch(() => {});
+  return r;
+};
+if (isKid()) kLoad().catch(() => {});
+/* 책을 마친 날의 "그 뒤 이야기"는 스티커와 그림책이 다 지나간 뒤에 보인다 */
+setInterval(() => {
+  if (kTail == null || document.hidden || cube || edenBusy() || S.fresh?.length || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on')) return;
+  const n = kTail; kTail = null; if (isKid()) kShow(n, true);
+}, 900);
 function planSet(id) {
   save(); saveNow();
   const was = planId(S), moved = begun() && id !== was;
@@ -2934,7 +2998,7 @@ function planSet(id) {
   if (moved) try { localStorage.setItem('eden-before-plan', JSON.stringify({ ...S, strokes: undefined })); } catch (e) {}
   if (was === 'book' && begun()) S.plb = 1;
   movePlan(S, id); S.planAt = Date.now(); RET = null; VD = null;
-  useUnit(S.unit); save(); saveNow(); uplan.classList.remove('on'); renderHome(); renderGarden();
+  useUnit(S.unit); save(); saveNow(); uplan.classList.remove('on'); kSeen = null; if (id === 'kd') kLoad().catch(() => {}); renderHome(); renderGarden();
   if (moved) { toast(`${josa(PLANS[id].nm, '으로', '로')} 옮겼습니다`); openPick(null, 'plan'); } else if (pMode === 'new') toast('오늘 분량부터 시작해 보세요');
 }
 uplan.addEventListener('click', (e) => {
@@ -3122,7 +3186,7 @@ addEventListener('touchstart',e=>{y0=(scrollY<=0&&e.touches.length===1&&onMain()
 addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<0){y0=null;ind.classList.remove('on','ready');return}if(e.cancelable)e.preventDefault();if(dy>8){const r=dy>90;ind.textContent=r?'↻ 놓으면 새로 고침':'↓ 당겨서 새로 고침';ind.classList.add('on');ind.classList.toggle('ready',r);ind.style.transform=`translate(-50%,${Math.min(dy,120)*.55}px)`}},{passive:false});
 ['touchend','touchcancel'].forEach(t=>addEventListener(t,()=>{if(y0==null)return;y0=null;ind.classList.remove('on','ready');ind.style.transform='';if(dy>90)mainRefresh()},{passive:true}))}
 function mainRefresh(){document.body.classList.remove('rfx');void document.body.offsetWidth;document.body.classList.add('rfx');window.edenChk&&edenChk();window.famRe&&famRe();try{renderHome();renderGarden()}catch(e){}setTimeout(()=>document.body.classList.remove('rfx'),1000)}
-window.EDEN={hold:()=>{clearTimeout(svT);svT=0},apply:n=>{const st=document.createElement('style');st.textContent='*,*:before,*:after{transition:none!important}';document.head.appendChild(st);start({S:n});setTimeout(()=>st.remove(),900)},get S(){return S},rerender:()=>{save();renderHome();renderGarden()},sched:()=>{const a=anchor(),f=nextDay();return '기준 월요일 '+(a.getMonth()+1)+'/'+a.getDate()+' · 달력상 오늘 칸 <b>'+(calIdx()+1)+'일차</b><br>다음 읽을 날 '+(f+1)+'일차 · 오늘 읽음 '+doneToday()+' · 따라잡기 '+behindN()+'일치'},famMy:m=>{FAM=m||{};if($('#reader').classList.contains('on'))paintFam()},get U(){return U},unitOf,NB,dayDone,nextDay,calIdx,KEY,ymd,toast,$,gate,PL:PLAN.length,whereAt,checkTip,planId,movePlan,daysRead};
+window.EDEN={clen:b=>BIBLE[b].length,readPct,hold:()=>{clearTimeout(svT);svT=0},apply:n=>{const st=document.createElement('style');st.textContent='*,*:before,*:after{transition:none!important}';document.head.appendChild(st);start({S:n});setTimeout(()=>st.remove(),900)},get S(){return S},rerender:()=>{save();renderHome();renderGarden()},sched:()=>{const a=anchor(),f=nextDay();return '기준 월요일 '+(a.getMonth()+1)+'/'+a.getDate()+' · 달력상 오늘 칸 <b>'+(calIdx()+1)+'일차</b><br>다음 읽을 날 '+(f+1)+'일차 · 오늘 읽음 '+doneToday()+' · 따라잡기 '+behindN()+'일치'},famMy:m=>{FAM=m||{};if($('#reader').classList.contains('on'))paintFam()},get U(){return U},unitOf,NB,dayDone,nextDay,calIdx,KEY,ymd,toast,$,gate,PL:PLAN.length,whereAt,checkTip,planId,movePlan,daysRead};
 }
 
 </script>
@@ -3207,8 +3271,9 @@ function mergeS(L,R){const pw=(R.planAt||0)>(L.planAt||0)?R:L,pid=EDEN.planId(pw
   if(!c.planAt)for(const o of [c.pos,c.xm])for(const k in o||{})if(k[0]==='d'&&+k.slice(1)>EDEN.calIdx()&&!(c.dd||[]).includes(+k.slice(1)))delete o[k];
   return EDEN.movePlan(c,pid)};L=mv(L);R=mv(R);
  const nw=(R.ts||0)>(L.ts||0)?R:L,n=JSON.parse(JSON.stringify(Object.assign({},L,nw,{strokes:undefined})));
- for(const k of ['dd','bd','my','gold'])n[k]=uni(L[k],R[k]);if(L.dt||R.dt){n.dt={};for(const k of uni(Object.keys(L.dt||{}),Object.keys(R.dt||{})))n.dt[k]=uni((L.dt||{})[k],(R.dt||{})[k])}if(!n.startMon)n.startMon=L.startMon||R.startMon;{const a=[L.rday,R.rday].filter(Boolean).sort();if(a.length)n.rday=a.at(-1);n.wnew=L.wnew;const t=Math.max(L.rts||0,R.rts||0);if(t)n.rts=t}
+ for(const k of ['dd','bd','my','gold'])n[k]=uni(L[k],R[k]);if(L.kb||R.kb)n.kb=uni(L.kb,R.kb);if(L.dt||R.dt){n.dt={};for(const k of uni(Object.keys(L.dt||{}),Object.keys(R.dt||{})))n.dt[k]=uni((L.dt||{})[k],(R.dt||{})[k])}if(!n.startMon)n.startMon=L.startMon||R.startMon;{const a=[L.rday,R.rday].filter(Boolean).sort();if(a.length)n.rday=a.at(-1);n.wnew=L.wnew;const t=Math.max(L.rts||0,R.rts||0);if(t)n.rts=t}
  n.cd={};for(const b of uni(Object.keys(L.cd||{}),Object.keys(R.cd||{})))n.cd[b]=uni((L.cd||{})[b],(R.cd||{})[b]).sort((x,y)=>x-y);
+ if(n.kb)n.kb=n.kb.filter(b=>(n.cd[b]||[]).length<EDEN.clen(b));
  n.pos={};for(const k of uni(Object.keys(L.pos||{}),Object.keys(R.pos||{})))n.pos[k]=Math.max((L.pos||{})[k]||0,(R.pos||{})[k]||0);
  n.xm={};for(const k of uni(Object.keys(L.xm||{}),Object.keys(R.xm||{}))){const v=uni((L.xm||{})[k],(R.xm||{})[k]).filter(x=>x>(n.pos[k]||0));if(v.length)n.xm[k]=v}
  n.bat=Object.assign({},R.bat||{},L.bat||{});n.resolved=!!(L.resolved||R.resolved);n.vi=Math.max(L.vi||0,R.vi||0);n.fresh=L.fresh;
@@ -3239,7 +3304,7 @@ async function sumPush(){const S0=EDEN.S,ch=Object.values(S0.cd||{}).reduce((a,x
  if(lastLr===undefined){const p=await getDoc(doc(fs,P(G,'progress/'+me)));lastLr=p.exists()&&p.data().lr||null}
  lastLr=Math.max(lastLr||0,S0.rts||0)||null;
  const t=($('#tname')||{}).textContent||'';const dn=S0.unit&&S0.unit[0]==='d'?+S0.unit.slice(1)+1:null;
- await setDoc(doc(fs,P(G,'progress/'+me)),{name:myName,my:(S0.my||[]).slice(-300),ch,dd:EDEN.daysRead(S0),pl:EDEN.PL,bd:(S0.bd||[]).length,day:dn,pos:t.replace(/\s+/g,' ').trim().slice(0,60),at:(EDEN.whereAt().at||''),day2:EDEN.whereAt().day||null,lr:lastLr,ts:Date.now()})}
+ await setDoc(doc(fs,P(G,'progress/'+me)),{name:myName,my:(S0.my||[]).slice(-300),ch,pc:EDEN.planId(S0)==='kd'?EDEN.readPct(S0):null,dd:EDEN.daysRead(S0),pl:EDEN.PL,bd:(S0.bd||[]).length,day:dn,pos:t.replace(/\s+/g,' ').trim().slice(0,60),at:(EDEN.whereAt().at||''),day2:EDEN.whereAt().day||null,lr:lastLr,ts:Date.now()})}
 window.famPush=()=>{if(!ok)return;clearTimeout(tm);tm=setTimeout(push,1500)};
 let pulling=false;
 async function pull(first){if(pulling)return;pulling=true;try{
@@ -3279,11 +3344,11 @@ async function admin(){try{let u=auth.currentUser;if(!u||u.isAnonymous){const gp
  if(!OWN){try{setDoc(doc(fs,'groups/'+uid),{email:(r.user.email||'').toLowerCase(),at:ymd(new Date())},{merge:true}).catch(()=>{})}catch(e){}}toast('관리자로 로그인했습니다');manage()}catch(e){toast('관리자 로그인 실패: '+(e.code||e.message||''));login()}}
 /* 가족 한 명씩의 읽기 현황. 요약이 없는 가족은 기록에서 바로 계산한다. */
 async function progList(g,ap,rs){const pg=(await getDocs(collection(fs,P(g,'progress')))).docs.map(x=>({id:x.id,...x.data()})).filter(x=>ap.includes(x.id));
- await Promise.all(ap.filter(id=>!pg.some(x=>x.id===id)).map(async id=>{const rq=rs.find(x=>x.id===id);let it={id,name:rq?rq.name:'?',ch:0,dd:0,bd:0,pl:EDEN.PL,lr:null};try{const u=await getDoc(doc(fs,P(g,'users/'+id)));if(u.exists()){const S1=JSON.parse(u.data().s);it.ch=Object.values(S1.cd||{}).reduce((a,x)=>a+x.length,0);it.dd=EDEN.daysRead(S1);it.bd=(S1.bd||[]).length;it.day=S1.unit&&S1.unit[0]==='d'?+S1.unit.slice(1)+1:null;const w=EDEN.whereAt(S1);it.at=w.at;it.day2=w.day;it.lr=S1.rts||(it.ch?u.data().ts:null)}}catch(e){}pg.push(it)}));
+ await Promise.all(ap.filter(id=>!pg.some(x=>x.id===id)).map(async id=>{const rq=rs.find(x=>x.id===id);let it={id,name:rq?rq.name:'?',ch:0,dd:0,bd:0,pl:EDEN.PL,lr:null};try{const u=await getDoc(doc(fs,P(g,'users/'+id)));if(u.exists()){const S1=JSON.parse(u.data().s);it.ch=Object.values(S1.cd||{}).reduce((a,x)=>a+x.length,0);it.pc=EDEN.planId(S1)==='kd'?EDEN.readPct(S1):null;it.dd=EDEN.daysRead(S1);it.bd=(S1.bd||[]).length;it.day=S1.unit&&S1.unit[0]==='d'?+S1.unit.slice(1)+1:null;const w=EDEN.whereAt(S1);it.at=w.at;it.day2=w.day;it.lr=S1.rts||(it.ch?u.data().ts:null)}}catch(e){}pg.push(it)}));
  return pg}
 const d8=t=>{const m=/^\d+-(\d+)-(\d+)/.exec(t||'');return m?+m[1]+'월 '+ +m[2]+'일':''};
 /* 가족 한 줄: 접혀 있을 때는 현황만, 누르면 관리 단추 */
-function famRow(m,p,same,btns){const pc=p?(p.ch||0)/1189*100:0,dd=p?lrDays(p.lr):null,dy=p&&(p.day2||p.day);
+function famRow(m,p,same,btns){const pc=p?p.pc??(p.ch||0)/1189*100:0,dd=p?lrDays(p.lr):null,dy=p&&(p.day2||p.day);
  const st=!p?['불러오는 중','']:dd===null?['시작 전','']:dd===0?['오늘 읽음','ok']:dd===1?['어제 읽음','']:[dd+'일째 멈춤','late'];
  return '<details class="am" data-row data-k="m-'+esc(m.id)+'"><summary><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="v" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="'+pc.toFixed(2)+' 100" transform="rotate(-90 18 18)"/><text x="18" y="21" text-anchor="middle">'+(p?pc.toFixed(1)+'%':'')+'</text></svg><span><b>'+esc(m.name||'?')+(same?' <i>#'+esc(String(m.id).slice(0,4))+'</i>':'')+'</b><small>'+(dy?esc(p.dd||0)+'일 읽음'+(p.at?' · '+esc(p.at):''):p&&dd===null?'아직 기록이 없습니다':'&nbsp;')+'</small></span><em class="'+st[1]+'">'+st[0]+'</em></summary><div class="amb"><p>'+(m.at?d8(m.at)+' 신청':'')+(p&&p.bd?(m.at?' · ':'')+'다 읽은 성경 '+p.bd+'권':'')+'</p>'+btns+'</div></details>'}
 const showA=h=>{show('<div class="ah"><h2>가족 관리</h2><button class="ax" data-x aria-label="닫기">×</button></div>'+h);box.classList.add('adm')};
@@ -4436,4 +4501,14 @@ body.ui #pbody .pkg button.hf[data-day]:not(.done),body.ui #pbody .pkg button.hf
 body.ui #pbody .pkg button.hf[data-day]:not(.done){border-color:#e3bf55}body.ui #pbody .pkg button.hf small{color:#c4d6c9!important}
 /* 알림 띠는 고르는 창의 단추를 덮으므로 창이 닫힐 때까지 숨긴다 */
 body:has(#uplan.on) #osbar{display:none!important}
+/* 어린이용 읽기: 고르는 창 맨 아래의 하늘색 칸, 이어 주는 이야기 */
+#uplan .pl .kd{border-color:#5db4e6;background:#143c55}#uplan .pl .kd b{color:#a9dcfa}#uplan .pl .kd span:not(.pb){color:#d3e8f4}
+#uplan .pl .kd[aria-checked=true]{border-color:#ffc45c;background:#1c5a80}#uplan .pl .kd .pb i{background:#7cc8f2}
+#kst .sheet{max-width:460px;max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:12px;padding:22px 20px 16px;background:#fff1cf;color:#33260c}
+#kst h2{position:static;margin:0;padding:0;font-size:25px;line-height:1.25;background:none;color:inherit}#kst h3{margin:14px 0 4px;font-size:18px}
+#kst p{margin:0;word-break:keep-all}#kst .kd1{font-size:16px;color:#6b5420}#kst .ktx p{font-size:20px;line-height:1.75}#kst .kn{font-size:14px;color:#6b5420}
+#kst .go{min-height:54px;border:0;border-radius:27px;background:#1f5a3a;color:#fff;font-size:18px;font-weight:700;font-family:inherit}
+#kst .ln{min-height:44px;border:0;background:none;color:#5a4617;font-size:16px;font-family:inherit}
+#uday .ps .kst i{background:#ffc45c;color:#3b2906}#uday .ps .kst i::after{content:"★";background:none;width:auto;height:auto;font:700 13px/1 system-ui}
+body:has(#kst.on) #osbar,body:has(#kst.on) #fsbub{display:none!important}
 </style>
