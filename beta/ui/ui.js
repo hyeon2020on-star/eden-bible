@@ -490,7 +490,7 @@ const close0 = closeReader; closeReader = function () { reward(); close0(); };
 for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
 /* 말씀 성벽(입체): 그림은 wall3/wall.js가 그리고, 여기서는 언제 어떤 장면을 보일지 정한다.
    평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
-   S.rday 마지막으로 읽은 날, S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
+   S.rday 마지막으로 읽은 날, S.rts 그 시각(가족 화면의 '오늘 읽음'), S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
    ?demo=wall3, ?demo=wall7 로 쉰 날의 장면을, ?demo=letter 로 완독 장면을 기록 없이 볼 수 있다. */
 const W3V = 1; /* wall3/ 안의 파일을 고치면 하나 올린다 */
 const has3 = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch (e) { return false; } })();
@@ -527,7 +527,7 @@ let rSeen = null;
 function markRead() {
   if (!rd.classList.contains('on') || !U) { rSeen = null; return; }
   const n = S.last + (S.xm?.[U.key]?.length || 0), was = rSeen; rSeen = { k: U.key, n };
-  if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.wnew = 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
+  if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.rts = NOWD().getTime(); S.wnew = 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
 }
 new MutationObserver(() => { rSeen = null; if (rd.classList.contains('on')) { markRead(); if (has3 && !w3p) setTimeout(() => fetch(wallUrl()).catch(() => {}), 4000); } }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const wDone = () => S.bd.length >= 66 || (S.ltr && S.dd.length >= PLAN.length);

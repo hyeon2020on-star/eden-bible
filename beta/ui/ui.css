@@ -323,7 +323,7 @@ body.ui #famList .fr.me b{color:var(--leaf)}
   body.ui #noteCard #noteList{grid-column:1/-1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
   body.ui .famc[hidden]{display:none!important}
 }
-@media(max-width:380px){body.ui #famList .fd{font-size:13px}body.ui #famList .fs{font-size:12px}body.ui #famList .fr b{font-size:15px}body.ui .famc .fsub{font-size:12px}}
+@media(max-width:380px){body.ui #famList .fd{font-size:13px;letter-spacing:-.06em}body.ui #famList .fs{font-size:12px;letter-spacing:-.04em}body.ui #famList .fr b{font-size:15px}body.ui .famc .fsub{font-size:12px}}
 @media(max-width:640px){body.ui #famCard .fsub{font-size:12px;letter-spacing:-.02em}}
 @media(max-width:380px){body.ui #famCard .fsub{display:none}}
 /* 키가 작은 폰: 여섯 가족이 모두 있어도 한 화면에 */
