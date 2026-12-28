@@ -6,3 +6,8 @@
 
 ## 마지막 시험판 (main3.js, v3/index.html)
 앱에서 일어나는 상황별로 장면이 나온다. 묶는 법은 위와 같고 파일 이름만 main3.js, v3/wall3.js.
+
+## 운영 앱에 들어간 것 (app.js → 루트 wall3/wall.js)
+three와 esbuild가 있는 폴더에 app.js, stk.json을 두고 묶는다:
+`npx esbuild app.js --bundle --minify --format=iife --loader:.json=json --outfile=<저장소>/wall3/wall.js`
+고친 뒤에는 beta/ui/ui.js의 W3V를 하나 올린다. 언제 어떤 장면을 보일지는 ui.js의 "말씀 성벽(입체)" 부분에 있다.

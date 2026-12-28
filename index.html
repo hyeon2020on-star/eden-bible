@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228074833';
+(function(){const APP_VER=window.APP_VER='20261228090622';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1685,7 +1685,7 @@ const MAN=[
 ['glass','모래시계는 무엇인가요?','말씀을 천천히 읽도록 돕는 시간입니다. 시간이 다 되어 모래시계가 사라지면 그 성경의 마지막 절까지 체크할 수 있습니다.','glass','시간 체크가 안 돼요'],
 ['pick','원하는 성경을 골라 읽고 싶어요','<b>전체 읽기표</b>를 누르면 147일 읽기표를 보거나, 열린 책과 장을 골라 읽을 수 있습니다. 아직 차례가 안 된 곳은 자물쇠가 보입니다.','pick','목록 자유 읽기 장'],
 ['garden','스티커는 언제 붙나요?','성경 <b>한 권을 끝까지 체크하면</b> 동산에 하나씩 붙고, 이야기 책도 한 장 열립니다. 그림 왼쪽 위의 <b>스티커 개수</b>를 누르면 스티커북이 열려 모은 것과 남은 것을 볼 수 있습니다.','sticker','동산 이야기 책 그림자 66 스티커북 물음표'],
-['wall','성벽은 어떻게 쌓이나요?','다 읽은 책은 벽돌이 <b>진하게</b> 칠해지고, 읽는 중인 책은 읽은 만큼 옅게 차오릅니다. 구약은 초록, 신약은 황토색입니다.','wall','벽돌 진행'],
+['wall','성벽은 어떻게 쌓이나요?','말씀 성벽은 <b>열 구간</b>으로 나뉘고, 읽은 만큼 아래부터 쌓입니다. 구약은 초록, 신약은 황토색입니다. <b>성벽을 누르면</b> 그 구간의 책 이름과 읽은 만큼이 나옵니다. 말씀을 읽으면 돌이 날아와 박히고, 며칠 쉬면 적군이 다가옵니다.','wall2','벽돌 진행'],
 ['share','가족과 은혜를 나누고 싶어요','아래 <b>함께</b>에서 <b>오늘의 은혜 적기</b>를 누르세요. 가족이 오늘 읽었는지도 볼 수 있습니다.','share','나눔 글 함께'],
 /* 여기부터 숨겨진 기능: 눌러야 열리는 것. 그림은 '누르는 곳+열리는 것' */
 ['stbook','스티커 개수를 누르면 스티커북','오늘이나 동산 그림의 왼쪽 위 <b>스티커 개수</b>를 누르세요. 창세기부터 요한계시록까지 모은 스티커가 붙어 있고, 아직 못 모은 것은 물음표로 보입니다. 동산에 있는 스티커나 그림자를 누르면 어느 성경의 자리인지 나옵니다.','h1a+h1b','숨은 기능 스티커북 물음표 그림자 66'],
@@ -1693,7 +1693,7 @@ const MAN=[
 ['mybook','성경 이름을 누르면 구절 모음집','<b>내 기록</b>의 나의 구절 오른쪽에 있는 <b>성경 이름</b>을 누르세요. 그 성경에서 모은 구절만 책처럼 넘겨 볼 수 있고, <b>전체</b>를 누르면 모두 나옵니다. 구절을 두 개 이상 모으면 이름이 보입니다.','h3a+h3b','숨은 기능 나의 구절 모음집 각권 책'],
 ['cards','카드 만들기를 누르면 말씀 카드','<b>내 기록</b>의 나의 구절에서 <b>카드 만들기</b>를 누르세요. 구절에 어울리는 그림 카드나 휴대폰 배경화면을 만들어 저장할 수 있습니다.','h4a+h4b','숨은 기능 그림 공유 나의 구절 배경화면 보내기'],
 ['gold','구절을 꾹 누르면 황금 상자','구절을 <b>손가락으로 꾹 누르고 잠시 기다리세요</b>. 황금 상자가 생기고 <b>내 기록</b>의 나의 구절에 담깁니다. 한 번 더 꾹 누르면 풀립니다. 형광펜으로 그은 절도 함께 담깁니다.','gold','황금 상자 숨은 기능 나의 구절 저장'],
-['intro','다 읽은 벽돌을 누르면 그림책','<b>성벽</b>에서 다 읽어 색이 찬 벽돌을 누르세요. 그 성경이 하나님 나라와 언약의 큰 이야기에서 어떤 자리에 있는지 그림책으로 보여 줍니다. 옆으로 밀면 책장이 넘어갑니다.','h6a+h6b','숨은 기능 성벽 벽돌 개론 그림책 언약 하나님 나라'],
+['intro','성벽에서 책 이름을 누르면 그림책','<b>성벽</b>의 한 구간을 누르고, 색이 찬 <b>책 이름</b>을 누르세요. 그 성경이 하나님 나라와 언약의 큰 이야기에서 어떤 자리에 있는지 그림책으로 보여 줍니다. 옆으로 밀면 책장이 넘어갑니다.','h6c+h6b','숨은 기능 성벽 벽돌 개론 그림책 언약 하나님 나라'],
 ['jump','오늘 화면에서 바로 가는 곳','<b>성경 이름</b>을 누르면 그 본문부터 펼쳐집니다. <b>원 그래프</b>는 내 기록으로, <b>동산 그림</b>은 동산으로, <b>가족 줄</b>은 함께로 바로 갑니다. 읽는 중에는 위쪽 성경 이름을 눌러 다음 본문으로 건너갈 수 있습니다.','h5a','숨은 기능 바로가기 그래프 가족 시편'],
 /* 여기부터 더 알고 싶을 때 */
 ['tools','밑줄을 긋고 메모하고 싶어요','읽기 화면 위쪽의 <b>필기</b>를 누르면 볼펜, 색연필, 형광펜과 색, 굵기가 나옵니다. 다 쓰면 <b>필기 끝</b>을 누르세요.','pen','펜 연필 형광펜 색 굵기 펜슬'],
@@ -2196,10 +2196,11 @@ function famWhy() {
 new MutationObserver(famWhy).observe($('#famCard'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('famstate', famWhy); famWhy();
 addEventListener('resize', padMenus); padMenus();
 function setTab(k) {
-  k = real(k); tab = k; document.body.dataset.tab = k; zoomOff();
+  k = real(k); const from = tab; tab = k; document.body.dataset.tab = k; zoomOff();
   $$('#utabs button').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
   if (S.resolved && (k === 'today' || k === 'garden')) refitGarden();
+  wallTab(k === 'wall', from === 'wall');
 }
 $('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; turn(k, () => { if (k === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(k); }); });
 hero.addEventListener('click', (e) => { if (!P3() && tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
@@ -2546,12 +2547,13 @@ if (P3()) {
 const mbUI0 = mbSndUI;
 mbSndUI = function () { mbUI0(); const b = $('#mybook .mbs'); if (b) b.innerHTML = SPK(!!MBK()); };
 const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
-const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); };
+const checks0 = paintChecks; paintChecks = function () { checks0(); paintRead(); markRead(); };
 $('#uparts').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) go(pageOf(V.findIndex((x) => x.part === +b.dataset.up) + 1)); });
 /* 여기까지 읽음: 펼친 쪽의 마지막 절까지(보고 있는 성경 안에서만) 체크하고, 메인으로 나가 마무리 창을 띄운다. */
 const bye = mk('<div id="ubye" role="dialog" aria-modal="true" aria-label="읽기 마무리"><div></div></div>');
 document.body.append(bye);
-const byeOff = () => { if (!bye.classList.contains('on')) return; bye.classList.remove('on'); document.body.style.overflow = ''; };
+let byeHome = null; /* 마무리 창을 닫고 갈 곳 */
+const byeOff = () => { if (!bye.classList.contains('on')) return; bye.classList.remove('on'); document.body.style.overflow = ''; const f = byeHome; byeHome = null; f?.(); };
 const busy0 = window.edenBusy;
 window.edenBusy = () => bye.classList.contains('on') || busy0();
 $('#uread').addEventListener('click', () => {
@@ -2567,17 +2569,28 @@ $('#uread').addEventListener('click', () => {
   const at = V[n - 1];
   if (add.length) {
     XK().push(...add); ckNorm(); save(); paintChecks();
-    if (S.last === V.length) { finishUnit(); return; } /* 오늘 분량을 다 마치면 원래의 완료 창과 스티커로 이어진다 */
+    if (S.last === V.length) { /* 오늘 분량을 다 마치면 성벽 장면 뒤에 마침 글과 스티커로 이어진다 */
+      finishUnit(); if (!wallReady()) return;
+      const got = [S.fresh, S.pfx], gift = !!(got[0]?.length || got[1]), say = $('#doneTxt').innerHTML, more = $('#nextCh').style.display !== 'none' && $('#nextCh').textContent;
+      if (got[0]?.length) S.rb = got[0].at(-1); /* 방금 마친 책이 있으면 그 자리에 돌이 박힌다 */
+      S.fresh = false; S.pfx = null; closeReader(); [S.fresh, S.pfx] = got; saveNow();
+      const home = () => { if (gift) closeReader(); else setTab('today'); };
+      wallWin(() => { bye.firstChild.innerHTML = `<h2>오늘 분량을 마쳤습니다</h2><p class="ok">${say}</p><button data-main>${gift ? '동산으로 가기' : '메인 화면 보기'}</button>${more && !gift ? `<button data-more>${more}</button>` : ''}`; byeHome = home; bye.classList.add('on'); document.body.style.overflow = 'hidden'; }, () => { if (gift) setTimeout(closeReader, 0); });
+      return;
+    }
   }
   const got = ckN(), all = V.length, where = `${NB[at.b]} ${at.c}${unit(at.b)} ${at.v}절`, was = RET;
   if (was) toast(`${where}까지 읽음으로 저장했습니다`);
-  closeReader(); setTab('today'); saveNow();
+  const play = wallReady();
+  closeReader(); if (!play) setTab('today'); saveNow();
+  if (was && play) wallWin();
   if (was) return; /* 지난 날을 다시 읽던 중이면 메인으로만 돌아간다 */
   bye.firstChild.innerHTML = `<h2>오늘은 여기까지</h2><p class="at">${esc(where)}까지 읽었습니다</p>
     <div class="ubar"><i style="width:${(got / all) * 100}%"></i></div><p>오늘 분량 ${all}절 중 ${got}절</p>
     ${wait ? `<p>마지막 한 절이 남았습니다.<br>모래시계 남은 시간 ${fmtS(wait)}</p>` : ''}<p class="ok">읽은 곳을 저장했습니다.<br>이제 앱을 닫으셔도 됩니다.</p>
     <button data-main>메인 화면 보기</button><button data-more>이어서 더 읽기</button>`;
-  bye.classList.add('on'); document.body.style.overflow = 'hidden';
+  const show = () => { byeHome = () => setTab('today'); bye.classList.add('on'); document.body.style.overflow = 'hidden'; };
+  if (play) wallWin(show, () => toast('읽은 곳을 저장했습니다')); else show();
 });
 bye.addEventListener('click', (e) => { if (e.target.closest('[data-main]')) byeOff(); if (e.target.closest('[data-more]')) { byeOff(); want = null; $('#go').click(); } });
 /* 앱을 내렸다가 다시 열면 메인 화면부터 보인다 */
@@ -2590,6 +2603,85 @@ const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.i
 new MutationObserver(() => { const on = rd.classList.contains('on'); if (!on && rd.dataset.was) { rd.dataset.was = ''; if (tab === 'today') renderGarden(); } if (on) rd.dataset.was = 1; }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const close0 = closeReader; closeReader = function () { reward(); close0(); };
 for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
+/* 말씀 성벽(입체): 그림은 wall3/wall.js가 그리고, 여기서는 언제 어떤 장면을 보일지 정한다.
+   평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
+   S.rday 마지막으로 읽은 날, S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
+   ?demo=wall3, ?demo=wall7 로 쉰 날의 장면을, ?demo=letter 로 완독 장면을 기록 없이 볼 수 있다. */
+const W3V = 1; /* wall3/ 안의 파일을 고치면 하나 올린다 */
+const has3 = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch (e) { return false; } })();
+const w3 = mk(`<div id="w3"><canvas class="w3-c" role="img" aria-label="성 밖에서 바라본 말씀 성벽과 동산"></canvas><p class="w3-wait">성벽을 불러오는 중입니다</p>
+<div class="w3-say"><div></div></div><div class="w3-msg" role="status"><p>오늘 읽은 성경이<br>성벽 재건의 속도를 높였습니다</p></div><p class="w3-tip">성벽을 누르면 책 이름이 나옵니다</p>
+<button type="button" class="w3-snd" hidden>나팔소리 끄기</button><div class="w3-sec" hidden><b></b><small></small><button type="button" aria-label="닫기">×</button><p></p><em>색이 찬 책을 누르면 그림책이 열립니다</em></div></div>`);
+$('#wall').append(w3); $('#wall').classList.toggle('has3', has3);
+let w3p = null, wTask = null, wEnd = null, wBye = null;
+const wallUrl = () => `wall3/wall.js?v=${W3V}`;
+function wallLoad() {
+  if (!w3p) w3p = new Promise((ok, no) => {
+    window.edenWallCfg = { root: w3, base: new URL('wall3/', location.href).href, vol: () => (S.sound ? VOL() : 0), hold: () => edenCover(), tap: () => { try { localStorage.setItem('eden-w3tip', 1); } catch (e) {} w3.querySelector('.w3-tip').hidden = true; },
+      frac: (i) => (S.bd.includes(i) ? 1 : Math.min(0.99, ((S.cd[i] || []).length + (S.rb === i ? 0.1 : 0)) / CN[i])) };
+    const s = document.createElement('script'), bad = () => { clearTimeout(t); s.remove(); w3p = null; no(new Error('wall3')); }, t = setTimeout(bad, 20000);
+    s.src = wallUrl(); s.onerror = bad; s.onload = () => { if (!window.edenWall) { $('#wall').classList.remove('has3'); return bad(); } clearTimeout(t); w3.classList.add('ok'); ok(window.edenWall); };
+    document.head.append(s);
+  });
+  return w3p;
+}
+try { w3.querySelector('.w3-tip').hidden = !!localStorage.getItem('eden-w3tip'); } catch (e) {}
+/* 그림책이나 편지가 성벽을 덮고 있으면 그리기를 쉰다 */
+const edenCover = () => !!document.querySelector('#ibk.on,#let.on:not(.off),#reader.on,#fam.on');
+const wDay = (t) => { const [y, m, d] = t.split('-').map(Number); return Date.UTC(y, m - 1, d) / SD; };
+const wDemo = +(/[?&]demo=wall(\d+)/.exec(location.search) || [])[1] || 0;
+/* 마지막으로 읽은 뒤 지난 날. 이 기능이 생기기 전의 기록은 마친 날(S.dt)로 짐작하고, 짐작하기 어려우면 하루로 본다 */
+function restDays() {
+  if (wDemo) return wDemo;
+  const today = ymd(NOWD());
+  if (!S.rday) { const k = Object.keys(S.dt || {}).sort().at(-1), part = (S.pos?.[S.unit] || 0) > 0 || S.xm?.[S.unit]?.length; S.rday = k && !part ? (k < today ? k : today) : S.dd.length || part ? ymd(new Date(NOWD().getTime() - SD)) : S.resolvedAt || today; saveNow(); }
+  return Math.max(0, wDay(today) - wDay(S.rday));
+}
+/* 읽기 화면에서 체크한 절이 늘면 오늘 읽은 것으로 적는다. 다른 분량을 펼치거나 다른 기기의 기록이 합쳐진 것은 세지 않는다 */
+let rSeen = null;
+function markRead() {
+  if (!rd.classList.contains('on') || !U) { rSeen = null; return; }
+  const n = S.last + (S.xm?.[U.key]?.length || 0), was = rSeen; rSeen = { k: U.key, n };
+  if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.wnew = 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
+}
+new MutationObserver(() => { rSeen = null; if (rd.classList.contains('on')) { markRead(); if (has3 && !w3p) setTimeout(() => fetch(wallUrl()).catch(() => {}), 4000); } }).observe(rd, { attributes: true, attributeFilter: ['class'] });
+const wDone = () => S.bd.length >= 66 || (S.ltr && S.dd.length >= PLAN.length);
+const wMode = () => { const d = restDays(); return wDemo ? (d > 6 ? 'siege' : 'near') : wDone() ? 'done' : d > 6 ? 'siege' : d > 2 ? 'near' : d === 0 && S.rday === ymd(NOWD()) && S.rb != null ? 'calm' : 'base'; };
+const wallReady = () => has3 && !!S.wnew && $('#wall').classList.contains('has3');
+/* 돌이 날아오는 장면으로. end는 장면이 끝난 뒤, left는 다 보지 않고 다른 메뉴로 갔을 때 */
+function wallWin(end, left) { wEnd = end || null; wBye = left || null; wTask = 'win'; if (tab === 'wall') wallShow(); else setTab('wall'); }
+function wallFinale() { wTask = 'finale'; if (tab === 'wall') wallShow(); else setTab('wall'); }
+function wallEnd() { const f = wEnd; wEnd = wBye = null; f?.(); }
+function wallShow() {
+  if (!has3) return;
+  wallLoad().then((W) => {
+    if (tab !== 'wall') return;
+    const task = wTask || (S.wnew && !wDemo && 'win'); wTask = null;
+    if (task === 'finale') { S.wnew = 0; saveNow(); W.finale(); }
+    else if (task) { S.wnew = 0; saveNow(); W.win(S.rb ?? 0, wallEnd); }
+    else if (!W.busy) W.scene(wMode());
+  }).catch(() => { wTask = null; if (tab === 'wall') { $('#wall').classList.remove('has3'); wallEnd(); } });
+}
+function wallTab(on, was) {
+  if (on) { if (!(was && window.edenWall?.busy)) { if (!w3p) $('#wall').classList.toggle('has3', has3); wallShow(); } return; }
+  window.edenWall?.off(); wTask = null; if (was && wBye) { const f = wBye; wEnd = wBye = null; f(); }
+}
+/* 다른 기기의 기록이 합쳐지면 성벽도 다시 맞춘다 */
+const wall0 = renderWall; renderWall = function () { wall0(); const W = window.edenWall; if (tab !== 'wall' || !W || W.busy || !W.mode) return; if (W.mode !== 'done' && W.mode !== wMode()) W.scene(wMode()); else W.refresh(); };
+/* 사흘 넘게 쉬었다가 앱을 열면 성벽부터. 다른 창이 떠 있으면 닫힐 때까지 기다린다 */
+let wAsk = 0;
+function wallAsk() {
+  clearInterval(wAsk);
+  wAsk = setInterval(() => {
+    if (!S.resolved || document.hidden || cube || edenBusy() || document.querySelector('.modal.on,#tipw.on,#mybook.on')) { if (rd.classList.contains('on')) clearInterval(wAsk); return; }
+    clearInterval(wAsk);
+    if (has3 && tab !== 'wall' && (wDemo || (!wDone() && restDays() > 2))) setTab('wall');
+  }, 150);
+}
+let wHid = 0; wallAsk();
+document.addEventListener('visibilitychange', () => { if (document.hidden) wHid = Date.now(); else if (wHid && Date.now() - wHid > 18e5) wallAsk(); });
+{ const busyW = window.edenBusy; window.edenBusy = () => !!window.edenWall?.busy || busyW(); }
+
 /* 이 앱을 만든 마음: 색 없는 동산이 채워지는 그림 네 장을 넘겨 본다 */
 const WHY = [
   [0, '색을 잃은 동산', '<p>성경을 펼쳤다가 끝까지 읽지 못한 적이 있으신가요?</p><p>말씀의 동산은 그 마음을 돕고 싶어 시작했습니다.</p>'],
@@ -2649,14 +2741,14 @@ crack:()=>{noise(0,.07,2600,1200,1.2,[0,1,.3,0]);noise(.07,.1,1500,700,1,[0,.6,.
 /* 종이: 바스락거림이 고르지 않게 */paper:len=>{const n=Math.round(len*26),a=Array.from({length:n},(_,i)=>(.1+Math.random()*.24)*Math.sin(Math.PI*Math.min(1,(i+1)/n*1.05))**.5||0);a[0]=a[n-1]=0;noise(0,len,2300,3400,.6,a);noise(0,len,700,520,.7,a.map(x=>x*.7))},
 song:()=>{harp([261.6,329.6,392,523.3],.32,0,.11);harp([220,261.6,329.6,440],.32,1.6,.11);harp([174.6,220,261.6,349.2],.32,3.2,.11);harp([196,246.9,293.7,392,523.3],.32,4.8,.11)}};
 for(let i=0;i<14;i++){const p=document.createElement('i');p.className='lt-pt';p.style.cssText=`left:${(i*7.3+3)%100}%;--x:${(i%5-2)*34}px;animation-duration:${8+i%6*1.7}s;animation-delay:${-i*1.9}s;scale:${.7+i%4*.2};background:${['#ffd3dc','#ffe9b0','#d8f0c4'][i%3]}`;if(!calm)q('.lt-bg').after(p)}
-let demo=false,H=0,mid=0,busy=false,opened=false;const R=46;
+let demo=false,first=false,H=0,mid=0,busy=false,opened=false;const R=46;
 /* 편지 길이는 화면에 맞추고, 넘치는 글은 종이 안에서 굴려 읽는다 */
 function size(){const top=scr.offsetTop,h=innerHeight-top-(cl.offsetHeight+26+Math.max(0,parseFloat(getComputedStyle(cl).bottom)-14));H=Math.min(h,txt.scrollHeight+R+4,1000);if(H<h)H=Math.min(h,Math.max(H,320));scr.style.setProperty('--H',H+'px');mid=innerHeight*.46-R/2-top}
 const roll=o=>`translateY(${o}px)`,moreOn=()=>more.classList.toggle('on',opened&&txt.scrollTop+txt.clientHeight<txt.scrollHeight-40);
 const show=()=>{const b=txt.getBoundingClientRect().bottom;[...txt.children].forEach(e=>{if(e.getBoundingClientRect().top<b-30)e.classList.add('lt-in')})};
 txt.addEventListener('scroll',()=>{moreOn();show()},{passive:true});
 function reset(){L.className='on';L.getAnimations({subtree:true}).forEach(a=>{if(!(a instanceof CSSAnimation||a instanceof CSSTransition))a.cancel()});[scr,dv].forEach(e=>e.style.visibility='hidden');[big,say,cl,more].forEach(e=>e.classList.remove('on'));[...txt.children].forEach(e=>e.classList.remove('lt-in'));txt.scrollTop=0;seal.disabled=true;seal.style.pointerEvents='';opened=false}
-async function ltPlay(again,test){if(L.classList.contains('on'))return;demo=!!test;{const n=S.ltr?new Date(S.ltr+'T00:00'):new Date();q('#ltdt').textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}
+async function ltPlay(again,test){if(L.classList.contains('on'))return;demo=!!test;first=!again;if(first&&has3)wallLoad().catch(()=>{});{const n=S.ltr?new Date(S.ltr+'T00:00'):new Date();q('#ltdt').textContent=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}
 q('.lt-dove svg').innerHTML=ART['비둘기']();L.style.setProperty('--ltbg','url(why/letter.jpg)');document.body.style.overflow='hidden';reset();size();on();
 if(again)L.classList.add('lt-night');else{await zz(500);big.classList.add('on');SND.done();await zz(2900);big.classList.remove('on');L.classList.add('lt-night');await zz(900)}
 
@@ -2677,7 +2769,7 @@ await unroll(true);opened=true;SND.song();show();moreOn();cl.classList.add('on')
 function unroll(out){const D=out?3000:1900,E='cubic-bezier(.45,.05,.3,1)',o={duration:D,easing:E,direction:out?'normal':'reverse'};if(ac)SND.paper(D/1000*.9);if(out)[...txt.children].forEach((e,i)=>setTimeout(()=>e.getBoundingClientRect().top<innerHeight-60&&e.classList.add('lt-in'),calm?0:700+i*330));
 return Promise.all([go(scr,[{transform:roll(mid)},{transform:roll(0)}],o),go(pap,[{transform:roll(-(H-R-12))},{transform:roll(0)}],o),go(pin,[{transform:roll(H-R-12)},{transform:roll(0)}],o),go(r2,[{transform:roll(-(H-R))+' scaleY(1)'},{transform:roll(0)+' scaleY(.72)'}],o),go(r1,[{transform:'scaleY(1)'},{transform:'scaleY(.72)'}],o),...[...L.querySelectorAll('.lt-rod i')].map(e=>go(e,[{backgroundPositionY:'0px'},{backgroundPositionY:'270px'}],o))])}
 seal.addEventListener('click',open);
-cl.addEventListener('click',async()=>{if(busy)return;busy=true;opened=false;cl.classList.remove('on');more.classList.remove('on');on();await unroll(false);harp([523.3,659.3,784],.12);await go(scr,[{transform:roll(mid),opacity:1},{transform:roll(mid-30)+' scale(.5)',opacity:0}],{duration:600,easing:'ease-in'});busy=false;ltOff();if(!demo)toast('편지는 내 기록에서 다시 펼쳐 볼 수 있습니다')});
+cl.addEventListener('click',async()=>{if(busy)return;busy=true;opened=false;cl.classList.remove('on');more.classList.remove('on');on();await unroll(false);harp([523.3,659.3,784],.12);await go(scr,[{transform:roll(mid),opacity:1},{transform:roll(mid-30)+' scale(.5)',opacity:0}],{duration:600,easing:'ease-in'});if(first&&has3){wallFinale();await go(L,[{opacity:1},{opacity:0}],{duration:1300,easing:'ease-in-out'});L.getAnimations().forEach(a=>a.cancel())}busy=false;ltOff();if(!demo)toast('편지는 내 기록에서 다시 펼쳐 볼 수 있습니다')});
 addEventListener('resize',()=>{if(!opened)return;L.getAnimations({subtree:true}).forEach(a=>{if([scr,pap,pin].includes(a.effect.target)||a.effect.target===r2)a.cancel()});size();moreOn();requestAnimationFrame(()=>{show()})});
 const ltOff=()=>{L.className='';document.body.style.overflow=''};
 L.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
@@ -2841,7 +2933,7 @@ queueMicrotask(() => setTab('today'));
     s.onerror = () => { want = null; s.remove(); toast('그림책을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요'); };
     document.head.append(s);
   };
-  wall.addEventListener('click', (e) => { const b = e.target.closest('[data-ib]'); if (b) tap(b); });
+  for (const box of [wall, $('#w3')]) box.addEventListener('click', (e) => { const b = e.target.closest('[data-ib]'); if (b) tap(b); });
   wall.addEventListener('keydown', (e) => { const b = e.target.closest('[data-ib]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(b); } });
 }
 /*ui.js 끝*/
@@ -2940,7 +3032,7 @@ const strip=()=>{const o=Object.assign({},EDEN.S);delete o.strokes;return o};
 const SBK=()=>'eden-sb-'+me;const getB=()=>+localStorage.getItem(SBK())||0;const setB=t=>{try{localStorage.setItem(SBK(),String(t))}catch(e){}};
 const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
 function mergeS(L,R){const nw=(R.ts||0)>(L.ts||0)?R:L,n=JSON.parse(JSON.stringify(Object.assign({},L,nw,{strokes:undefined})));
- for(const k of ['dd','bd','my','gold'])n[k]=uni(L[k],R[k]);if(L.dt||R.dt){n.dt={};for(const k of uni(Object.keys(L.dt||{}),Object.keys(R.dt||{})))n.dt[k]=uni((L.dt||{})[k],(R.dt||{})[k])}if(!n.startMon)n.startMon=L.startMon||R.startMon;
+ for(const k of ['dd','bd','my','gold'])n[k]=uni(L[k],R[k]);if(L.dt||R.dt){n.dt={};for(const k of uni(Object.keys(L.dt||{}),Object.keys(R.dt||{})))n.dt[k]=uni((L.dt||{})[k],(R.dt||{})[k])}if(!n.startMon)n.startMon=L.startMon||R.startMon;{const a=[L.rday,R.rday].filter(Boolean).sort();if(a.length)n.rday=a.at(-1);n.wnew=L.wnew}
  n.cd={};for(const b of uni(Object.keys(L.cd||{}),Object.keys(R.cd||{})))n.cd[b]=uni((L.cd||{})[b],(R.cd||{})[b]).sort((x,y)=>x-y);
  n.pos={};for(const k of uni(Object.keys(L.pos||{}),Object.keys(R.pos||{})))n.pos[k]=Math.max((L.pos||{})[k]||0,(R.pos||{})[k]||0);
  n.xm={};for(const k of uni(Object.keys(L.xm||{}),Object.keys(R.xm||{}))){const v=uni((L.xm||{})[k],(R.xm||{})[k]).filter(x=>x>(n.pos[k]||0));if(v.length)n.xm[k]=v}
@@ -4112,4 +4204,27 @@ body.ui .today.tpast.topen{background:#fdf0c0!important;border-color:#e3bf55!imp
 body.ui #pbody .pkg button[data-day]:not(.done){background:#f7e3a1;border-color:#e3bf55;color:#4a3608}
 body.ui #pbody .pkg button[data-day]:not(.done) small{color:#6b531b}
 @media(min-width:641px){body.ui #ufam[hidden]{display:none!important}} /* 패드: 가족 줄이 비었을 때 요일 칸을 가리지 않게 */
+
+/* 말씀 성벽(입체). 3D를 못 쓰는 기기에서는 has3이 없어 평면 벽돌이 그대로 보인다 */
+#w3,#wall.has3 #wallBody{display:none}
+body.ui #wall.has3 #w3{display:block;position:relative;flex:1;min-height:260px;margin-top:10px;border-radius:14px;overflow:hidden;background:#163022;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate}
+#w3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}#w3.ok canvas{opacity:1}
+#w3 .w3-wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:17px;color:#c3d3c3}#w3.ok .w3-wait{display:none}
+#w3 .w3-tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;padding:5px 14px;border-radius:99px;background:rgba(10,30,18,.78);color:#eef3ec;font-size:15px;white-space:nowrap;pointer-events:none}#w3 .w3-tip[hidden],#w3 :is(.w3-say.on:not(.top),.w3-msg.on)~.w3-tip,#w3:not(.ok) .w3-tip{display:none}
+#w3 .w3-say{position:absolute;left:0;right:0;bottom:12px;display:grid;justify-items:center;padding:0 12px;pointer-events:none;opacity:0;transition:opacity .6s}#w3 .w3-say.on{opacity:1}#w3 .w3-say.top{top:12px;bottom:auto}
+#w3 .w3-say div{max-width:520px;padding:11px 20px;border-radius:16px;background:rgba(10,30,18,.93);word-break:keep-all;text-align:center;font:700 clamp(15px,4.4vw,18px)/1.55 "Gowun Batang",serif;color:#fff3cf;text-wrap:balance}#w3 .w3-say small{display:block;font:15px/1.6 "Gowun Dodum",sans-serif;color:#c9d8c4}
+#w3 .w3-msg{position:absolute;inset:0;display:grid;place-items:center;padding:0 14px 22%;pointer-events:none;opacity:0;transition:opacity .5s;z-index:2}#w3 .w3-msg.on{opacity:1}
+#w3 .w3-msg p{margin:0;padding:18px 24px;border-radius:20px;background:rgba(10,30,18,.94);border:2px solid #e8b04b;text-align:center;font:700 clamp(17px,5.2vw,21px)/1.5 "Gowun Batang",serif;color:#ffe6a8;word-break:keep-all}
+#w3 button{font:inherit;border:0;cursor:pointer}
+#w3 .w3-snd{position:absolute;right:10px;top:10px;min-height:44px;padding:0 16px;border-radius:99px;background:rgba(13,34,22,.9);color:#eef3ec;font-size:16px;z-index:2}#w3 .w3-snd[hidden]{display:none}
+#w3 .w3-sec{position:absolute;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;padding:10px 12px 12px;border-radius:18px;background:rgba(13,34,22,.96);color:#eef3ec;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;cursor:default;z-index:3}#w3 .w3-sec[hidden]{display:none}
+#w3 .w3-sec b{font-size:19px}#w3 .w3-sec small{font-size:16px;color:#b9cdbd}#w3 .w3-sec>button{width:44px;height:44px;border-radius:50%;background:#22382a;color:inherit;font-size:24px;line-height:1}
+#w3 .w3-sec p{grid-column:1/-1;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px}#w3 .w3-sec p>*{position:relative;overflow:hidden;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:10px;font-size:17px;isolation:isolate}
+#w3 .w3-sec p span{background:#2a2f28;color:#c3ccc0;box-shadow:inset 0 0 0 1px #56604f}#w3 .w3-sec p span i{position:absolute;z-index:-1;inset:0 auto 0 0;opacity:.55}#w3 .w3-sec .o{background:#2f7d4a;color:#fff}#w3 .w3-sec .nw{background:#a4661f;color:#fff}
+#w3 .w3-sec em{grid-column:1/-1;font-style:normal;font-size:15px;color:#c9d8c4;margin-top:4px}#w3 .w3-sec em[hidden]{display:none}
+#w3 button:focus-visible{outline:3px solid #ffd66e;outline-offset:-3px}
+@media(max-width:360px){#w3 .w3-msg p{padding:14px 12px}#w3 .w3-say div{padding:8px 12px}#w3 .w3-sec p>*{font-size:16px;padding:0 9px}}
+/* 폰이 아닌 화면은 남는 높이를 그대로 준다 */
+@media(min-width:641px){body.ui #wall.has3 #w3{height:max(300px,calc(100dvh - var(--w3h,284px)))}}
+.p3 #w3 .w3-say div{font-size:22px}.p3 #w3 .w3-msg p{font-size:29px}
 </style>
