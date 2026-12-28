@@ -830,3 +830,4 @@ body:has(#uplan.on) #osbar{display:none!important}
 #kst .ln{min-height:44px;border:0;background:none;color:#5a4617;font-size:16px;font-family:inherit}
 #uday .ps .kst i{background:#ffc45c;color:#3b2906}#uday .ps .kst i::after{content:"★";background:none;width:auto;height:auto;font:700 13px/1 system-ui}
 body:has(#kst.on) #osbar,body:has(#kst.on) #fsbub{display:none!important}
+#uplan .pw{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 8px;border-radius:16px;background:#1a2a21;font-size:15px}#uplan .pw span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border:1.5px solid #4f7f5c;border-radius:20px;white-space:nowrap}#uplan .pw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#uplan .pw i{font-style:normal;color:#efab46;font-size:20px}

@@ -806,6 +806,18 @@ setInterval(() => {
   if (kTail == null || document.hidden || cube || edenBusy() || S.fresh?.length || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on')) return;
   const n = kTail; kTail = null; if (isKid()) kShow(n, true);
 }, 900);
+/* 고른 뒤에 한 번: 어디에서 다시 바꾸는지 알려 준다. after는 확인을 누른 다음에 할 일 */
+let pAfter = null;
+function planTell(title, after) {
+  pAfter = after;
+  uplan.firstElementChild.innerHTML = `<h2 id="upt">${title}</h2>
+    <p>읽기표는 <strong>언제든 다시 고를 수 있습니다.</strong> 화면 오른쪽 위의 <strong>더보기</strong>를 누르고 <strong>읽기표 바꾸기</strong>를 선택하세요.</p>
+    <div class="pw" aria-hidden="true"><span>${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</span><i>›</i><span>읽기표 바꾸기</span></div>
+    <p>바꾸어도 읽은 말씀과 스티커는 그대로 이어집니다.</p>
+    <button type="button" class="go" data-told>확인</button>`;
+  uplan.classList.add('on'); uplan.firstElementChild.scrollTop = 0;
+}
+function planTold() { const f = pAfter; pAfter = null; uplan.classList.remove('on'); if (f) f(); }
 function planSet(id) {
   save(); saveNow();
   const was = planId(S), moved = begun() && id !== was;
@@ -814,7 +826,9 @@ function planSet(id) {
   if (was === 'book' && begun()) S.plb = 1;
   movePlan(S, id); S.planAt = Date.now(); RET = null; VD = null;
   useUnit(S.unit); save(); saveNow(); uplan.classList.remove('on'); kSeen = null; if (id === 'kd') kLoad().catch(() => {}); renderHome(); renderGarden();
-  if (moved) { toast(`${josa(PLANS[id].nm, '으로', '로')} 옮겼습니다`); openPick(null, 'plan'); } else if (pMode === 'new') toast('오늘 분량부터 시작해 보세요');
+  const name = josa(PLANS[id].nm, '으로', '로'), after = moved ? () => openPick(null, 'plan') : pMode === 'new' ? () => toast('오늘 분량부터 시작해 보세요') : null;
+  if (pMode !== 'menu') planTell(moved ? `${name} 옮겼습니다` : pMode === 'new' ? `${name} 시작합니다` : '지금 읽기표로 계속 읽습니다', after);
+  else if (moved) { toast(`${name} 옮겼습니다`); after(); }
 }
 uplan.addEventListener('click', (e) => {
   const o = e.target.closest('[data-pl]');
@@ -822,7 +836,8 @@ uplan.addEventListener('click', (e) => {
   if (e.target.closest('[data-next]')) { if (pMode !== 'new' && pSel !== planId(S) && begun()) planCheck(); else if (pMode === 'menu' && pSel === planId(S)) uplan.classList.remove('on'); else planSet(pSel); return; }
   if (e.target.closest('[data-move]')) return planSet(pSel);
   if (e.target.closest('[data-back]')) return planList();
-  if (e.target.closest('[data-later]')) { if (pMode === 'ask') { S.plLater = ymd(NOWD()); save(); toast('더보기의 읽기표 바꾸기에서 언제든 고를 수 있습니다'); } uplan.classList.remove('on'); }
+  if (e.target.closest('[data-told]')) return planTold();
+  if (e.target.closest('[data-later]')) { if (pMode === 'ask') { S.plLater = ymd(NOWD()); save(); planTell('나중에 고르셔도 됩니다', null); } else uplan.classList.remove('on'); }
 });
 let pCalm = 0;
 setInterval(() => {
