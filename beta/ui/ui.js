@@ -492,17 +492,18 @@ for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, t
    평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
    S.rday 마지막으로 읽은 날, S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
    ?demo=wall3, ?demo=wall7 로 쉰 날의 장면을, ?demo=letter 로 완독 장면을 기록 없이 볼 수 있다. */
-const W3V = 1; /* wall3/ 안의 파일을 고치면 하나 올린다 */
+const W3V = 2; /* wall3/ 안의 파일을 고치면 하나 올린다 */
 const has3 = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch (e) { return false; } })();
 const w3 = mk(`<div id="w3"><canvas class="w3-c" role="img" aria-label="성 밖에서 바라본 말씀 성벽과 동산"></canvas><p class="w3-wait">성벽을 불러오는 중입니다</p>
-<div class="w3-say"><div></div></div><div class="w3-msg" role="status"><p>오늘 읽은 성경이<br>성벽 재건의 속도를 높였습니다</p></div><p class="w3-tip">성벽을 누르면 책 이름이 나옵니다</p>
-<button type="button" class="w3-snd" hidden>나팔소리 끄기</button><div class="w3-sec" hidden><b></b><small></small><button type="button" aria-label="닫기">×</button><p></p><em>색이 찬 책을 누르면 그림책이 열립니다</em></div></div>`);
+<div class="w3-say"><div></div></div><div class="w3-msg" role="status"><p>오늘 읽은 성경이<br>성벽 재건의 속도를 높였습니다</p></div><p class="w3-tip">책 이름을 누르면 그림책이 열립니다</p>
+<button type="button" class="w3-snd" hidden>나팔소리 끄기</button><div class="w3-sec" hidden><b></b><small></small><button type="button" aria-label="닫기">×</button><p></p><em>다 읽으면 그림책이 열립니다</em></div></div>`);
 $('#wall').append(w3); $('#wall').classList.toggle('has3', has3);
 let w3p = null, wTask = null, wEnd = null, wBye = null;
 const wallUrl = () => `wall3/wall.js?v=${W3V}`;
 function wallLoad() {
   if (!w3p) w3p = new Promise((ok, no) => {
     window.edenWallCfg = { root: w3, base: new URL('wall3/', location.href).href, vol: () => (S.sound ? VOL() : 0), hold: () => edenCover(), tap: () => { try { localStorage.setItem('eden-w3tip', 1); } catch (e) {} w3.querySelector('.w3-tip').hidden = true; },
+      order: () => S.bd, note: (i) => `읽은 장 ${(S.cd[i] || []).length} / ${CN[i]}`,
       frac: (i) => (S.bd.includes(i) ? 1 : Math.min(0.99, ((S.cd[i] || []).length + (S.rb === i ? 0.1 : 0)) / CN[i])) };
     const s = document.createElement('script'), bad = () => { clearTimeout(t); s.remove(); w3p = null; no(new Error('wall3')); }, t = setTimeout(bad, 20000);
     s.src = wallUrl(); s.onerror = bad; s.onload = () => { if (!window.edenWall) { $('#wall').classList.remove('has3'); return bad(); } clearTimeout(t); w3.classList.add('ok'); ok(window.edenWall); };
