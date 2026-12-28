@@ -65,7 +65,7 @@ body.ui .today.tlock .lock{display:none}
 #uweek .wd7 b{font-size:17px;line-height:1.2}
 #uweek .wd7 .dn{transform:none;background:light-dark(#dcefd6,#24492f);color:light-dark(#1f4a2a,#d5ecd8)}
 #uweek .wd7 .td{background:var(--deep);color:#fff}#uweek .wd7 .lk{color:var(--mute)}
-/* 아직 안 읽은 지난 말씀은 점선 칸 */
+/* 열려 있고 아직 안 읽은 칸. 색은 맨 아래에서 정한다 */
 #uweek .wd7 .op{border:1.5px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
 #uweek .wd7 .sel{border:1.5px solid var(--gold)}
 
