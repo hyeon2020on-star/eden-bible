@@ -406,19 +406,23 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 @media (prefers-reduced-motion:reduce){#gate{display:none}}
 #guide{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(8,18,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 #guide.on{opacity:1;visibility:visible;transition:opacity .45s}
-#guide .gcard{width:min(440px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:#121d18;color:#eef4ee;border-radius:26px;padding:20px 18px 18px;box-shadow:0 24px 70px rgba(0,0,0,.45);display:grid;gap:14px;transform:translateY(24px) scale(.96);transition:transform .5s cubic-bezier(.2,1.3,.4,1);touch-action:pan-y}
+#guide .gcard{position:relative;width:min(460px,100%);max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:#f8f2e2;color:#33291a;border-radius:6px;box-shadow:0 24px 70px rgba(0,0,0,.5);transform:translateY(24px);transition:transform .5s ease;touch-action:pan-y}
 #guide.on .gcard{transform:none}
-#guide .gtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#guide h2{margin:0;padding-top:5px;font-family:"Gowun Batang",serif;font-size:clamp(23px,6.6vw,28px);line-height:1.35;color:#eef4ee;word-break:keep-all}
-#guide .gx{flex:none;width:44px;height:44px;padding:0;border:1.5px solid #4f7f5c;border-radius:50%;background:#1a2a21;color:#eef4ee;font-size:24px;line-height:1;cursor:pointer}
-#guide ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
-#guide li{display:grid;gap:8px;justify-items:center;padding:13px 12px 12px;border:1.5px solid #2f4a3a;border-radius:16px;background:#1a2a21;text-align:center;font-size:16px;line-height:1.5;color:#dbe7dd;word-break:keep-all}
-#guide .gb{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 18px;border-radius:19px;font-size:16px;font-weight:700;white-space:nowrap}
-#guide .g1{background:linear-gradient(#f3b454,#dd9530);color:#1d1503}#guide .g3{background:#cfe6d0;color:#1c4a2b}
-#guide .g2{padding:0 14px 0 8px;background:#fbf7ec;color:#2a2418;font-family:"Gowun Batang",serif;font-weight:400}
-#guide .g2 i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2f7d4a;color:#fff;font:700 14px/1 sans-serif}
-#guide .gsay{margin:0;font-size:15px;line-height:1.6;text-align:center;color:#b9cabd;word-break:keep-all}
-#guide .gnext{width:100%;min-height:54px;border:0;border-radius:27px;background:linear-gradient(#f3b454,#dd9530);color:#1d1503;font-family:inherit;font-size:18px;font-weight:700;white-space:nowrap;cursor:pointer}
+/* 그림책 한 쪽처럼: 위는 동산 그림, 아래는 종이에 글 */
+#guide .xb{position:absolute;top:10px;right:10px;z-index:2}
+#guide .gpic{display:block;width:100%;height:clamp(120px,24dvh,230px);object-fit:cover;object-position:50% 40%}
+#guide .gpage{padding:20px 24px 0;animation:gin .4s ease;word-break:keep-all}
+@keyframes gin{from{opacity:0;transform:translateX(var(--gdx,16px))}to{opacity:1;transform:none}}
+#guide h2{margin:0 0 10px;font-family:"Gowun Batang",serif;font-size:clamp(22px,6.4vw,27px);line-height:1.35;color:#2b4a2f}
+#guide p{margin:0;font-family:"Gowun Batang",serif;font-size:16px;line-height:1.75;color:#3f3423}
+#guide blockquote{margin:16px 0;padding:0;text-align:center;font-family:"Gowun Batang",serif;font-size:clamp(17px,5vw,20px);font-weight:700;line-height:1.65;color:#2b4a2f;text-wrap:balance}
+#guide blockquote small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:#786544}
+#guide .gfine{font-size:14px;line-height:1.65;color:#6f5d3e}
+#guide .gnav{display:flex;align-items:center;gap:6px;padding:16px 24px 20px}
+#guide .gnav button{min-height:50px;border:0;border-radius:4px;font-family:"Gowun Batang",serif;font-size:17px;white-space:nowrap;cursor:pointer}
+#guide .gprev{margin-left:-12px;padding:0 12px;background:none;color:#6f5d3e}
+#guide .gnext{flex:1;background:#2b4a2f;color:#fbf6e8;font-weight:700}
+@media(max-height:720px){#guide .gpic{height:104px}#guide .gpage{padding-top:14px}#guide h2{margin-bottom:6px}#guide p{font-size:15px;line-height:1.65}#guide .gfine{font-size:13.5px;line-height:1.6}#guide blockquote{margin:11px 0}#guide .gnav{padding:12px 24px 14px}}
 .howbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:2px dashed #b9cdb4;background:#f2f7ef;color:#1f4d2b;font-size:16px;font-weight:700;cursor:pointer}
 .howbtn:hover{background:#e8f1e3}
 #manual{position:fixed;inset:0;z-index:72;background:rgba(8,18,12,.7);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
@@ -433,7 +437,7 @@ main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:99;transform:translate(-50%,20px);background:#17261c;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div id="guide" role="dialog" aria-modal="true" aria-labelledby="gttl"><div class="gcard"><div class="gtop"><h2 id="gttl">세 가지만 누르세요</h2><button type="button" class="gx" id="gclose" aria-label="닫기">×</button></div><ol><li><span class="gb g1">읽기 시작</span>오늘 읽을 말씀이 펼쳐집니다</li><li><span class="gb g2"><i>✓</i>태초에 하나님이</span>읽은 절의 동그라미를 누르세요</li><li><span class="gb g3">여기까지 읽음</span>읽은 곳을 저장하고 마칩니다</li></ol><p class="gsay">읽지 못한 날이 있어도 괜찮습니다.<br>다시 펼치는 그날이 새로운 시작입니다.</p><button type="button" class="gnext" id="gnext">시작하기</button></div></div><div id="manual" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="msheet"><div class="mhead"><h2>사용법</h2><button class="mx" id="mclose" aria-label="닫기">✕</button></div><div class="mbody" id="mbody"></div></div></div><div id="toast" role="status"></div><div id="warn" role="alert"><b>✋</b><span></span><small></small></div>
+<div id="guide" role="dialog" aria-modal="true" aria-label="시작 안내"><div class="gcard"><button type="button" class="xb" id="gclose" aria-label="닫기">×</button><div id="gbody"></div><div class="gnav"><button type="button" class="gprev" id="gprev">이전</button><button type="button" class="gnext" id="gnext">다음</button></div></div></div><div id="manual" role="dialog" aria-modal="true" aria-label="말씀의 동산 사용법"><div class="msheet"><div class="mhead"><h2>사용법</h2><button class="mx" id="mclose" aria-label="닫기">✕</button></div><div class="mbody" id="mbody"></div></div></div><div id="toast" role="status"></div><div id="warn" role="alert"><b>✋</b><span></span><small></small></div>
 
 <script src="bible.js"></script>
 <script>
@@ -1715,12 +1719,19 @@ $('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(Math.max(
 `<div class="mybk"><button data-mb="all" class="${myF==null?'on':''}">전체<small>(${all.length})</small></button>${bks.map(([i,n])=>`<button data-mb="${i}" class="${myF===i?'on':''}" title="${esc(NB[i])}">${esc(AB[i])}<small>(${n})</small></button>`).join('')}</div>`;
 }
 
-/* 시작 안내: 한 장. 읽기표 고르기와 비추는 안내(COACH)가 이어진다 */
-function openGuide(){$('#gnext').textContent=S.guided?'확인':'시작하기';$('#guide .gcard').scrollTop=0;$('#guide').classList.add('on');document.body.style.overflow='hidden'}
+/* 시작 안내: 그림책 두 쪽. [그림, 제목, 글]. 처음에는 비어 있는 동산, 다음은 가득 찬 동산 */
+const GUIDE=[
+['why/g0.jpg','말씀을 읽는다는 것',`<p>성경 읽기는 지식을 쌓는 일이기 전에, 날마다 하나님 앞에 서서 그분의 음성을 듣는 일입니다. 하루 분량을 꾸준히 읽으면 약 4개월 만에 성경 전체를 한 번 읽게 됩니다.</p><blockquote>주의 말씀은 내 발에 등이요<br>내 길에 빛이니이다<small>시편 119:105</small></blockquote><p>오늘 결심한 이 걸음이, 말씀으로 가꾸는 하나의 동산이 됩니다.</p>`],
+['why/g2.jpg','이제 함께 시작합니다',`<p>완벽하게 읽지 못한 날이 있어도 괜찮습니다. 다시 펼치는 그날이 새로운 시작입니다. 날마다 조금씩, 말씀이 마음에 심기고 자라 가기를 바랍니다.</p><blockquote>너희는 여호와의 선하심을<br>맛보아 알지어다<small>시편 34:8</small></blockquote><p class="gfine">처음 며칠은 필요한 순간에 짧은 안내가 나옵니다. 자세한 사용법은 오른쪽 위 <b>더보기</b>의 <b>사용법 보기</b>에서 언제든 볼 수 있습니다.</p>`]];
+let gi=0;function gRender(dir){const [pic,t,b]=GUIDE[gi],last=gi===GUIDE.length-1;$('#gbody').innerHTML=`<img class="gpic" src="${pic}" alt="" width="780" height="448"><div class="gpage" style="--gdx:${dir<0?'-16px':'16px'}"><h2>${t}</h2>${b}</div>`;
+$('#guide .gcard').scrollTop=0;$('#gprev').hidden=gi===0;$('#gnext').textContent=last?'동산으로 들어가기':'다음'}
+function gGo(d){const n=gi+d;if(n<0||n>=GUIDE.length)return;gi=n;gRender(d)}
+function openGuide(){gi=0;GUIDE.forEach(g=>{new Image().src=g[0]});gRender(1);$('#guide').classList.add('on');document.body.style.overflow='hidden'}
 function gate(w){if(w&&window.WELCOME){try{return WELCOME(w)}catch(e){}}const g=document.createElement('div');g.id='gate';g.innerHTML='<div class="dr dl"></div><div class="dr dR"></div><div class="bm"></div><div class="gl"></div><div class="sp"></div>'+(w?'<div class="vl"></div><div class="gwl"><b></b><span></span></div>':'');if(w){g.querySelector('.gwl b').textContent=w[0];g.querySelector('.gwl span').textContent=w[1]}document.body.appendChild(g);scrollTo(0,0);setTimeout(()=>{const b=document.body;if(b.classList.contains('wrev'))return;b.classList.add('wrev');setTimeout(()=>b.classList.remove('wrev'),3300)},w?2900:1900);setTimeout(()=>g.remove(),w?4300:3100)}
 function closeGuide(){if($('#guide').classList.contains('on'))gate();$('#guide').classList.remove('on');document.body.style.overflow='';if(!S.guided){S.guided=1;save()}}
-$('#gnext').addEventListener('click',closeGuide);$('#gclose').addEventListener('click',closeGuide);$('#howto').addEventListener('click',openGuide);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#guide').classList.contains('on'))closeGuide()});
+$('#gnext').addEventListener('click',()=>gi<GUIDE.length-1?gGo(1):closeGuide());$('#gprev').addEventListener('click',()=>gGo(-1));$('#gclose').addEventListener('click',closeGuide);$('#howto').addEventListener('click',openGuide);
+{let gx=null,gy=0;const g=$('#guide .gcard');g.addEventListener('pointerdown',e=>{gx=e.target.closest('button')?null:e.clientX;gy=e.clientY});g.addEventListener('pointerup',e=>{if(gx==null)return;const dx=e.clientX-gx,dy=e.clientY-gy;gx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)gGo(dx<0?1:-1)})}
+addEventListener('keydown',e=>{if(!$('#guide').classList.contains('on'))return;if(e.key==='ArrowRight')gGo(1);if(e.key==='ArrowLeft')gGo(-1);if(e.key==='Escape')closeGuide()});
 
 /* 사용법: 맨 위는 꼭 필요한 세 걸음, 그 아래는 "하고 싶은 일"로 찾는 질문 목록.
    MAN = [열쇠말, 질문, 답, 그림(없으면 ''), 찾기에만 쓰는 말]. 열쇠말은 매주 한 가지 알려 주기(checkTip)에서도 쓴다. */
