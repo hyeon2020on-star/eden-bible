@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228211746';
+(function(){const APP_VER=window.APP_VER='20261228214340';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2608,7 +2608,7 @@ document.addEventListener('click', (e) => {
   if (w) { const t = today(), k = Math.floor((VD ?? t) / 7) + +w.dataset.wk; showDay(Math.floor(t / 7) === k ? t : k * 7); }
 });
 
-document.addEventListener('click', (e) => { if (e.target.closest('#lkm [data-lk=my]')) { $('#lkm').classList.remove('on'); if (rd.classList.contains('on')) closeReader(); setTab('mine'); e.stopPropagation(); } }, true);
+document.addEventListener('click', (e) => { if (e.target.closest('#lkm [data-lk=my]')) { $('#lkm').classList.remove('on'); if (rd.classList.contains('on')) closeReader(true); setTab('mine'); e.stopPropagation(); } }, true);
 
 /* 읽기 화면 */
 const rd = $('#reader');
@@ -2701,7 +2701,7 @@ $('#uread').addEventListener('click', () => {
       finishUnit(); if (!wallReady()) return;
       const got = [S.fresh, S.pfx], gift = !!(got[0]?.length || got[1]), say = $('#doneTxt').innerHTML, more = $('#nextCh').style.display !== 'none' && $('#nextCh').textContent;
       if (got[0]?.length) S.rb = got[0].at(-1); /* 방금 마친 책이 있으면 그 자리에 돌이 박힌다 */
-      S.fresh = false; S.pfx = null; closeReader(); [S.fresh, S.pfx] = got; saveNow();
+      S.fresh = false; S.pfx = null; closeReader(true); [S.fresh, S.pfx] = got; saveNow();
       const home = () => { if (gift) closeReader(); else setTab('today'); };
       wallWin(() => { bye.firstChild.innerHTML = `<h2>오늘 분량을 마쳤습니다</h2><p class="ok">${say}</p><button data-main>${gift ? '동산으로 가기' : '메인 화면 보기'}</button>${more && !gift ? `<button data-more>${more}</button>` : ''}`; byeHome = home; bye.classList.add('on'); document.body.style.overflow = 'hidden'; }, () => { if (gift) setTimeout(closeReader, 0); });
       return;
@@ -2710,7 +2710,7 @@ $('#uread').addEventListener('click', () => {
   const got = ckN(), all = V.length, where = `${NB[at.b]} ${at.c}${unit(at.b)} ${at.v}절`, was = RET;
   if (was) toast(`${where}까지 읽음으로 저장했습니다`);
   const play = wallReady();
-  closeReader(); if (!play) setTab('today'); saveNow();
+  closeReader(true); if (!play) setTab('today'); saveNow();
   if (was && play) wallWin();
   if (was) return; /* 지난 날을 다시 읽던 중이면 메인으로만 돌아간다 */
   bye.firstChild.innerHTML = `<h2>오늘은 여기까지</h2><p class="at">${esc(where)}까지 읽었습니다</p>
@@ -2725,12 +2725,12 @@ bye.addEventListener('click', (e) => { if (e.target.closest('[data-main]')) byeO
 let hid = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) hid = bye.classList.contains('on'); else if (hid) { hid = false; byeOff(); } });
 
-/* 절을 체크한 뒤 나가기를 눌러도 성벽 장면을 먼저 보여 준다. 새로 붙을 스티커나 조각이 있으면 장면 뒤에 동산으로 이어진다 */
+/* 절을 체크한 뒤 어느 단추로 읽기 화면을 나가도(나가기, 마침 창과 본문 끝의 동산으로 가기) 성벽 장면을 먼저 보여 준다. 새로 붙을 스티커나 조각이 있으면 장면 뒤에 동산으로 이어진다 */
 function wallLeave() {
   if (!wallReady()) return false;
   const got = [S.fresh, S.pfx], gift = !!(got[0]?.length || got[1]), next = () => { if (gift) closeReader(); };
   if (got[0]?.length) S.rb = got[0].at(-1);
-  S.fresh = false; S.pfx = null; closeReader(); [S.fresh, S.pfx] = got; saveNow();
+  S.fresh = false; S.pfx = null; closeReader(true); [S.fresh, S.pfx] = got; saveNow();
   wallWin(next, () => { if (gift) setTimeout(closeReader, 0); else toast('읽은 곳을 저장했습니다'); });
   return true;
 }
@@ -2739,8 +2739,9 @@ function wallLeave() {
 $('#toGarden').textContent = '동산으로 가기';
 const reward = () => { if ((Array.isArray(S.fresh) && S.fresh.length) || Array.isArray(S.pfx)) setTab('garden'); else if (tab !== 'today') setTab('today'); };
 new MutationObserver(() => { const on = rd.classList.contains('on'); if (!on && rd.dataset.was) { rd.dataset.was = ''; if (tab === 'today') renderGarden(); } if (on) rd.dataset.was = 1; }).observe(rd, { attributes: true, attributeFilter: ['class'] });
-const close0 = closeReader; closeReader = function () { reward(); close0(); };
-for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, true);
+/* now가 true이면 성벽을 거치지 않고 바로 닫는다 */
+const close0 = closeReader; closeReader = function (now) { if (now !== true && rd.classList.contains('on') && wallLeave()) return; reward(); close0(); };
+for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', (e) => { if (wallLeave()) e.stopImmediatePropagation(); else reward(); }, true);
 /* 말씀 성벽(입체): 그림은 wall3/wall.js가 그리고, 여기서는 언제 어떤 장면을 보일지 정한다.
    평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
    S.rday 마지막으로 읽은 날, S.rts 그 시각(가족 화면의 '오늘 읽음'), S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
