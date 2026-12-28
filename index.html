@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228073042';
+(function(){const APP_VER=window.APP_VER='20261228074833';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2183,6 +2183,17 @@ function padMenus() {
   $('#utabs [data-tab=mine]').lastChild.textContent = on ? '기록·함께' : '내 기록';
   if (document.body.dataset.tab && real(tab) !== tab) setTab(tab);
 }
+/* 패드의 가족 자리: 가족 목록이 없을 때 자리를 비우거나 없애지 않고 까닭과 할 일을 알려 준다 */
+const famNone = mk('<section class="card" id="famNone"><h3>함께 읽는 가족</h3><p></p><button class="btn mini" type="button"></button></section>');
+$('#famCard').after(famNone); famNone.dataset.t = 'share'; shareEls.push(famNone);
+function famWhy() {
+  famNone.hidden = !$('#famCard').hidden;
+  if (famNone.hidden) return;
+  const st = localStorage.getItem('eden-ok') ? window.famState || 'wait' : 'out';
+  const [say, b] = { out: ['이 기기는 아직 가족 모임에 들어와 있지 않습니다. 이름으로 들어오면 가족의 읽기가 보입니다.', $('#famBtn').hidden ? '' : '이름으로 들어가기'], solo: ['아직 함께 읽는 가족이 없습니다. 가족이 들어오면 여기에 읽은 모습이 보입니다.', ''], err: ['가족 소식을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. 잠시 뒤 스스로 다시 불러옵니다.', '다시 불러오기'], wait: ['가족 소식을 불러오고 있습니다.', ''] }[st] || ['가족 소식을 불러오고 있습니다.', ''];
+  famNone.querySelector('p').textContent = say; const btn = famNone.querySelector('button'); btn.textContent = b; btn.hidden = !b; btn.onclick = () => (st === 'out' ? $('#famBtn').click() : location.reload());
+}
+new MutationObserver(famWhy).observe($('#famCard'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('famstate', famWhy); famWhy();
 addEventListener('resize', padMenus); padMenus();
 function setTab(k) {
   k = real(k); tab = k; document.body.dataset.tab = k; zoomOff();
@@ -2887,17 +2898,20 @@ function homeModal(msg,bt){if(document.getElementById('osm')||sessionStorage.get
   +'<div style="margin-top:14px">'+bt.map((x,i)=>'<button data-b="'+i+'" style="'+B+(i?'border:1.5px solid #1f4d2b;background:#fff;color:#1f4d2b':'border:0;background:#1f4d2b;color:#fff')+'">'+x[0]+'</button>').join('')+'</div>'
   +'<button data-n style="margin-top:10px;border:0;background:none;color:#8a8270;font-size:14px;text-decoration:underline;font-family:inherit">'+(bt.length?'나중에':'알겠습니다')+'</button></div>';
  document.body.appendChild(m);m.onclick=e=>{const t=e.target;if(t.closest('[data-nt]')){const p=m.querySelector('[data-ntp]');p.hidden=!p.hidden;t.closest('[data-nt]').textContent='🔔 알림을 받으려면 '+(p.hidden?'▾':'▴');return}const b=t.closest('[data-b]');if(b){bt[+b.dataset.b][1]();return}if(t.closest('[data-n]'))m.remove()}}
-let famOn=false,famT=0,notesN=10;
+let famOn=false,famT=0,famR=0,notesN=10;
+/* 가족 목록을 못 불러왔을 때는 보이던 것을 지우지 않고 곧 다시 불러온다 */
+const famSay=s=>{window.famState=s;dispatchEvent(new Event('famstate'))},famAgain=()=>{clearTimeout(famR);famR=setTimeout(()=>{if(!document.hidden)famLoad()},8000)};
+addEventListener('online',()=>famLoad());document.addEventListener('visibilitychange',()=>{if(!document.hidden)famLoad()});
 async function famStart(){try{await setDoc(doc(fs,'link/'+auth.currentUser.uid),{h:me,g:G,ts:Date.now()})}catch(e){}famOn=true;famLoad();clearInterval(famT);famT=setInterval(()=>{if(!document.hidden)famLoad()},90000);
  const nw=$('#noteW');if(nw)nw.onclick=()=>famNote(null);const nb=$('#noteBtn');if(nb)nb.hidden=false;}
 const nmOf=n=>String(n||'?').replace(/\s/g,'');
 async function famLoad(){if(!famOn)return;const E=window.EDEN;
- try{const pg=(await getDocs(collection(fs,P(G,'progress')))).docs.map(x=>({id:x.id,...x.data()}));const ap=new Set();await Promise.all(pg.map(async p=>{try{const a=await getDoc(doc(fs,P(G,'approved/'+p.id)));if(a.exists()&&a.data().ok)ap.add(p.id)}catch(e){}}));
+ try{const ps=await getDocs(collection(fs,P(G,'progress')));if(ps.metadata&&ps.metadata.fromCache&&ps.docs.length<2){famSay('err');famAgain();return}const pg=ps.docs.map(x=>({id:x.id,...x.data()}));const ap=new Set();await Promise.all(pg.map(async p=>{try{const a=await getDoc(doc(fs,P(G,'approved/'+p.id)));if(a.exists()&&a.data().ok)ap.add(p.id)}catch(e){ap.err=1}}));if(ap.err&&ap.size<2){famSay('err');famAgain();return}
   const mem=pg.filter(p=>ap.has(p.id));const m={};mem.forEach(p=>{if(p.id===me)return;(p.my||[]).forEach(k=>{(m[k]||(m[k]=[])).push(nmOf(p.name))})});E.famMy(m);
   const now=Date.now(),today=new Date().toDateString();mem.sort((a,b)=>(a.id===me?-1:b.id===me?1:(b.dd||0)-(a.dd||0)));
   const L=$('#famList');if(L&&mem.length>1){$('#famCard').hidden=false;L.innerHTML=mem.map(p=>{const pl=p.pl||E.PL,dd=p.dd||0,rd=p.lr&&new Date(p.lr).toDateString()===today,dg=p.lr?Math.floor((now-p.lr)/864e5):null;
    const st=rd?'<span class="fs ok">오늘 읽음 ✓</span>':dg==null?'<span class="fs">시작 전</span>':`<span class="fs">${dg<=1?'어제':dg+'일 전'} 읽음</span>`;
-   return `<div class="fr${p.id===me?' me':''}"><b>${esc(nmOf(p.name))}</b><div class="fb2"><i style="width:${Math.min(100,dd/pl*100).toFixed(1)}%"></i></div>${st}<div class="fd">${dd}일 / ${pl}일 · 다 읽은 책 ${p.bd||0}권${p.at?' · '+esc(p.at):''}</div></div>`}).join('')}else if($('#famCard'))$('#famCard').hidden=true}catch(e){}
+   return `<div class="fr${p.id===me?' me':''}"><b>${esc(nmOf(p.name))}</b><div class="fb2"><i style="width:${Math.min(100,dd/pl*100).toFixed(1)}%"></i></div>${st}<div class="fd">${dd}일 / ${pl}일 · 다 읽은 책 ${p.bd||0}권${p.at?' · '+esc(p.at):''}</div></div>`}).join('');famSay('ok')}else if($('#famCard')){$('#famCard').hidden=true;famSay('solo')}}catch(e){famSay('err');famAgain()}
  notesLoad()}
 async function notesLoad(){const C=$('#noteCard'),L=$('#noteList');if(!C||!L)return;try{const q=await getDocs(query(collection(fs,P(G,'notes')),orderBy('ts','desc'),limit(notesN+1)));C.hidden=false;const ds=q.docs.map(x=>({id:x.id,...x.data()}));const more=ds.length>notesN;
   L.innerHTML=ds.length?ds.slice(0,notesN).map(n=>{const t=new Date(n.ts||0);return `<div class="nt" data-nid="${esc(n.id)}"><div class="nh"><b>${esc(nmOf(n.name))}</b><span>${(+n.d)+1}일차 · ${t.getMonth()+1}월 ${t.getDate()}일</span>${n.h===me?`<span class="na"><button data-ne="${+n.d}">수정</button><button data-nd2="${esc(n.id)}">삭제</button></span>`:''}</div><div class="nb">${esc(n.text||'')}</div></div>`}).join('')+(more?'<button class="nmore" data-nm>더 보기</button>':''):'<p class="mute" style="margin:6px 0 0;font-size:14px">아직 나눈 글이 없어요. 오늘 읽기를 마치고 첫 은혜를 나눠 주세요.</p>';
@@ -4084,10 +4098,9 @@ body.ui.p3 #noteCard #noteW{grid-row:1}
 /* 좁은 세로 화면(아이패드 미니, 작은 갤럭시탭) */
 @media(max-width:860px){html body.ui.p3 #umy #myList .mv .row .btn{font-size:14px;padding:6px 10px}.p3 #umy #myList .mv .row{gap:5px}}
 @media(max-width:800px){body.ui.p3{--fz:1.02;--pz:1.12}body.ui.p3 .pcard{column-gap:14px}body.ui.p3 .pcard .dbox.big{width:112px;height:112px}body.ui.p3 .pcard .dbox.big b{font-size:24px}body.ui.p3 .pcard #ameta{font-size:16px;white-space:nowrap}body.ui.p3 .pcard .btn{font-size:16px;padding:6px 14px;white-space:nowrap}body.ui.p3 #umine>.card{padding:14px 16px}.p3 #umy #myList .mv p{font-size:20px}html body.ui.p3 #myList .mybk{width:56px}}
-/* 가족이 아직 혼자이거나, 가족 없이 읽을 때 빈자리가 남지 않게 */
-body.ui.p3[data-tab=mine] main:has(>#famCard[hidden])>#noteCard{grid-row:2/4}
-body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>#umine{grid-column:1/-1}
-body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>.uh{display:none!important}
+/* 가족 목록이 없을 때의 안내 (패드에서만) */
+body.ui:not(.p3) #famNone,body.ui #famNone[hidden]{display:none!important}
+body.ui.p3[data-tab=mine] #famNone{grid-column:2;grid-row:2;zoom:var(--fz,1.15);padding:16px;align-self:start;display:grid;gap:10px;justify-items:start}#famNone p{margin:0;font-size:16px;line-height:1.6;color:var(--mute)}
 body.ui.p3 :is(#famCard,#noteCard)[hidden]{display:none!important}
 
 /* 다 읽은 날은 연초록, 열려 있고 아직 읽을 날은 연노랑 */

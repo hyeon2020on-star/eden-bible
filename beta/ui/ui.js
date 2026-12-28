@@ -68,6 +68,17 @@ function padMenus() {
   $('#utabs [data-tab=mine]').lastChild.textContent = on ? '기록·함께' : '내 기록';
   if (document.body.dataset.tab && real(tab) !== tab) setTab(tab);
 }
+/* 패드의 가족 자리: 가족 목록이 없을 때 자리를 비우거나 없애지 않고 까닭과 할 일을 알려 준다 */
+const famNone = mk('<section class="card" id="famNone"><h3>함께 읽는 가족</h3><p></p><button class="btn mini" type="button"></button></section>');
+$('#famCard').after(famNone); famNone.dataset.t = 'share'; shareEls.push(famNone);
+function famWhy() {
+  famNone.hidden = !$('#famCard').hidden;
+  if (famNone.hidden) return;
+  const st = localStorage.getItem('eden-ok') ? window.famState || 'wait' : 'out';
+  const [say, b] = { out: ['이 기기는 아직 가족 모임에 들어와 있지 않습니다. 이름으로 들어오면 가족의 읽기가 보입니다.', $('#famBtn').hidden ? '' : '이름으로 들어가기'], solo: ['아직 함께 읽는 가족이 없습니다. 가족이 들어오면 여기에 읽은 모습이 보입니다.', ''], err: ['가족 소식을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. 잠시 뒤 스스로 다시 불러옵니다.', '다시 불러오기'], wait: ['가족 소식을 불러오고 있습니다.', ''] }[st] || ['가족 소식을 불러오고 있습니다.', ''];
+  famNone.querySelector('p').textContent = say; const btn = famNone.querySelector('button'); btn.textContent = b; btn.hidden = !b; btn.onclick = () => (st === 'out' ? $('#famBtn').click() : location.reload());
+}
+new MutationObserver(famWhy).observe($('#famCard'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('famstate', famWhy); famWhy();
 addEventListener('resize', padMenus); padMenus();
 function setTab(k) {
   k = real(k); tab = k; document.body.dataset.tab = k; zoomOff();

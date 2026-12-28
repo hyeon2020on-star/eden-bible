@@ -756,10 +756,9 @@ body.ui.p3 #noteCard #noteW{grid-row:1}
 /* 좁은 세로 화면(아이패드 미니, 작은 갤럭시탭) */
 @media(max-width:860px){html body.ui.p3 #umy #myList .mv .row .btn{font-size:14px;padding:6px 10px}.p3 #umy #myList .mv .row{gap:5px}}
 @media(max-width:800px){body.ui.p3{--fz:1.02;--pz:1.12}body.ui.p3 .pcard{column-gap:14px}body.ui.p3 .pcard .dbox.big{width:112px;height:112px}body.ui.p3 .pcard .dbox.big b{font-size:24px}body.ui.p3 .pcard #ameta{font-size:16px;white-space:nowrap}body.ui.p3 .pcard .btn{font-size:16px;padding:6px 14px;white-space:nowrap}body.ui.p3 #umine>.card{padding:14px 16px}.p3 #umy #myList .mv p{font-size:20px}html body.ui.p3 #myList .mybk{width:56px}}
-/* 가족이 아직 혼자이거나, 가족 없이 읽을 때 빈자리가 남지 않게 */
-body.ui.p3[data-tab=mine] main:has(>#famCard[hidden])>#noteCard{grid-row:2/4}
-body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>#umine{grid-column:1/-1}
-body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>.uh{display:none!important}
+/* 가족 목록이 없을 때의 안내 (패드에서만) */
+body.ui:not(.p3) #famNone,body.ui #famNone[hidden]{display:none!important}
+body.ui.p3[data-tab=mine] #famNone{grid-column:2;grid-row:2;zoom:var(--fz,1.15);padding:16px;align-self:start;display:grid;gap:10px;justify-items:start}#famNone p{margin:0;font-size:16px;line-height:1.6;color:var(--mute)}
 body.ui.p3 :is(#famCard,#noteCard)[hidden]{display:none!important}
 
 /* 다 읽은 날은 연초록, 열려 있고 아직 읽을 날은 연노랑 */
