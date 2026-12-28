@@ -2245,7 +2245,7 @@ document.addEventListener('click', (e) => {
   if (b) { const el = document.getElementById(M_TO[b.id]); mFrom = el ? { el, x: false } : null; if (el) mWatch.observe(el, { attributes: true, attributeFilter: ['class'] }); return; }
   if (!mFrom || !mFrom.el.contains(e.target)) return;
   const { el } = mFrom;
-  mFrom.x = e.target === el || !!e.target.closest('.x,.mx,[aria-label="닫기"],[data-x],[data-px],[data-later],#gskip');
+  mFrom.x = e.target === el || !!e.target.closest('.x,.mx,[aria-label="닫기"],[data-x],[data-px],[data-later]');
   /* 시작 안내를 다시 보다 닫을 때는 동산 문이 열리는 장면을 거치지 않는다 */
   if (mFrom.x && el.id === 'guide' && e.target !== el) { e.stopPropagation(); el.classList.remove('on'); document.body.style.overflow = ''; }
 }, true);
