@@ -256,7 +256,7 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 전날 밤 10시에 열리는 날 */
-  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : other ? '미리 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(u.sub)}</span><h2>${esc(u.title)}</h2></div>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${wait ? `aria-label="${whenTxt(wait.until)}에 열립니다"` : ''} ${lock ? 'disabled' : ''}>${go}</button></div>
