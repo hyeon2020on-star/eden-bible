@@ -515,7 +515,7 @@ for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', reward, t
    평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
    S.rday 마지막으로 읽은 날, S.rts 그 시각(가족 화면의 '오늘 읽음'), S.wnew 아직 성벽에서 보지 않은 새 읽음, S.rb 마지막에 읽은 책.
    ?demo=wall3, ?demo=wall7 로 쉰 날의 장면을, ?demo=letter 로 완독 장면을 기록 없이 볼 수 있다. */
-const W3V = 4; /* wall3/ 안의 파일을 고치면 하나 올린다 */
+const W3V = 3; /* wall3/ 안의 파일을 고치면 하나 올린다 */
 const has3 = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch (e) { return false; } })();
 const w3 = mk(`<div id="w3"><canvas class="w3-c" role="img" aria-label="성 밖에서 바라본 말씀 성벽과 동산"></canvas><p class="w3-wait">성벽을 불러오는 중입니다</p>
 <div class="w3-say"><div></div></div><div class="w3-msg" role="status"><p>오늘 읽은 성경이<br>성벽 재건의 속도를 높였습니다</p></div><p class="w3-tip">책 이름을 누르면 그림책이 열립니다</p>
