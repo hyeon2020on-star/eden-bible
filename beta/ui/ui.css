@@ -798,3 +798,23 @@ body.ui #wall.has3 #w3{display:block;position:relative;flex:1;min-height:260px;m
    글자 크기와 동산 확대는 앱이 따로 처리한다. vz는 그래도 확대되었을 때 옮기고 줄일 수 있게 풀어 주는 표시(ui.js) */
 html{touch-action:pan-x pan-y}
 html.vz,html.vz *{touch-action:auto!important}
+
+/* 읽기표 고르기 */
+#uplan .sheet{max-width:440px;max-height:calc(100dvh - 24px);overflow:auto;gap:12px;padding:22px 18px 16px;background:#121d18;color:#eef4ee}
+#uplan h2{position:static;margin:0;padding:0;font-size:24px;line-height:1.25;word-break:keep-all;background:none}
+#uplan p{margin:0;font-size:15px;line-height:1.6;color:#b9cabd;word-break:keep-all}#uplan p strong{color:#ffd58a}
+#uplan .pn{font-size:13px;line-height:1.5}#uplan .c{text-align:center}
+#uplan .pl{display:grid;gap:9px}
+#uplan .pl button{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:2px 10px;align-items:center;width:100%;margin:0;padding:11px 13px;border:1.5px solid #2f4a3a;border-radius:16px;background:#1a2a21;color:#eef4ee;text-align:left;font-family:inherit}
+#uplan .pl b{font-size:17px;line-height:1.35}#uplan .pl span:not(.pb){font-size:14px;line-height:1.5;color:#b9cabd;word-break:keep-all}
+#uplan .pl [aria-checked=true]{border-color:#efab46;background:#24563a}#uplan .pl [aria-checked=true] b::before{content:"✓ "}#uplan .pl [aria-checked=true] span{color:#e6f0e8}
+#uplan .pb{grid-area:1/2/3/3;display:flex;align-items:flex-end;gap:3px;height:46px}#uplan .pb i{flex:1;border-radius:2px 2px 0 0;background:#74c08f}#uplan .pb i:nth-child(n+6){background:#ffc45c}
+#uplan .go{min-height:54px;border:0;border-radius:27px;background:linear-gradient(#f3b454,#dd9530);color:#1d1503;font-size:18px;font-weight:700;font-family:inherit}
+#uplan .ln{min-height:44px;border:0;background:none;color:#9fd3b0;font-size:16px;font-weight:400;font-family:inherit}
+#uplan .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#uplan .pk div{padding:10px 4px;border-radius:14px;background:#1a2a21;text-align:center;font-size:14px;color:#b9cabd}#uplan .pk b{display:block;font-size:23px;line-height:1.3;color:#ffd58a}
+#uplan ul{display:grid;gap:9px;margin:0;padding:0;list-style:none;font-size:15px;line-height:1.55;word-break:keep-all}#uplan li{position:relative;padding-left:24px}#uplan li::before{content:"✓";position:absolute;left:3px;color:#74c08f;font-weight:700}
+/* 본문은 읽고 시편이나 지혜서가 남은 날: 반쪽 초록 */
+#uweek .wd7 .hf.op{background:linear-gradient(#24492f 46%,#f7e3a1 46%);color:#d5ecd8}#uweek .wd7 .hf.op b{color:#4a3608}
+#uweek .wd7 .hf.lk{background:linear-gradient(#24492f 46%,var(--soft) 46%);color:#d5ecd8}#uweek .wd7 .hf.lk b{color:var(--mute)}
+body.ui #pbody .pkg button.hf[data-day]:not(.done),body.ui #pbody .pkg button.hf.lk{background:linear-gradient(90deg,#2a5236 50%,#1b2f23 50%);border-color:#74c08f;color:#e3f3dc;opacity:1}
+body.ui #pbody .pkg button.hf[data-day]:not(.done){border-color:#e3bf55}body.ui #pbody .pkg button.hf small{color:#c4d6c9!important}
