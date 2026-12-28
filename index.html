@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228214340';
+(function(){const APP_VER=window.APP_VER='20261228234236';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1766,7 +1766,7 @@ const MAN=[
 ['erase','잘못 쓴 것을 지우고 싶어요','<b>지우개</b>로 문지르거나 <b>되돌리기</b>를 누르세요. 필기 중에 화면을 <b>두 번 톡톡</b> 하면 지우개로 바뀌고, <b>두 손가락으로 톡</b> 하면 방금 쓴 획이 지워집니다.','pen','지우개 되돌리기 취소 모두 지우기'],
 ['flip','필기 중에 책장이 안 넘어가요','<b>필기 끝</b>을 누르면 손가락으로 넘길 수 있습니다. 펜슬로 한 번 쓴 뒤에는 필기는 펜슬로, 넘기기는 손가락으로 합니다.','','넘기기 쪽 펜슬'],
 ['zoom','동산을 크게 보고 싶어요','아래 <b>동산</b>에서 그림을 <b>두 손가락으로 벌리세요</b>. 밀어서 옮길 수 있고, <b>전체 보기</b>를 누르면 돌아옵니다.','','확대 스티커'],
-['menu','다른 화면으로 가고 싶어요','아래 메뉴를 누르거나 화면을 <b>좌우로 미세요</b>. 오른쪽 위 <b>더보기</b>에는 사용법과 숨겨진 기능, 시작 안내가 있습니다.','menu','메뉴 이동 밀기 더보기']];
+['menu','다른 화면으로 가고 싶어요','아래 메뉴를 누르거나 화면을 <b>좌우로 미세요</b>. 맨 끝에서 더 밀면 반대쪽 끝 메뉴로 이어집니다. 오른쪽 위 <b>더보기</b>에는 사용법과 숨겨진 기능, 시작 안내가 있습니다.','menu','메뉴 이동 밀기 더보기']];
 let mBuilt=false,stI=0,stT;
 /* 세 걸음: 옆으로 미는 판. 5초마다 다음으로 가고 셋째 다음에는 첫째로 돌아온다. 손을 대면 멈췄다가 8초 뒤 다시 움직인다. */
 function stMark(i){stI=i;$$('#mst .sb button').forEach((e,k)=>{e.classList.toggle('on',k===i);e.setAttribute('aria-pressed',k===i)});$$('#mst .stp').forEach((e,k)=>e.classList.toggle('on',k===i))}
@@ -2337,9 +2337,10 @@ let ts = null, tabSwiped = false;
 /* 메뉴를 옮길 때 큐브가 돌아가듯: 지금 화면이 한 면, 다음 화면이 옆면이다. 화면을 사진처럼 떠 두고 돌려서 그림이 많아도 가볍다.
    이 기능이 없는 옛 기기(iOS 17 이하)에서는 다음 화면만 옆면에서 돌아 들어온다. */
 let cube = null;
-function turn(to, act = () => setTab(to)) {
+/* dir: 도는 쪽(1이면 다음 메뉴가 오른쪽에서). 주지 않으면 메뉴 순서대로 */
+function turn(to, act = () => setTab(to), dir = 0) {
   to = real(to);
-  const k = ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
+  const k = to === tab ? 0 : dir || ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
   if (!k || matchMedia('(prefers-reduced-motion:reduce)').matches) { act(); return; }
   if (!document.startViewTransition) {
     act(); document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); return;
@@ -2372,8 +2373,8 @@ document.addEventListener('pointerup', (e) => {
   if (mid && Math.hypot(dx, dy) < 10) { document.elementFromPoint(e.clientX, e.clientY)?.closest('button')?.click(); return; }
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
-  const ord = P3() ? ['mine', 'today', 'wall'] : ORDER, to = ord[ord.indexOf(tab) + k];
-  if (to) turn(to);
+  const ord = P3() ? ['mine', 'today', 'wall'] : ORDER, at = ord.indexOf(tab);
+  if (at >= 0) turn(ord[(at + k + ord.length) % ord.length], undefined, k); /* 양 끝은 이어진다: 함께 다음은 동산, 동산 앞은 함께 */
 });
 document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 const garden0 = renderGarden;

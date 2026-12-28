@@ -151,9 +151,10 @@ let ts = null, tabSwiped = false;
 /* 메뉴를 옮길 때 큐브가 돌아가듯: 지금 화면이 한 면, 다음 화면이 옆면이다. 화면을 사진처럼 떠 두고 돌려서 그림이 많아도 가볍다.
    이 기능이 없는 옛 기기(iOS 17 이하)에서는 다음 화면만 옆면에서 돌아 들어온다. */
 let cube = null;
-function turn(to, act = () => setTab(to)) {
+/* dir: 도는 쪽(1이면 다음 메뉴가 오른쪽에서). 주지 않으면 메뉴 순서대로 */
+function turn(to, act = () => setTab(to), dir = 0) {
   to = real(to);
-  const k = ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
+  const k = to === tab ? 0 : dir || ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
   if (!k || matchMedia('(prefers-reduced-motion:reduce)').matches) { act(); return; }
   if (!document.startViewTransition) {
     act(); document.body.classList.remove('tabL', 'tabR'); void document.body.offsetWidth; document.body.classList.add(k > 0 ? 'tabL' : 'tabR'); return;
@@ -186,8 +187,8 @@ document.addEventListener('pointerup', (e) => {
   if (mid && Math.hypot(dx, dy) < 10) { document.elementFromPoint(e.clientX, e.clientY)?.closest('button')?.click(); return; }
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
-  const ord = P3() ? ['mine', 'today', 'wall'] : ORDER, to = ord[ord.indexOf(tab) + k];
-  if (to) turn(to);
+  const ord = P3() ? ['mine', 'today', 'wall'] : ORDER, at = ord.indexOf(tab);
+  if (at >= 0) turn(ord[(at + k + ord.length) % ord.length], undefined, k); /* 양 끝은 이어진다: 함께 다음은 동산, 동산 앞은 함께 */
 });
 document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 const garden0 = renderGarden;
