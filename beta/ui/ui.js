@@ -707,9 +707,9 @@ document.body.append(uplan);
 { const busyP = window.edenBusy; window.edenBusy = () => uplan.classList.contains('on') || busyP(); }
 let pMode = 'menu', pSel = 'wk';
 const begun = () => S.dd.length > 0 || S.last > 0 || Object.keys(S.cd).length > 0 || Object.values(S.pos).some((v) => v > 0) || Object.values(S.xm || {}).some((a) => a.length > 0);
-/* 아직 고르지 않은 분에게만. "나중에 고를게요"를 누르면 사흘 뒤에 다시 묻는다 */
+/* 아직 고르지 않은 분에게만. 시작 안내가 생기기 전부터 읽던 분은 S.guided가 없으므로 읽은 기록으로 가린다. "나중에 고를게요"를 누르면 사흘 뒤에 다시 묻는다 */
 function planAsk() {
-  if (S.plan || !S.resolved || !S.guided || S.bd.length >= 66 || S.dd.length >= PLAN.length || /[?&]demo=/.test(location.search)) return false;
+  if (S.plan || !S.resolved || (!S.guided && !begun()) || S.bd.length >= 66 || S.dd.length >= PLAN.length || /[?&]demo=/.test(location.search)) return false;
   return !S.plLater || wDay(ymd(NOWD())) - wDay(S.plLater) >= 3;
 }
 const pBars = (id) => `<span class="pb" aria-hidden="true">${PINFO[id][2].map((v) => `<i style="height:${(v / 37) * 100}%"></i>`).join('')}</span>`;
@@ -770,7 +770,7 @@ uplan.addEventListener('click', (e) => {
 });
 let pCalm = 0;
 setInterval(() => {
-  if (!planAsk() || document.hidden || cube || edenBusy() || S.fresh?.length || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on,#osbar')) { pCalm = 0; return; }
+  if (!planAsk() || document.hidden || cube || edenBusy() || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on')) { pCalm = 0; return; }
   if (++pCalm > (begun() ? 4 : 1)) { pCalm = 0; planPick(begun() ? 'ask' : 'new'); }
 }, 600);
 

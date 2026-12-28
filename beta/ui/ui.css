@@ -818,3 +818,5 @@ html.vz,html.vz *{touch-action:auto!important}
 #uweek .wd7 .hf.lk{background:linear-gradient(#24492f 46%,var(--soft) 46%);color:#d5ecd8}#uweek .wd7 .hf.lk b{color:var(--mute)}
 body.ui #pbody .pkg button.hf[data-day]:not(.done),body.ui #pbody .pkg button.hf.lk{background:linear-gradient(90deg,#2a5236 50%,#1b2f23 50%);border-color:#74c08f;color:#e3f3dc;opacity:1}
 body.ui #pbody .pkg button.hf[data-day]:not(.done){border-color:#e3bf55}body.ui #pbody .pkg button.hf small{color:#c4d6c9!important}
+/* 알림 띠는 고르는 창의 단추를 덮으므로 창이 닫힐 때까지 숨긴다 */
+body:has(#uplan.on) #osbar{display:none!important}
