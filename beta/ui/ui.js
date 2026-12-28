@@ -120,6 +120,30 @@ function setTab(k) {
   wallTab(k === 'wall', from === 'wall');
 }
 $('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; turn(k, () => { if (k === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(k); }); });
+/* 가운데 "오늘"을 꾹 누르면 메인을 거치지 않고 오늘 분량의 본문이 바로 펼쳐진다. 잠긴 날이면 "읽기 시작"과 같은 안내가 나온다 */
+{
+  const b = $('#utabs [data-tab=today]'); let t = 0, x = 0, y = 0, held = false, up = 0;
+  const off = () => { clearTimeout(t); t = 0; b.classList.remove('hold'); };
+  b.addEventListener('pointerdown', (e) => {
+    off(); free(); if (!e.isPrimary || e.button) return;
+    x = e.clientX; y = e.clientY; b.classList.add('hold');
+    t = setTimeout(() => {
+      off(); if (cube || !S.resolved || edenBusy()) return;
+      held = true; addEventListener('click', eat, true); navigator.vibrate?.(15);
+      if (VD != null) { VD = null; renderHome(); }
+      if (tab !== 'today') setTab('today');
+      want = null; $('#go').click();
+    }, 550);
+  });
+  b.addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 14) off(); });
+  for (const k of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(k, off);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+  /* 손을 뗄 때 따라오는 누름은 버린다. 그 자리에 막 펼쳐진 본문의 "여기까지 읽음"이 있어 그대로 두면 저절로 체크된다 */
+  const eat = (e) => { if (e.isTrusted) { e.stopPropagation(); e.preventDefault(); } }, free = () => { held = false; clearTimeout(up); removeEventListener('click', eat, true); };
+  const lift = () => { if (held) { clearTimeout(up); up = setTimeout(free, 400); } };
+  b.addEventListener('touchend', (e) => { if (held && e.cancelable) e.preventDefault(); lift(); }, { passive: false });
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, lift, true);
+}
 hero.addEventListener('click', (e) => { if (!P3() && tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
 /* 화면을 좌우로 밀면 옆 메뉴로. 하루 판(날짜 넘기기)과 여러 쪽인 나의 구절(구절 넘기기)은 원래 밀기를 그대로 쓴다. */
 const ORDER = TABS.map((t) => t[0]);
