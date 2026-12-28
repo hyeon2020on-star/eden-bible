@@ -14,6 +14,8 @@ const TABS = [
   ['share', '함께', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.3 3.3 0 010 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>'],
 ];
 document.body.classList.add('ui');
+const P3 = () => innerWidth > 640 && Math.min(screen.width, screen.height) > 560;
+const real = (k) => (P3() && { garden: 'today', share: 'mine' }[k]) || k; /* 패드에서 합쳐진 메뉴 */
 
 /* 자리 옮기기 */
 hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>ver.3</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
@@ -56,14 +58,25 @@ $('#umore').addEventListener('click', () => menu.classList.add('on'));
 
 /* 화면 바꾸기 */
 let tab = 'today';
+hero.append(mk('<button id="gstory" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/></svg>이야기 책<small></small></button>'));
+$('#gstory').addEventListener('click', (e) => { e.stopPropagation(); $('#openStory').click(); });
+const shareEls = $$('main>[data-t=share]');
+function padMenus() {
+  const on = P3(); if (document.body.classList.contains('p3') === on) return;
+  document.body.classList.toggle('p3', on);
+  shareEls.forEach((e) => { e.dataset.t = on ? 'mine' : 'share'; });
+  $('#utabs [data-tab=mine]').lastChild.textContent = on ? '기록·함께' : '내 기록';
+  if (document.body.dataset.tab && real(tab) !== tab) setTab(tab);
+}
+addEventListener('resize', padMenus); padMenus();
 function setTab(k) {
-  tab = k; document.body.dataset.tab = k; zoomOff();
+  k = real(k); tab = k; document.body.dataset.tab = k; zoomOff();
   $$('#utabs button').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
   if (S.resolved && (k === 'today' || k === 'garden')) refitGarden();
 }
 $('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; turn(k, () => { if (k === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(k); }); });
-hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
+hero.addEventListener('click', (e) => { if (!P3() && tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
 /* 화면을 좌우로 밀면 옆 메뉴로. 하루 판(날짜 넘기기)과 여러 쪽인 나의 구절(구절 넘기기)은 원래 밀기를 그대로 쓴다. */
 const ORDER = TABS.map((t) => t[0]);
 let ts = null, tabSwiped = false;
@@ -71,6 +84,7 @@ let ts = null, tabSwiped = false;
    이 기능이 없는 옛 기기(iOS 17 이하)에서는 다음 화면만 옆면에서 돌아 들어온다. */
 let cube = null;
 function turn(to, act = () => setTab(to)) {
+  to = real(to);
   const k = ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
   if (!k || matchMedia('(prefers-reduced-motion:reduce)').matches) { act(); return; }
   if (!document.startViewTransition) {
@@ -104,7 +118,7 @@ document.addEventListener('pointerup', (e) => {
   if (mid && Math.hypot(dx, dy) < 10) { document.elementFromPoint(e.clientX, e.clientY)?.closest('button')?.click(); return; }
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
-  const to = ORDER[ORDER.indexOf(tab) + k];
+  const ord = P3() ? ['mine', 'today', 'wall'] : ORDER, to = ord[ord.indexOf(tab) + k];
   if (to) turn(to);
 });
 document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
@@ -112,8 +126,9 @@ const garden0 = renderGarden;
 /* 그림을 자리의 비율에 맞춰 그린다: 나무가 잘리지 않고 가운데 오도록 하늘과 풀밭을 위아래로 더 그린다. */
 window.edenFit = true; /* 원래의 그림 폭 계산을 끈다 */
 const FLOOR = 308; /* 연못 바로 아래. 이 밑의 빈 풀밭은 보이지 않게 한다 */
+const gardenOn = () => tab === 'garden' || (tab === 'today' && P3());
 function fitBox() {
-  const H = hero.clientHeight, r = hero.clientWidth / H, day = tab === 'today';
+  const H = hero.clientHeight, r = hero.clientWidth / H, day = !gardenOn();
   /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다 */
   const w = Math.max(day && innerWidth <= 640 ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
   const y = day ? Math.min(125 - h / 2, FLOOR - h) : FLOOR - h;
@@ -156,7 +171,7 @@ function zoomAt(s, x, y, x0 = x, y0 = y, t0 = T) {
   const c = clampT({ s, x: 0, y: 0 }).s; /* 한도에 걸린 배율로 손가락 밑의 자리를 맞춘다 */
   T = clampT({ s: c, x: x - ((x0 - t0.x) / t0.s) * c, y: y - ((y0 - t0.y) / t0.s) * c });
 }
-const inGarden = (e) => tab === 'garden' && S.resolved && base && !e.target.closest('#gfull');
+const inGarden = (e) => gardenOn() && S.resolved && base && !e.target.closest('#gfull,#gstory,#count');
 hero.addEventListener('pointerdown', (e) => {
   if (!inGarden(e)) return;
   if (e.isPrimary) fingers.clear();
@@ -186,8 +201,8 @@ hero.addEventListener('wheel', (e) => {
   zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top); commitT();
 }, { passive: false });
 /* 사파리의 화면 전체 확대와 당겨서 새로 고침이 끼어들지 않게 */
-for (const n of ['gesturestart', 'gesturechange']) hero.addEventListener(n, (e) => { if (tab === 'garden') e.preventDefault(); });
-hero.addEventListener('touchstart', (e) => { if (tab === 'garden' && (zoomed() || e.touches.length > 1)) e.stopPropagation(); }, { passive: true });
+for (const n of ['gesturestart', 'gesturechange']) hero.addEventListener(n, (e) => { if (gardenOn()) e.preventDefault(); });
+hero.addEventListener('touchstart', (e) => { if (gardenOn() && (zoomed() || e.touches.length > 1)) e.stopPropagation(); }, { passive: true });
 renderGarden = function (pop) {
   if (!S.resolved || !hero.clientHeight) return garden0(pop);
   const { k, box } = fitBox();
@@ -262,7 +277,7 @@ function paintWeek() {
 }
 function paintLines() {
   $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';
-  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`;
+  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`; $('#gstory small').textContent = `${doneList().length}/66`;
   /* 가족 줄은 "19일, 다 읽은 성경 15권"으로 짧게 */
   $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
   const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
@@ -393,6 +408,15 @@ hgPaint = function () {
 };
 window.edenSpk = SPK(true); /* 환영 화면의 소리 안내 */
 MAN.forEach((m) => { m.forEach((x, i) => { if (typeof x === 'string' && x.includes('⏳')) m[i] = x.replace('⏳', HG); }); });
+/* 패드는 메뉴가 셋이라 사용법의 메뉴 이름도 맞춘다 */
+if (P3()) {
+  const say = (k, ...r) => { const m = MAN.find((x) => x[0] === k); r.forEach(([from, to]) => { m[1] = m[1].replace(from, to); m[2] = m[2].replace(from, to); }); };
+  const my = ['<b>내 기록</b>', '<b>기록·함께</b>'];
+  say('share', ['<b>함께</b>', '<b>기록·함께</b>']); say('mybook', my); say('cards', my); say('gold', my);
+  say('story', ['아래 <b>동산</b>에서 <b>이야기 책 펼치기</b>를', '<b>오늘</b> 화면의 동산 그림에서 <b>이야기 책</b>을'], ['이야기 책 펼치기를', '이야기 책을']);
+  say('zoom', ['아래 <b>동산</b>에서 그림을', '<b>오늘</b> 화면의 동산 그림을']);
+  say('jump', ['는 내 기록으로, <b>동산 그림</b>은 동산으로, <b>가족 줄</b>은 함께로', '와 <b>가족 줄</b>은 기록·함께로']);
+}
 const mbUI0 = mbSndUI;
 mbSndUI = function () { mbUI0(); const b = $('#mybook .mbs'); if (b) b.innerHTML = SPK(!!MBK()); };
 const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
@@ -629,7 +653,7 @@ const COACH = [
   { n: 1, t: '여기서 시작해요', s: '누르면 오늘 읽을 말씀이 펼쳐집니다.', el: () => !S.dd.length && tab === 'today' && VD == null && !inRd() && vis('#ugo:not(.wait):not(:disabled)') },
   { n: 2, t: '읽은 절에 체크해요', s: '동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
   { n: 3, t: '마칠 때는 여기를 눌러요', s: '읽은 곳을 저장하고 나갑니다. 다음에 이어서 읽습니다.', el: () => seen(2) && !S.dd.length && ckN() && inRd() && vis('#uread') },
-  { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && tab === 'garden' && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
+  { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && gardenOn() && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
   { n: 5, t: '마음에 닿는 구절은 꾹', s: '손가락으로 꾹 누르고 있으면 황금 상자에 담겨 내 기록에 모입니다.', el: () => seen(2) && S.dd.length && !(S.gold || []).length && inRd() && vis('#book .v') },
 ];
 const coach = mk('<div id="ucoach" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="uct" hidden><i></i><div class="cb"><b id="uct"></b><p></p><div><button data-off>그만 보기</button><button data-ok>알겠어요</button></div></div></div>');

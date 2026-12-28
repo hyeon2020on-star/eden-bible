@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228011009';
+(function(){const APP_VER=window.APP_VER='20261228030320';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1654,9 +1654,9 @@ const item=k=>{const o=verseOf(k);return `<div class="mv"><p>${esc(o.t)}</p><spa
 if(all.length<=1){myF=null;myP=0;$('#myList').className='';$('#myList').innerHTML=all.map(item).join('');return}
 const bks=[];all.forEach(k=>{const i=verseOf(k).i;const x=bks.find(z=>z[0]===i);x?x[1]++:bks.push([i,1])});
 if(myF!=null&&!bks.some(z=>z[0]===myF))myF=null;
-const list=myF==null?all:all.filter(k=>verseOf(k).i===myF),np=list.length;myP=Math.max(0,Math.min(np-1,myP));
+const list=myF==null?all:all.filter(k=>verseOf(k).i===myF),PP=document.body.classList.contains('p3')?(innerHeight>900&&innerWidth>800?3:2):1,np=Math.ceil(list.length/PP);myP=Math.max(0,Math.min(np-1,myP));
 $('#myList').className='myw';
-$('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(myP,myP+1).map(item).join('')}</div>${np>1?`<div class="mypg"><button class="btn ghost mini" data-mp="-1" ${myP?'':'disabled'}>‹</button><span>${myP+1} / ${np}</span><button class="btn ghost mini" data-mp="1" ${myP<np-1?'':'disabled'}>›</button></div>`:''}</div>`+
+$('#myList').innerHTML=`<div class="myl"><div class="myv">${list.slice(Math.max(0,Math.min(myP*PP,list.length-PP)),myP*PP+PP).map(item).join('')}</div>${np>1?`<div class="mypg"><button class="btn ghost mini" data-mp="-1" ${myP?'':'disabled'}>‹</button><span>${myP+1} / ${np}</span><button class="btn ghost mini" data-mp="1" ${myP<np-1?'':'disabled'}>›</button></div>`:''}</div>`+
 `<div class="mybk"><button data-mb="all" class="${myF==null?'on':''}">전체<small>(${all.length})</small></button>${bks.map(([i,n])=>`<button data-mb="${i}" class="${myF===i?'on':''}" title="${esc(NB[i])}">${esc(AB[i])}<small>(${n})</small></button>`).join('')}</div>`;
 }
 
@@ -2131,6 +2131,8 @@ const TABS = [
   ['share', '함께', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.3 3.3 0 010 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>'],
 ];
 document.body.classList.add('ui');
+const P3 = () => innerWidth > 640 && Math.min(screen.width, screen.height) > 560;
+const real = (k) => (P3() && { garden: 'today', share: 'mine' }[k]) || k; /* 패드에서 합쳐진 메뉴 */
 
 /* 자리 옮기기 */
 hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>ver.3</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
@@ -2173,14 +2175,25 @@ $('#umore').addEventListener('click', () => menu.classList.add('on'));
 
 /* 화면 바꾸기 */
 let tab = 'today';
+hero.append(mk('<button id="gstory" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/></svg>이야기 책<small></small></button>'));
+$('#gstory').addEventListener('click', (e) => { e.stopPropagation(); $('#openStory').click(); });
+const shareEls = $$('main>[data-t=share]');
+function padMenus() {
+  const on = P3(); if (document.body.classList.contains('p3') === on) return;
+  document.body.classList.toggle('p3', on);
+  shareEls.forEach((e) => { e.dataset.t = on ? 'mine' : 'share'; });
+  $('#utabs [data-tab=mine]').lastChild.textContent = on ? '기록·함께' : '내 기록';
+  if (document.body.dataset.tab && real(tab) !== tab) setTab(tab);
+}
+addEventListener('resize', padMenus); padMenus();
 function setTab(k) {
-  tab = k; document.body.dataset.tab = k; zoomOff();
+  k = real(k); tab = k; document.body.dataset.tab = k; zoomOff();
   $$('#utabs button').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
   if (S.resolved && (k === 'today' || k === 'garden')) refitGarden();
 }
 $('#utabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; turn(k, () => { if (k === 'today' && VD != null) { VD = null; renderHome(); } /* 다른 날을 보던 중이면 오늘 분량으로 */ setTab(k); }); });
-hero.addEventListener('click', (e) => { if (tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
+hero.addEventListener('click', (e) => { if (!P3() && tab === 'today' && !e.target.closest('#veil') && S.resolved) turn('garden'); });
 /* 화면을 좌우로 밀면 옆 메뉴로. 하루 판(날짜 넘기기)과 여러 쪽인 나의 구절(구절 넘기기)은 원래 밀기를 그대로 쓴다. */
 const ORDER = TABS.map((t) => t[0]);
 let ts = null, tabSwiped = false;
@@ -2188,6 +2201,7 @@ let ts = null, tabSwiped = false;
    이 기능이 없는 옛 기기(iOS 17 이하)에서는 다음 화면만 옆면에서 돌아 들어온다. */
 let cube = null;
 function turn(to, act = () => setTab(to)) {
+  to = real(to);
   const k = ORDER.indexOf(to) - ORDER.indexOf(tab), root = document.documentElement;
   if (!k || matchMedia('(prefers-reduced-motion:reduce)').matches) { act(); return; }
   if (!document.startViewTransition) {
@@ -2221,7 +2235,7 @@ document.addEventListener('pointerup', (e) => {
   if (mid && Math.hypot(dx, dy) < 10) { document.elementFromPoint(e.clientX, e.clientY)?.closest('button')?.click(); return; }
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
-  const to = ORDER[ORDER.indexOf(tab) + k];
+  const ord = P3() ? ['mine', 'today', 'wall'] : ORDER, to = ord[ord.indexOf(tab) + k];
   if (to) turn(to);
 });
 document.addEventListener('click', (e) => { if (tabSwiped) { tabSwiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
@@ -2229,8 +2243,9 @@ const garden0 = renderGarden;
 /* 그림을 자리의 비율에 맞춰 그린다: 나무가 잘리지 않고 가운데 오도록 하늘과 풀밭을 위아래로 더 그린다. */
 window.edenFit = true; /* 원래의 그림 폭 계산을 끈다 */
 const FLOOR = 308; /* 연못 바로 아래. 이 밑의 빈 풀밭은 보이지 않게 한다 */
+const gardenOn = () => tab === 'garden' || (tab === 'today' && P3());
 function fitBox() {
-  const H = hero.clientHeight, r = hero.clientWidth / H, day = tab === 'today';
+  const H = hero.clientHeight, r = hero.clientWidth / H, day = !gardenOn();
   /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다 */
   const w = Math.max(day && innerWidth <= 640 ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
   const y = day ? Math.min(125 - h / 2, FLOOR - h) : FLOOR - h;
@@ -2273,7 +2288,7 @@ function zoomAt(s, x, y, x0 = x, y0 = y, t0 = T) {
   const c = clampT({ s, x: 0, y: 0 }).s; /* 한도에 걸린 배율로 손가락 밑의 자리를 맞춘다 */
   T = clampT({ s: c, x: x - ((x0 - t0.x) / t0.s) * c, y: y - ((y0 - t0.y) / t0.s) * c });
 }
-const inGarden = (e) => tab === 'garden' && S.resolved && base && !e.target.closest('#gfull');
+const inGarden = (e) => gardenOn() && S.resolved && base && !e.target.closest('#gfull,#gstory,#count');
 hero.addEventListener('pointerdown', (e) => {
   if (!inGarden(e)) return;
   if (e.isPrimary) fingers.clear();
@@ -2303,8 +2318,8 @@ hero.addEventListener('wheel', (e) => {
   zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top); commitT();
 }, { passive: false });
 /* 사파리의 화면 전체 확대와 당겨서 새로 고침이 끼어들지 않게 */
-for (const n of ['gesturestart', 'gesturechange']) hero.addEventListener(n, (e) => { if (tab === 'garden') e.preventDefault(); });
-hero.addEventListener('touchstart', (e) => { if (tab === 'garden' && (zoomed() || e.touches.length > 1)) e.stopPropagation(); }, { passive: true });
+for (const n of ['gesturestart', 'gesturechange']) hero.addEventListener(n, (e) => { if (gardenOn()) e.preventDefault(); });
+hero.addEventListener('touchstart', (e) => { if (gardenOn() && (zoomed() || e.touches.length > 1)) e.stopPropagation(); }, { passive: true });
 renderGarden = function (pop) {
   if (!S.resolved || !hero.clientHeight) return garden0(pop);
   const { k, box } = fitBox();
@@ -2379,7 +2394,7 @@ function paintWeek() {
 }
 function paintLines() {
   $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';
-  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`;
+  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`; $('#gstory small').textContent = `${doneList().length}/66`;
   /* 가족 줄은 "19일, 다 읽은 성경 15권"으로 짧게 */
   $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
   const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
@@ -2510,6 +2525,15 @@ hgPaint = function () {
 };
 window.edenSpk = SPK(true); /* 환영 화면의 소리 안내 */
 MAN.forEach((m) => { m.forEach((x, i) => { if (typeof x === 'string' && x.includes('⏳')) m[i] = x.replace('⏳', HG); }); });
+/* 패드는 메뉴가 셋이라 사용법의 메뉴 이름도 맞춘다 */
+if (P3()) {
+  const say = (k, ...r) => { const m = MAN.find((x) => x[0] === k); r.forEach(([from, to]) => { m[1] = m[1].replace(from, to); m[2] = m[2].replace(from, to); }); };
+  const my = ['<b>내 기록</b>', '<b>기록·함께</b>'];
+  say('share', ['<b>함께</b>', '<b>기록·함께</b>']); say('mybook', my); say('cards', my); say('gold', my);
+  say('story', ['아래 <b>동산</b>에서 <b>이야기 책 펼치기</b>를', '<b>오늘</b> 화면의 동산 그림에서 <b>이야기 책</b>을'], ['이야기 책 펼치기를', '이야기 책을']);
+  say('zoom', ['아래 <b>동산</b>에서 그림을', '<b>오늘</b> 화면의 동산 그림을']);
+  say('jump', ['는 내 기록으로, <b>동산 그림</b>은 동산으로, <b>가족 줄</b>은 함께로', '와 <b>가족 줄</b>은 기록·함께로']);
+}
 const mbUI0 = mbSndUI;
 mbSndUI = function () { mbUI0(); const b = $('#mybook .mbs'); if (b) b.innerHTML = SPK(!!MBK()); };
 const go0 = go; go = function (i, q) { go0(i, q); paintRead(); };
@@ -2746,7 +2770,7 @@ const COACH = [
   { n: 1, t: '여기서 시작해요', s: '누르면 오늘 읽을 말씀이 펼쳐집니다.', el: () => !S.dd.length && tab === 'today' && VD == null && !inRd() && vis('#ugo:not(.wait):not(:disabled)') },
   { n: 2, t: '읽은 절에 체크해요', s: '동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
   { n: 3, t: '마칠 때는 여기를 눌러요', s: '읽은 곳을 저장하고 나갑니다. 다음에 이어서 읽습니다.', el: () => seen(2) && !S.dd.length && ckN() && inRd() && vis('#uread') },
-  { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && tab === 'garden' && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
+  { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && gardenOn() && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
   { n: 5, t: '마음에 닿는 구절은 꾹', s: '손가락으로 꾹 누르고 있으면 황금 상자에 담겨 내 기록에 모입니다.', el: () => seen(2) && S.dd.length && !(S.gold || []).length && inRd() && vis('#book .v') },
 ];
 const coach = mk('<div id="ucoach" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="uct" hidden><i></i><div class="cb"><b id="uct"></b><p></p><div><button data-off>그만 보기</button><button data-ok>알겠어요</button></div></div></div>');
@@ -3973,4 +3997,98 @@ body.ui #wall .bk[data-ib]:focus-visible{outline:3px solid #e9c46a;outline-offse
 #fam.adm :is(button,summary,input,textarea):focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
 @media(min-width:900px){#fam.adm .acol{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}}
 @media(min-width:641px) and (max-width:899px){#fam.adm .acol{max-width:640px}}
+/* 패드 세 메뉴: 기록·함께 / 오늘(동산과 합침) / 성벽. body.p3은 ui.js가 패드에서만 붙인다. 폰에는 먹지 않는다. */
+body.ui.p3{--tabh:78px;--pz:1.22;--railw:0px}
+body.ui.p3:not(.intro){--railw:0px;padding:0 0 calc(var(--tabh) + var(--sab))}
+body.ui.p3 #utop{height:52px;min-height:0;box-sizing:content-box;padding-block:0;padding-top:env(safe-area-inset-top);margin:0;padding-inline:24px}
+.p3 #utop b{font-size:24px;line-height:1.1}.p3 #utop button{font-size:17px}
+/* 메뉴는 세로든 가로든 아래 */
+.p3 #utabs{inset:auto 0 0;width:auto;display:grid;grid-template-columns:repeat(3,minmax(0,220px));justify-content:center;align-content:normal;gap:0;border:0;border-top:1px solid var(--line);padding:0 0 var(--sab)}
+.p3 #utabs button{height:var(--tabh);font-size:18px}.p3 #utabs svg{width:30px;height:30px}
+.p3 #utabs :is([data-tab=garden],[data-tab=share]){display:none}
+.p3 #utabs [data-tab=today]{align-self:end;width:86px;height:86px;margin:0 0 7px;font-size:18px}
+body.ui.p3 #toast{bottom:calc(var(--tabh) + var(--sab) + 24px)}
+body.ui.p3:not(.intro):is([data-tab=today],[data-tab=mine],[data-tab=wall]) main{max-width:none;width:100%;box-sizing:border-box;margin:0}
+
+/* 오늘 = 동산 + 오늘 읽기. 동산이 남는 높이를 모두 쓰고, 자막·스티커 누르기·확대·이야기 책이 그림 위에 있다 */
+body.ui.p3[data-tab=today]:not(.intro) main{padding:14px 20px 28px;gap:12px 16px}
+body.ui.p3[data-tab=today] main>:is(#uweek,#ufam),.p3[data-tab=today] #uday{zoom:var(--pz)}
+body.ui.p3 #uweek .wkn{white-space:normal}
+body.ui.p3[data-tab=today]:not(.intro) #hero{cursor:default}
+body.ui.p3[data-tab=today]:not(.intro) #hero,body.ui.p3[data-tab=today]:not(.intro) #hero *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.ui.p3[data-tab=today]:not(.intro) #gsvg *{pointer-events:auto}
+body.ui.p3[data-tab=today]:not(.intro) :is(#vow,#gpop){display:block}
+body.ui.p3[data-tab=today] #vow{inset:0 0 auto 160px;padding:12px 0 24px;font-size:23px;line-height:30px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}
+body.ui.p3[data-tab=today] #count{top:14px;left:18px;font-size:16px}
+body.ui.p3[data-tab=today] #hero.zoom #gfull{display:block}body.ui.p3[data-tab=today] #hero.zoom #vow{display:none}
+#gstory{display:none}
+body.ui.p3[data-tab=today]:not(.intro) #gstory{display:flex;align-items:center;gap:8px;position:absolute;right:16px;bottom:14px;z-index:3;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:rgba(16,48,28,.86);color:#fff;font:700 17px/1 "Gowun Dodum",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer}
+#gstory svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#gstory small{font-size:15px;font-weight:400;opacity:.9}
+
+/* 기록·함께: 왼쪽은 나, 오른쪽은 가족 */
+body.ui.p3[data-tab=mine]:not(.intro) main{display:grid;height:calc(100dvh - 52px - var(--tabh) - env(safe-area-inset-top) - var(--sab));grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr);gap:12px 18px;padding:8px 20px 28px;align-items:stretch}
+body.ui.p3[data-tab=mine] main>*{margin:0}
+body.ui.p3[data-tab=mine] main>.uh{grid-column:2;grid-row:1;padding:0}
+.p3 .uh,body.ui.p3 #umine .uh{font-size:28px;line-height:38px;padding:0}
+body.ui.p3 #umine{grid-column:1;grid-row:1/4;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:12px;min-height:0;height:auto}
+body.ui.p3 #umine>.card{padding:16px 20px;min-height:0;margin:0}
+.p3 #umine .card h3{font-size:22px}
+body.ui.p3 .pcard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:8px 20px;align-items:center;justify-items:start}
+body.ui.p3 .pcard h3{grid-column:1/-1}
+body.ui.p3 .pcard .dbox.big{grid-row:2/4;width:136px;height:136px}body.ui.p3 .pcard .dbox.big b{font-size:28px}
+body.ui.p3 .pcard #ameta{text-align:left!important;font-size:18px;line-height:1.6;align-self:end}
+body.ui.p3 .pcard .btn{grid-column:2;grid-row:3;align-self:start;font-size:17px;min-height:46px;padding:6px 18px}
+.p3 #umy #myList,.p3 #umy .myl{min-height:0}
+.p3 #umy #myList .myv{grid-auto-rows:1fr;gap:0;align-content:stretch}
+.p3 #umy #myList .mv{height:auto;padding-block:10px;gap:6px;min-height:0}.p3 #umy #myList .mv:first-child{border-top:0}
+.p3 #umy #myList .mv p{font-size:21px;line-height:1.6;-webkit-line-clamp:4}
+.p3 #umy #myList .mv .ref{font-size:16px}
+html body.ui.p3 #umy #myList .mv .row .btn{font-size:15px;padding:6px 14px;min-height:38px}
+.p3 #umy #myList .mybk{height:0;min-height:100%}
+html body.ui.p3 #myList .mybk{width:64px;gap:6px}html body.ui.p3 #myList .mybk button{font-size:16px;min-height:46px}
+.p3 #umy .mypg{font-size:17px}.p3 #umy .mypg .btn{min-width:50px;min-height:44px;font-size:20px}
+body.ui.p3[data-tab=mine] main>:is(#famCard,#noteCard){grid-column:2;zoom:var(--fz,1.15)}
+body.ui.p3 #famCard{grid-row:2;align-content:start;overflow:hidden}body.ui.p3 #noteCard{grid-row:3}
+body.ui.p3 #famList{max-height:calc(34dvh/var(--fz,1.15));overflow-y:auto;overscroll-behavior:contain}
+
+/* 성벽: 그대로 한 메뉴. 벽돌 글씨만 키운다 */
+body.ui.p3[data-tab=wall]:not(.intro) main{padding:12px 20px 28px}
+.p3 #wall .bk{font-size:20px}.p3 #wall .bk .l{font-size:17px}
+.p3 #whd h3{font-size:30px}.p3 #whd p{font-size:19px}
+
+/* 가로로 들어 높이가 낮을 때: 판을 낮추어 동산을 더 크게 */
+@media(min-width:901px) and (max-height:900px){
+  body.ui.p3{--tabh:70px;--pz:1.08;--fz:1.05}
+  .p3 #utabs [data-tab=today]{width:78px;height:78px}
+  body.ui.p3[data-tab=today]:not(.intro) main{padding:10px 20px 22px;gap:8px 16px}
+  body.ui.p3 .pcard .dbox.big{width:112px;height:112px}body.ui.p3 .pcard .dbox.big b{font-size:24px}
+  .p3 #umy #myList .mv p{font-size:19px;line-height:1.5;-webkit-line-clamp:3}
+  body.ui.p3[data-tab=wall] #wall :is(.bk,.bh){height:clamp(32px,calc((100dvh - 262px)/11 - 6px),84px)}
+}
+@media(min-width:901px) and (min-height:901px){
+  body.ui.p3{--pz:1.36;--fz:1.3}
+  .p3 #umy #myList .mv p{font-size:24px}.p3 #wall .bk{font-size:23px}
+  body.ui.p3 .pcard .dbox.big{width:168px;height:168px}body.ui.p3 .pcard #ameta{font-size:21px}
+}
+/* 구절 아래 한 줄에 장절과 단추를 함께, 가족은 한 사람이 두 줄 */
+body.ui.p3[data-tab=mine]:not(.intro) main{flex:none;min-height:0}
+.p3 #umy #myList .mv{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center}
+.p3 #umy #myList .mv p{grid-column:1/-1;margin:0}.p3 #umy #myList .mv .row{margin:0;flex-wrap:nowrap}
+body.ui.p3 #famCard .fr{grid-template-columns:auto 1fr auto;gap:5px 12px;padding:8px 0;align-items:baseline}
+body.ui.p3 #famCard .fr>*{grid-row:1}
+body.ui.p3 #famCard .fd{grid-column:2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ui.p3 #famCard .fs{grid-column:3}
+body.ui.p3 #famCard .fb2{grid-column:1/-1;grid-row:2;height:6px}
+body.ui.p3 #noteCard{grid-template-rows:auto minmax(0,1fr)}body.ui.p3 #noteCard .fsub{display:none}
+body.ui.p3 #noteCard #noteW{grid-row:1}
+.p3 #umy #myList .mv .ref,body.ui.p3 #noteCard h3{white-space:nowrap}
+@media(min-width:901px) and (min-height:901px){body.ui.p3[data-tab=wall] #wall :is(.bk,.bh){height:clamp(36px,calc((100dvh - 300px)/11 - 6px),100px)}}
+/* 좁은 세로 화면(아이패드 미니, 작은 갤럭시탭) */
+@media(max-width:860px){html body.ui.p3 #umy #myList .mv .row .btn{font-size:14px;padding:6px 10px}.p3 #umy #myList .mv .row{gap:5px}}
+@media(max-width:800px){body.ui.p3{--fz:1.02;--pz:1.12}body.ui.p3 .pcard{column-gap:14px}body.ui.p3 .pcard .dbox.big{width:112px;height:112px}body.ui.p3 .pcard .dbox.big b{font-size:24px}body.ui.p3 .pcard #ameta{font-size:16px;white-space:nowrap}body.ui.p3 .pcard .btn{font-size:16px;padding:6px 14px;white-space:nowrap}body.ui.p3 #umine>.card{padding:14px 16px}.p3 #umy #myList .mv p{font-size:20px}html body.ui.p3 #myList .mybk{width:56px}}
+/* 가족이 아직 혼자이거나, 가족 없이 읽을 때 빈자리가 남지 않게 */
+body.ui.p3[data-tab=mine] main:has(>#famCard[hidden])>#noteCard{grid-row:2/4}
+body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>#umine{grid-column:1/-1}
+body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>.uh{display:none!important}
+body.ui.p3 :is(#famCard,#noteCard)[hidden]{display:none!important}
 </style>
