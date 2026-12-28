@@ -247,7 +247,7 @@ function leftTxt(until) {
 let calDay = calIdx();
 setInterval(() => {
   const e = $('#uleft');
-  /* 켜 둔 채 밤 10시를 지나면 새로 열린 날로 바꾼다 */
+  /* 켜 둔 채 밤 10시를 지나면 새로 열린 날의 잠금을 푼다 */
   if (!document.hidden && !rd.classList.contains('on') && calIdx() !== calDay) { calDay = calIdx(); renderHome(); return; }
   if (!e || document.hidden) return;
   if (NOWD() >= +e.dataset.t) { paintDay(); fitDay(); paintWeek(); } else e.textContent = leftTxt(+e.dataset.t);
@@ -256,9 +256,9 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 전날 밤 10시에 열리는 날 */
-  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : other ? '미리 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
-  $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(calSub(u))}</span><h2>${esc(u.title)}</h2></div>
+  $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(u.sub)}</span><h2>${esc(u.title)}</h2></div>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${wait ? `aria-label="${whenTxt(wait.until)}에 열립니다"` : ''} ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
@@ -270,7 +270,7 @@ function paintWeek() {
   const t = today(), c = VD ?? t, w = Math.floor(c / 7), a = w * 7, last = Math.min(PLAN.length, a + 7);
   let h = '';
   for (let i = a; i < last; i++) {
-    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? 'td' : dayLock(i) ? 'lk' : 'op', i === c ? 'sel' : ''].join(' ');
+    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? (dayLock(i) ? 'td' : 'td now') : dayLock(i) ? 'lk' : 'op', i === c ? 'sel' : ''].join(' ');
     h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : dayLock(i) ? '잠김' : i === calIdx() ? '오늘' : '아직 안 읽음'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
   }
   $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><p class="wkn">${calNote()}</p><div class="wd7">${h}</div>`;
@@ -288,7 +288,7 @@ function paintLines() {
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
 }
 const today0 = renderToday;
-renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
+renderToday = function () { const r = today0(); sec.classList.toggle('topen', sec.classList.contains('tpast') && !dayDone(VD)); paintDay(); paintWeek(); paintLines(); return r; };
 /* 하루 판: 글자 크기는 날마다 같게 두고, 이름이 길어 오른쪽 그래프에 닿는 줄은 절수를 뺀다. 그래도 닿으면 줄인다 */
 function fitDay() {
   const ps = $('#uday .ps');

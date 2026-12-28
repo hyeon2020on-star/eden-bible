@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228030320';
+(function(){const APP_VER=window.APP_VER='20261228073042';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1537,12 +1537,10 @@ const monOf=d=>{const x=d0(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
    하루 2일치 제한과 순서 잠금은 없다. 앞질러 읽는 것만 막는다. */
 const firstLeft = () => { for (let i = 0; i < PLAN.length; i++) if (!dayDone(i)) return i; return PLAN.length - 1; };
 const missed = () => { let c = 0; const ci = calIdx(); for (let i = 0; i < Math.min(ci, PLAN.length); i++) c += dayDone(i) ? 0 : 1; return c; }; /* 오늘 것은 빼고 센 지난 분량 */
-const isPast = (n) => n != null && n < calIdx() && !dayDone(n);
-/* 먼저 보여 줄 분량: 오늘 것, 오늘 것을 읽었으면 가장 오래된 지난 것, 다 읽었으면 내일 것.
-   첫 주에는 주중에 시작한 분도 1일차부터 읽도록 차례대로 보여 준다 */
-const calNext = () => { const ci = calIdx(); return ci > 6 && ci < PLAN.length && !dayDone(ci) ? ci : firstLeft(); };
-const calSub = (u) => calIdx() > 6 && isPast(u.n) ? `지난 말씀 · ${u.w}주 ${DOW[u.dw]}` : u.sub;
-const calNote = () => { const m = missed(), ci = calIdx(); return !m ? '읽기표 특성상 주간표시가 월요일부터 시작됩니다' : ci > 6 ? `지난 말씀 ${m}일 치도 언제든 읽을 수 있습니다` : `${ci + 1}일차까지 열려 있습니다. 내 속도대로 읽으세요`; };
+/* 먼저 보여 줄 분량: 아직 다 읽지 않은 가장 앞의 것. 새 날이 열려도 읽던 자리는 옮기지 않고,
+   그 뒤 분량의 잠금만 풀린다. 다 읽으면 바로 다음 분량으로 이어진다 */
+const calNext = firstLeft;
+const calNote = () => (missed() ? `${Math.min(calIdx(), PLAN.length - 1) + 1}일차까지 열려 있습니다. 차례로 이어 가세요` : '읽기표 특성상 주간표시가 월요일부터 시작됩니다');
 function anchor(){if(window.__simStart)return monOf(new Date(window.__simStart+'T00:00:00'));if(S.startMon)return monOf(new Date(S.startMon+'T00:00:00'));const a1=monOf(new Date((S.resolvedAt||ymd2(new Date()))+'T00:00:00'));if(!S.resolved)return a1;const today=d0(new Date(NOWD().getTime()+2*3600e3)),f=firstLeft(),ci=Math.round((today-a1)/SD);let a=a1;if(f>ci){a=monOf(new Date(today.getTime()-f*SD))}S.startMon=ymd2(a);try{saveNow()}catch(e){}return a}
 function calIdx(){return Math.max(0,Math.round((d0(new Date(NOWD().getTime()+2*3600e3))-anchor())/SD))}
 function doneToday(){return ((S.dt||{})[rdKey()]||[]).length}
@@ -1683,7 +1681,7 @@ const MAN=[
 ['end','오늘 읽기를 마치고 싶어요','<b>여기까지 읽음</b>을 누르면 펼친 쪽의 마지막 절까지 체크하고 나갑니다. 오늘 분량을 끝까지 읽으면 단추가 <b>동산으로 가기</b>로 바뀝니다.','end','저장 나가기 끝'],
 ['font','글자를 크게 보고 싶어요','읽기 화면 위쪽의 <b>글자</b>를 누르거나, 본문을 <b>두 손가락으로 벌리세요</b>. 글꼴과 줄 간격, 책장 넘기는 소리도 여기서 바꿉니다.','font','크기 확대 글씨 글꼴 소리 줄간격'],
 ['past','지난 말씀을 다시 읽고 싶어요','<b>요일</b>을 누르거나 초록 판을 <b>오른쪽으로 미세요</b>. 가운데 <b>오늘</b>을 누르면 오늘 분량으로 돌아옵니다.','past','이전 어제 다시 읽기 날짜'],
-['lock','자물쇠와 숫자는 무엇인가요?','다음 분량이 열릴 때까지 <b>남은 시간</b>입니다. 다음 날 분량은 전날 밤 10시에 저절로 열립니다. 이미 열린 지난 말씀은 언제든 내 속도대로 읽을 수 있습니다. 주차 칸의 <b>점선 칸</b>이 아직 안 읽은 지난 말씀입니다.','lock','잠김 열림 10시 시간'],
+['lock','자물쇠와 숫자는 무엇인가요?','다음 분량이 열릴 때까지 <b>남은 시간</b>입니다. 다음 날 분량은 전날 밤 10시에 저절로 열립니다. 이미 열린 지난 말씀은 언제든 내 속도대로 읽을 수 있습니다. <b>연노란 칸</b>이 열려 있는 읽을 말씀, 초록 칸이 다 읽은 말씀입니다.','lock','잠김 열림 10시 시간'],
 ['glass','모래시계는 무엇인가요?','말씀을 천천히 읽도록 돕는 시간입니다. 시간이 다 되어 모래시계가 사라지면 그 성경의 마지막 절까지 체크할 수 있습니다.','glass','시간 체크가 안 돼요'],
 ['pick','원하는 성경을 골라 읽고 싶어요','<b>전체 읽기표</b>를 누르면 147일 읽기표를 보거나, 열린 책과 장을 골라 읽을 수 있습니다. 아직 차례가 안 된 곳은 자물쇠가 보입니다.','pick','목록 자유 읽기 장'],
 ['garden','스티커는 언제 붙나요?','성경 <b>한 권을 끝까지 체크하면</b> 동산에 하나씩 붙고, 이야기 책도 한 장 열립니다. 그림 왼쪽 위의 <b>스티커 개수</b>를 누르면 스티커북이 열려 모은 것과 남은 것을 볼 수 있습니다.','sticker','동산 이야기 책 그림자 66 스티커북 물음표'],
@@ -2364,7 +2362,7 @@ function leftTxt(until) {
 let calDay = calIdx();
 setInterval(() => {
   const e = $('#uleft');
-  /* 켜 둔 채 밤 10시를 지나면 새로 열린 날로 바꾼다 */
+  /* 켜 둔 채 밤 10시를 지나면 새로 열린 날의 잠금을 푼다 */
   if (!document.hidden && !rd.classList.contains('on') && calIdx() !== calDay) { calDay = calIdx(); renderHome(); return; }
   if (!e || document.hidden) return;
   if (NOWD() >= +e.dataset.t) { paintDay(); fitDay(); paintWeek(); } else e.textContent = leftTxt(+e.dataset.t);
@@ -2373,9 +2371,9 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 전날 밤 10시에 열리는 날 */
-  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : other ? '미리 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), pc = (ch / 1189) * 100;
-  $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(calSub(u))}</span><h2>${esc(u.title)}</h2></div>
+  $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(u.sub)}</span><h2>${esc(u.title)}</h2></div>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${wait ? `aria-label="${whenTxt(wait.until)}에 열립니다"` : ''} ${lock ? 'disabled' : ''}>${go}</button></div>
     <div class="pg"><div class="ps">${ps.map((x) => `<button data-part="${x.p}" class="${x.got === x.all ? 'ok' : ''}" ${lock ? 'disabled' : ''}><i style="--p:${(x.got / x.all) * 100}"></i><b>${esc(x.name)}</b><em>${x.got === x.all ? '다 읽음' : x.got ? `${x.got}/${x.all}절` : `${x.all}절`}</em></button>`).join('')}</div>
     <button id="uring" aria-label="성경 전체 1,189장 중 ${ch}장 읽음, 내 기록 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pc.toFixed(2)} 100"/></svg><span><small>성경 전체</small><b>${pc.toFixed(1)}%</b></span></button></div>
@@ -2387,7 +2385,7 @@ function paintWeek() {
   const t = today(), c = VD ?? t, w = Math.floor(c / 7), a = w * 7, last = Math.min(PLAN.length, a + 7);
   let h = '';
   for (let i = a; i < last; i++) {
-    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? 'td' : dayLock(i) ? 'lk' : 'op', i === c ? 'sel' : ''].join(' ');
+    const dn = dayDone(i), cls = [dn ? 'dn' : i === t ? (dayLock(i) ? 'td' : 'td now') : dayLock(i) ? 'lk' : 'op', i === c ? 'sel' : ''].join(' ');
     h += `<button data-day="${i}" class="${cls}" aria-label="${i + 1}일차 ${dn ? '읽음' : dayLock(i) ? '잠김' : i === calIdx() ? '오늘' : '아직 안 읽음'}">${DOW[i % 7]}<b>${dn ? '✓' : i + 1}</b></button>`;
   }
   $('#uweek').innerHTML = `<div class="wh"><b>${w + 1}주차</b><button data-wk="-1" aria-label="앞 주" ${w ? '' : 'disabled'}>‹</button><button data-wk="1" aria-label="다음 주" ${last < PLAN.length ? '' : 'disabled'}>›</button><button data-plan>전체 읽기표</button></div><p class="wkn">${calNote()}</p><div class="wd7">${h}</div>`;
@@ -2405,7 +2403,7 @@ function paintLines() {
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
 }
 const today0 = renderToday;
-renderToday = function () { const r = today0(); paintDay(); paintWeek(); paintLines(); return r; };
+renderToday = function () { const r = today0(); sec.classList.toggle('topen', sec.classList.contains('tpast') && !dayDone(VD)); paintDay(); paintWeek(); paintLines(); return r; };
 /* 하루 판: 글자 크기는 날마다 같게 두고, 이름이 길어 오른쪽 그래프에 닿는 줄은 절수를 뺀다. 그래도 닿으면 줄인다 */
 function fitDay() {
   const ps = $('#uday .ps');
@@ -3395,7 +3393,7 @@ body.ui .today.tlock .lock{display:none}
 #uweek .wd7 b{font-size:17px;line-height:1.2}
 #uweek .wd7 .dn{transform:none;background:light-dark(#dcefd6,#24492f);color:light-dark(#1f4a2a,#d5ecd8)}
 #uweek .wd7 .td{background:var(--deep);color:#fff}#uweek .wd7 .lk{color:var(--mute)}
-/* 아직 안 읽은 지난 말씀은 점선 칸 */
+/* 열려 있고 아직 안 읽은 칸. 색은 맨 아래에서 정한다 */
 #uweek .wd7 .op{border:1.5px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
 #uweek .wd7 .sel{border:1.5px solid var(--gold)}
 
@@ -4091,4 +4089,14 @@ body.ui.p3[data-tab=mine] main:has(>#famCard[hidden])>#noteCard{grid-row:2/4}
 body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>#umine{grid-column:1/-1}
 body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>.uh{display:none!important}
 body.ui.p3 :is(#famCard,#noteCard)[hidden]{display:none!important}
+
+/* 다 읽은 날은 연초록, 열려 있고 아직 읽을 날은 연노랑 */
+body.ui .today.tpast.topen{background:#fdf0c0!important;border-color:#e3bf55!important}
+.today.tpast.topen #uday{--in:#fdf0c0;--gold:#a86f0c}
+#uweek .wd7 .op{background:#f7e3a1;color:#4a3608;border:1.5px solid transparent}
+#uweek .wd7 .now{background:#eda53a;color:#1d1a10}
+#uweek .wd7 :is(.op,.now).sel{border-color:#fff}
+body.ui #pbody .pkg button[data-day]:not(.done){background:#f7e3a1;border-color:#e3bf55;color:#4a3608}
+body.ui #pbody .pkg button[data-day]:not(.done) small{color:#6b531b}
+@media(min-width:641px){body.ui #ufam[hidden]{display:none!important}} /* 패드: 가족 줄이 비었을 때 요일 칸을 가리지 않게 */
 </style>

@@ -65,7 +65,7 @@ body.ui .today.tlock .lock{display:none}
 #uweek .wd7 b{font-size:17px;line-height:1.2}
 #uweek .wd7 .dn{transform:none;background:light-dark(#dcefd6,#24492f);color:light-dark(#1f4a2a,#d5ecd8)}
 #uweek .wd7 .td{background:var(--deep);color:#fff}#uweek .wd7 .lk{color:var(--mute)}
-/* 아직 안 읽은 지난 말씀은 점선 칸 */
+/* 열려 있고 아직 안 읽은 칸. 색은 맨 아래에서 정한다 */
 #uweek .wd7 .op{border:1.5px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
 #uweek .wd7 .sel{border:1.5px solid var(--gold)}
 
@@ -761,3 +761,13 @@ body.ui.p3[data-tab=mine] main:has(>#famCard[hidden])>#noteCard{grid-row:2/4}
 body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>#umine{grid-column:1/-1}
 body.ui.p3[data-tab=mine] main:has(>#famCard[hidden]):has(>#noteCard[hidden])>.uh{display:none!important}
 body.ui.p3 :is(#famCard,#noteCard)[hidden]{display:none!important}
+
+/* 다 읽은 날은 연초록, 열려 있고 아직 읽을 날은 연노랑 */
+body.ui .today.tpast.topen{background:#fdf0c0!important;border-color:#e3bf55!important}
+.today.tpast.topen #uday{--in:#fdf0c0;--gold:#a86f0c}
+#uweek .wd7 .op{background:#f7e3a1;color:#4a3608;border:1.5px solid transparent}
+#uweek .wd7 .now{background:#eda53a;color:#1d1a10}
+#uweek .wd7 :is(.op,.now).sel{border-color:#fff}
+body.ui #pbody .pkg button[data-day]:not(.done){background:#f7e3a1;border-color:#e3bf55;color:#4a3608}
+body.ui #pbody .pkg button[data-day]:not(.done) small{color:#6b531b}
+@media(min-width:641px){body.ui #ufam[hidden]{display:none!important}} /* 패드: 가족 줄이 비었을 때 요일 칸을 가리지 않게 */
