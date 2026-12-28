@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261228123135';
+(function(){const APP_VER=window.APP_VER='20261228123513';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2213,7 +2213,7 @@ const P3 = () => innerWidth > 640 && Math.min(screen.width, screen.height) > 560
 const real = (k) => (P3() && { garden: 'today', share: 'mine' }[k]) || k; /* 패드에서 합쳐진 메뉴 */
 
 /* 자리 옮기기 */
-hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>ver.3</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
+hero.before(mk(`<header id="utop"><div><b>말씀의 동산</b><small>ver.4</small></div><button id="umore">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}더보기</button></header>`));
 document.body.append(mk(`<nav id="utabs" aria-label="화면 고르기">${TABS.map(([k, n, d]) => `<button data-tab="${k}">${ic(d)}${n}</button>`).join('')}</nav>`));
 const put = (tab, ...els) => els.forEach((e) => { e.dataset.t = tab; main.append(e); });
 sec.append(mk('<div id="uday"></div>'));
@@ -3184,7 +3184,7 @@ queueMicrotask(() => setTab('today'));
 }
 /*ui.js 끝*/
 /* 시작 */
-{const v=window.APP_VER||'';const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const e=document.getElementById('appver');if(e&&m){const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));const p=n=>String(n).padStart(2,'0');e.textContent='말씀의 동산 ver.3 · '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+' 업데이트'}}
+{const v=window.APP_VER||'';const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const e=document.getElementById('appver');if(e&&m){const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));const p=n=>String(n).padStart(2,'0');e.textContent='말씀의 동산 ver.4 · '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+' 업데이트'}}
 {const mz=()=>{const m=document.querySelector('main');if(!m)return;const z=innerWidth>=901?innerWidth/820:1;m.style.zoom=z===1?'':z.toFixed(3)};mz();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{mz();if(typeof renderGarden==='function'&&S.resolved)renderGarden()},200)})}
 const hot=window.claude?.hot;
 function start(d){const dv=devLoad();S=Object.assign(def(),load(),d&&d.S?d.S:{},dv||{});if(!dv)devSave();if(S.resolved&&!S.resolvedAt)S.resolvedAt=ymd(new Date());if(S.resolved&&!(d&&d.S)){S.vi=(S.vi||0)+1;saveNow()}S.w=Object.assign({pen:2,hl:17,pc:2.5},S.w);S.pos=S.pos||{};S.dd=S.dd||[];S.cd=S.cd||{};S.bd=S.bd||[];fixDays(S);
