@@ -222,6 +222,7 @@ document.addEventListener('pointerup', (e) => {
   if (!ts) return;
   const dx = e.clientX - ts.x, dy = e.clientY - ts.y, k = dx < 0 ? 1 : -1, mid = ts.mid; ts = null;
   if (mid && Math.hypot(dx, dy) < 10) { document.elementFromPoint(e.clientX, e.clientY)?.closest('button')?.click(); return; }
+  if (mid && tab === 'wall' && wBox.classList.contains('wsw') && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5) { flatGo(!isFlat(), dy < 0 ? 1 : -1); return; } /* 성벽으로 넘어오자마자 위아래로 민 때 */
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   tabSwiped = true; setTimeout(() => { tabSwiped = false; }, 60); /* 민 자리에 있던 단추가 눌리지 않게 */
   const ord = P3() ? ['mine', 'today', 'wall'] : ORDER, at = ord.indexOf(tab);
@@ -682,8 +683,8 @@ wSeg.addEventListener('click', (e) => { const b = e.target.closest('[data-fl]');
 {
   let at = null; const view = () => (isFlat() ? $('#wallBody') : w3);
   const back = (y) => { const v = view(); v.style.transform = ''; if (y) v.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); };
-  /* 화면이 짧아 아래로 굴러가는 때(눕힌 폰)는 밀기가 굴리기라서 단추로만 바꾼다 */
-  const free = () => wBox.classList.contains('has3') && document.documentElement.scrollHeight - innerHeight < 3;
+  /* 화면이 짧아 아래로 굴러가는 때(눕힌 폰)는 밀기가 굴리기라서 단추로만 바꾼다. 패드는 조금 넘치더라도 늘 밀기로 바꾼다 */
+  const free = () => wBox.classList.contains('has3') && (P3() || document.documentElement.scrollHeight - innerHeight < 3);
   const fitTouch = () => wBox.classList.toggle('wsw', free());
   addEventListener('resize', () => setTimeout(fitTouch, 200)); new MutationObserver(() => setTimeout(fitTouch, 60)).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
   wBox.addEventListener('touchstart', (e) => { if (wBox.classList.contains('wsw') && e.target.closest('#w3,#wallBody')) e.stopPropagation(); }, { passive: true }); /* 당겨서 새로 고침 대신 성벽 바꾸기 */

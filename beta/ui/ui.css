@@ -265,7 +265,7 @@ body.ui[data-tab=garden] #vow{inset:8px 0 auto 134px;padding:6px 0;font-size:19p
 @media(max-width:380px){#utabs button{font-size:13px}#utabs [data-tab=today]{width:66px;height:66px}}
 
 /* 넓은 화면의 성벽은 벽돌을 화면 높이에 맞춰 키운다 */
-@media(min-width:641px){body.ui #wall :is(.bk,.bh){height:clamp(36px,calc((100dvh - 330px)/11 - 6px),64px)}body.ui #wall .bk{font-size:15px}}
+@media(min-width:641px){body.ui #wall :is(.bk,.bh){height:clamp(36px,calc((100dvh - 330px - env(safe-area-inset-top) - var(--sab))/11 - 6px),64px)}body.ui #wall .bk{font-size:15px}}
 
 /* 보물 효과: 금빛이 테두리를 돌고 은은하게 숨 쉬며 별이 반짝인다 */
 @property --ga{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -733,7 +733,7 @@ body.ui.p3[data-tab=wall]:not(.intro) main{padding:12px 20px 28px}
   body.ui.p3[data-tab=today]:not(.intro) main{padding:10px 20px 22px;gap:8px 16px}
   body.ui.p3 .pcard .dbox.big{width:112px;height:112px}body.ui.p3 .pcard .dbox.big b{font-size:24px}
   .p3 #umy #myList .mv p{font-size:19px;line-height:1.5;-webkit-line-clamp:3}
-  body.ui.p3[data-tab=wall] #wall :is(.bk,.bh){height:clamp(32px,calc((100dvh - 262px)/11 - 6px),84px)}
+  body.ui.p3[data-tab=wall] #wall :is(.bk,.bh){height:clamp(32px,calc((100dvh - 262px - env(safe-area-inset-top) - var(--sab))/11 - 6px),84px)}
 }
 @media(min-width:901px) and (min-height:901px){
   body.ui.p3{--pz:1.36;--fz:1.3}
@@ -752,7 +752,7 @@ body.ui.p3 #famCard .fb2{grid-column:1/-1;grid-row:2;height:6px}
 body.ui.p3 #noteCard{grid-template-rows:auto minmax(0,1fr)}body.ui.p3 #noteCard .fsub{display:none}
 body.ui.p3 #noteCard #noteW{grid-row:1}
 .p3 #umy #myList .mv .ref,body.ui.p3 #noteCard h3{white-space:nowrap}
-@media(min-width:901px) and (min-height:901px){body.ui.p3[data-tab=wall] #wall :is(.bk,.bh){height:clamp(36px,calc((100dvh - 300px)/11 - 6px),100px)}}
+@media(min-width:901px) and (min-height:901px){body.ui.p3[data-tab=wall] #wall :is(.bk,.bh){height:clamp(36px,calc((100dvh - 300px - env(safe-area-inset-top) - var(--sab))/11 - 6px),100px)}}
 /* 좁은 세로 화면(아이패드 미니, 작은 갤럭시탭) */
 @media(max-width:860px){html body.ui.p3 #umy #myList .mv .row .btn{font-size:14px;padding:6px 10px}.p3 #umy #myList .mv .row{gap:5px}}
 @media(max-width:800px){body.ui.p3{--fz:1.02;--pz:1.12}body.ui.p3 .pcard{column-gap:14px}body.ui.p3 .pcard .dbox.big{width:112px;height:112px}body.ui.p3 .pcard .dbox.big b{font-size:24px}body.ui.p3 .pcard #ameta{font-size:16px;white-space:nowrap}body.ui.p3 .pcard .btn{font-size:16px;padding:6px 14px;white-space:nowrap}body.ui.p3 #umine>.card{padding:14px 16px}.p3 #umy #myList .mv p{font-size:20px}html body.ui.p3 #myList .mybk{width:56px}}
@@ -791,7 +791,7 @@ body.ui #wall.has3:not(.wflat) #w3{display:block;position:relative;flex:1;min-he
 #w3 button:focus-visible{outline:3px solid #ffd66e;outline-offset:-3px}
 @media(max-width:360px){#w3 .w3-msg p{padding:14px 12px}#w3 .w3-say div{padding:8px 12px}#w3 .w3-sec p>*{font-size:16px;padding:0 9px}}
 /* 폰이 아닌 화면은 남는 높이를 그대로 준다 */
-@media(min-width:641px){body.ui #wall.has3:not(.wflat) #w3{height:max(300px,calc(100dvh - var(--w3h,284px)))}}
+@media(min-width:641px){body.ui #wall.has3:not(.wflat) #w3{height:max(300px,calc(100dvh - var(--w3h,284px) - env(safe-area-inset-top) - var(--sab)))}}
 .p3 #w3 .w3-say div{font-size:22px}.p3 #w3 .w3-msg p{font-size:29px}
 
 /* 화면 전체 확대는 막는다. 확대된 채 읽기 화면에 들어가면 손가락으로 옮기지도 줄이지도 못해 멈춘 것처럼 보인다(아이패드).
@@ -887,3 +887,5 @@ body.ui:not(.p3) #famFold{display:flex;align-items:center;justify-content:flex-e
 @media(min-width:641px){body.ui #nwide #noteList .nh{font-size:16px}#nwide #noteList .nh :is(b,button){font-size:16px}#nwide #noteList :is(.cr,button.cbt){font-size:16px;min-height:38px}}
 /* 좁은 폰에서 '이 앱을 만든 마음' 제목이 두 줄에 들어가게 */
 @media(max-width:350px){body.ui #uwhy .wys h3{font-size:20.5px}}
+/* 화면이 도는 동안 민 것도 놓치지 않는다 */
+html.cube{touch-action:none}
