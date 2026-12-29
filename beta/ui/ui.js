@@ -287,7 +287,7 @@ function refitGarden() {
   if (drawn !== doneList().join() || Math.abs(k - WK) > 0.004) { renderGarden(); return; }
   base = box.split(' ').map(Number); baseKey = box; zoomOff(); showView();
 }
-new ResizeObserver(() => { if (S.resolved && hero.clientHeight && baseKey !== fitBox().box) renderGarden(); }).observe(hero);
+new ResizeObserver(() => { if (S.resolved && hero.clientHeight && baseKey !== fitBox().box) refitGarden(); }).observe(hero);
 
 /* 오늘 카드 */
 const today = () => (U.n != null ? U.n : nextDay());
@@ -387,6 +387,7 @@ new MutationObserver(fitDay).observe($('#uday'), { childList: true });
 new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['data-tab', 'class'] });
 addEventListener('resize', fit);
 document.fonts?.ready.then(fit);
+window.fontCss?.then(() => requestAnimationFrame(() => requestAnimationFrame(() => document.fonts?.ready.then(fit))));
 new MutationObserver(paintLines).observe($('#famList'), { childList: true });
 const showDay = (i) => { VD = i === today() ? null : Math.max(0, Math.min(PLAN.length - 1, i)); renderHome(); };
 $('#ufam').addEventListener('click', () => turn('share'));
