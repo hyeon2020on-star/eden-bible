@@ -40,7 +40,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261229131258';
+(function(){const APP_VER=window.APP_VER='20261229131645';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1783,13 +1783,13 @@ const MAN=[
 ['zoom','동산을 크게 보고 싶어요','아래 <b>동산</b>에서 그림을 <b>두 손가락으로 벌리세요</b>. 밀어서 옮길 수 있고, <b>전체 보기</b>를 누르면 돌아옵니다.','','확대 스티커'],
 ['menu','다른 화면으로 가고 싶어요','아래 메뉴를 누르거나 화면을 <b>좌우로 미세요</b>. 맨 끝에서 더 밀면 반대쪽 끝 메뉴로 이어집니다. 오른쪽 위 <b>더보기</b>에는 사용법과 숨겨진 기능, 시작 안내가 있습니다.','menu','메뉴 이동 밀기 더보기']];
 let mBuilt=false,stI=0,stT;
-/* 세 걸음: 옆으로 미는 판. 5초마다 다음으로 가고 셋째 다음에는 첫째로 돌아온다. 손을 대면 멈췄다가 8초 뒤 다시 움직인다. */
+/* 세 걸음: 옆으로 미는 판. 5초마다(둘째는 두 가지를 차례로 보여 주어 7.6초) 다음으로 가고 셋째 다음에는 첫째로 돌아온다. 손을 대면 멈췄다가 8초 뒤 다시 움직인다. */
 function stMark(i){stI=i;$$('#mst .sb button').forEach((e,k)=>{e.classList.toggle('on',k===i);e.setAttribute('aria-pressed',k===i)});$$('#mst .stp').forEach((e,k)=>e.classList.toggle('on',k===i))}
 function stGo(i,quick){const r=$('#mst .stv');r.scrollTo({left:i*r.clientWidth,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
-function stPlay(ms){clearTimeout(stT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;stT=setTimeout(()=>{if(!$('#manual').classList.contains('on'))return;if(!$('#mst').hidden&&!document.hidden)stGo((stI+1)%3);stPlay(5000)},ms)}
+function stPlay(ms){clearTimeout(stT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;stT=setTimeout(()=>{if(!$('#manual').classList.contains('on'))return;const n=(stI+1)%3;if(!$('#mst').hidden&&!document.hidden)stGo(n);stPlay(n===1?7600:5000)},ms)}
 function buildManual(){if(mBuilt)return;mBuilt=true;
 const q=m=>`<details id="m-${m[0]}" data-w="${m[4]}"><summary>${m[1]}</summary><div><p>${m[2]}</p>${m[3]?m[3].split('+').map((n,k,l)=>`${l[1]?`<small>${k?'열리는 것':'누르는 곳'}</small>`:''}<img src="howto/v5/${n}.jpg" alt="" loading="lazy">`).join(''):''}</div></details>`,[hid,cutAt]=['stbook','tools'].map(k=>MAN.findIndex(m=>m[0]===k));
-$('#mbody').innerHTML=`<div id="mst"><div class="sb">${STEPS.map((_,i)=>`<button data-st="${i}" aria-label="${i+1}번째 걸음">${i+1}</button>`).join('')}</div><div class="stv" tabindex="0" aria-label="세 걸음, 좌우로 밀어 보기">${STEPS.map((s,i)=>`<div class="stp"><div class="sc"><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div><div class="sp">${s[2].map((n,k)=>`<img src="howto/v5/${n}.jpg" alt="${k?'':s[0]}" draggable="false"${k?' class="aft"':''}>`).join('')}${s[5]?`<i class="tok" style="left:${s[3]}%;top:${s[4]}%"><u></u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/><path class="ln" d="M10 9v2.5M14 10v1.5M18 11v1"/></svg><em>톡</em></i>`:`<i style="left:${s[3]}%;top:${s[4]}%"></i>`}</div></div>`).join('')}</div></div>
+$('#mbody').innerHTML=`<div id="mst"><div class="sb">${STEPS.map((_,i)=>`<button data-st="${i}" aria-label="${i+1}번째 걸음">${i+1}</button>`).join('')}</div><div class="stv" tabindex="0" aria-label="세 걸음, 좌우로 밀어 보기">${STEPS.map((s,i)=>`<div class="stp"><div class="sc"><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div><div class="sp">${s[2].map((n,k)=>`<img src="howto/v5/${n}.jpg" alt="${k?'':s[0]}" draggable="false"${k?' class="aft"':''}>`).join('')}${s[5]?`<i class="tok" style="left:${s[3]}%;top:${s[4]}%"><u></u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z"/><path class="ln" d="M10 9v2.5M14 10v1.5M18 11v1"/></svg><em>톡</em></i>`.replace(/^.*$/s,t=>t+t.replace('class="tok"','class="tok tk2"').replace(/left:[^"]+/,'left:8.5%;top:61%').replace('<em>톡</em>','')):`<i style="left:${s[3]}%;top:${s[4]}%"></i>`}</div></div>`).join('')}</div></div>
 <h3>무엇을 하고 싶으세요?</h3><input id="mq" type="search" placeholder="찾기: 글자, 지우개" aria-label="사용법 찾기" autocomplete="off"><div class="mg"><h4>자주 찾는 것</h4>${MAN.slice(0,hid).map(q).join('')}</div><div class="mg mhid"><p>눌러 보면 열리는 것들입니다.</p>${MAN.slice(hid,cutAt).map(q).join('')}</div><div class="mg"><h4>더 알고 싶을 때</h4>${MAN.slice(cutAt).map(q).join('')}</div><p id="mno" hidden>찾는 말이 없습니다. 다른 말로 찾아 보세요.</p>`;
 const sr=$('#mst .stv');sr.addEventListener('scroll',()=>{const i=Math.round(sr.scrollLeft/sr.clientWidth);if(i!==stI)stMark(i)},{passive:true});
 ['touchstart','touchend','pointerdown','wheel','keydown'].forEach(n=>sr.addEventListener(n,()=>stPlay(8000),{passive:true}));
@@ -4449,17 +4449,17 @@ body.ui[data-tab=today]:not(.intro) main{position:relative;z-index:1}
 #manual details p,.tipb p{margin:0 0 12px;font-size:16px;line-height:1.6;word-break:keep-all}#manual details img,.tipb img{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 16px;border-radius:14px;border:1px solid light-dark(#dfe7dc,#2c4233)}
 .tipb summary{list-style:none;pointer-events:none;font:700 20px/1.35 "Gowun Batang",serif;margin:8px 0 10px;word-break:keep-all}
 #manual [hidden]{display:none!important}#mno{padding:20px 0;color:var(--mute)}
-/* 둘째 걸음: 손가락이 내려와 구절을 톡 누르고, 고리가 번지며 체크된다(3.4초마다 되풀이) */
+/* 둘째 걸음: 손가락이 내려와 구절을 톡 누르고, 고리가 번지며 체크된다. 이어서 같은 절의 동그라미를 누른다(.tk2). 3.4초씩 번갈아 되풀이 */
 #mst .sp i.tok{width:0;height:0;margin:0;border:0;background:none;box-shadow:none;animation:none}
 #mst .tok svg{position:absolute;left:-10px;top:-2px;width:30px;height:30px;overflow:visible;transform-origin:33% 8%;filter:drop-shadow(0 5px 5px rgba(40,25,5,.35))}
 #mst .tok path{fill:#fff;stroke:#2b3a2e;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}#mst .tok .ln{fill:none}
 #mst .tok u{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;border:2px solid #e08d12;background:rgba(237,166,58,.28);opacity:0}
 #mst .tok em{position:absolute;left:-34px;top:-30px;padding:3px 6px 4px;border-radius:9px 9px 3px 9px;font:700 11px/1 "Gowun Batang",serif;color:#fff;background:#c46f00;box-shadow:0 3px 8px rgba(40,25,5,.3);opacity:0}
-#mst .on .tok svg{animation:tkH 3.4s infinite both}#mst .on .tok u{animation:tkR 3.4s ease-out infinite both}#mst .on .tok em{animation:tkT 3.4s ease-out infinite both}#mst .on .sp:has(.tok) .aft{animation:tkA 3.4s step-end infinite both}
-@keyframes tkH{0%{opacity:0;transform:translate(16px,34px) scale(1.12)}14%{opacity:1;transform:translate(9px,18px) scale(1.12)}22%{transform:translate(9px,18px) scale(1.12);animation-timing-function:ease-in}28%,31%{transform:none;animation-timing-function:ease-out}40%,86%{opacity:1;transform:translate(9px,18px) scale(1.12)}96%,100%{opacity:0;transform:translate(16px,34px) scale(1.12)}}
-@keyframes tkR{0%,27%{opacity:0;transform:scale(.2)}29%{opacity:1}48%,100%{opacity:0;transform:scale(1.25)}}
-@keyframes tkT{0%,27%{opacity:0;transform:translateY(8px) scale(.6)}33%{opacity:1;transform:scale(1.15)}38%,52%{opacity:1;transform:none}62%,100%{opacity:0;transform:translateY(-6px)}}
-@keyframes tkA{0%{opacity:0}29%{opacity:1}97%{opacity:0}}
+#mst .on .tok svg{animation:tkH 6.8s infinite both}#mst .on .tok u{animation:tkR 6.8s ease-out infinite both}#mst .on .tok em{animation:tkT 6.8s ease-out infinite both}#mst .on .tk2 :is(svg,u){animation-delay:3.4s}#mst .on .sp:has(.tok) .aft{animation:tkA 3.4s step-end infinite both}
+@keyframes tkH{0%{opacity:0;transform:translate(16px,34px) scale(1.12)}7%{opacity:1;transform:translate(9px,18px) scale(1.12)}11%{transform:translate(9px,18px) scale(1.12);animation-timing-function:ease-in}14%,15.5%{transform:none;animation-timing-function:ease-out}20%,43%{opacity:1;transform:translate(9px,18px) scale(1.12)}48%,100%{opacity:0;transform:translate(16px,34px) scale(1.12)}}
+@keyframes tkR{0%,13.5%{opacity:0;transform:scale(.2)}14.5%{opacity:1}24%,100%{opacity:0;transform:scale(1.25)}}
+@keyframes tkT{0%,13.5%{opacity:0;transform:translateY(8px) scale(.6)}16.5%{opacity:1;transform:scale(1.15)}19%,26%{opacity:1;transform:none}31%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes tkA{0%{opacity:0}34%{opacity:1}97%{opacity:0}}
 /* 읽기 화면: 톡 누른 자리에 잠깐 번지는 고리 */
 #book .tring{position:absolute;width:56px;height:56px;margin:-28px;border-radius:50%;border:2px solid #d9a93a;background:rgba(237,186,80,.28);pointer-events:none;z-index:4;animation:tring .5s ease-out both}@keyframes tring{from{opacity:1;transform:scale(.25)}to{opacity:0;transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){#mst .sp i{animation:none}#mst .aft{opacity:1;animation:none!important}#mst .tok *{animation:none!important}#mst .tok svg{transform:none}#book .tring{display:none}}
