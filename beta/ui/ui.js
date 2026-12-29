@@ -1066,7 +1066,7 @@ const seen = (n) => (S.co || []).includes(n), inRd = () => rd.classList.contains
 const vis = (q) => $$(q).find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; });
 const COACH = [
   { n: 1, t: '여기서 시작해요', s: '누르면 오늘 읽을 말씀이 펼쳐집니다.', el: () => !S.dd.length && tab === 'today' && VD == null && !inRd() && vis('#ugo:not(.wait):not(:disabled)') },
-  { n: 2, t: '읽은 절에 체크해요', s: '동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
+  { n: 2, t: '읽은 절에 체크해요', s: '구절을 살짝 톡 누르거나 동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
   { n: 3, t: '마칠 때는 여기를 눌러요', s: '읽은 곳을 저장하고 나갑니다. 다음에 이어서 읽습니다.', el: () => seen(2) && !S.dd.length && ckN() && inRd() && vis('#uread') },
   { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && gardenOn() && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
   { n: 5, t: '마음에 닿는 구절은 꾹', s: '손가락으로 꾹 누르고 있으면 황금 상자에 담겨 내 기록에 모입니다.', el: () => seen(2) && S.dd.length && !(S.gold || []).length && inRd() && vis('#book .v') },

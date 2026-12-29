@@ -40,7 +40,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261229123515';
+(function(){const APP_VER=window.APP_VER='20261229124451';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1753,9 +1753,9 @@ addEventListener('keydown',e=>{if(!$('#guide').classList.contains('on'))return;i
 
 /* 사용법: 맨 위는 꼭 필요한 세 걸음, 그 아래는 "하고 싶은 일"로 찾는 질문 목록.
    MAN = [열쇠말, 질문, 답, 그림(없으면 ''), 찾기에만 쓰는 말]. 열쇠말은 매주 한 가지 알려 주기(checkTip)에서도 쓴다. */
-const STEPS=[['읽기 시작을 누르세요','오늘 읽을 말씀이 바로 펼쳐집니다.',['s1'],75.3,25],['읽은 절에 체크하세요','절 앞의 동그라미를 누르면 앞 절까지 한 번에 체크됩니다.',['s2','s2b'],8.5,76.3],['여기까지 읽음으로 마치세요','읽은 곳을 저장하고 나갑니다. 다음에 그다음 절부터 이어집니다.',['s3'],60.5,91.7]];
+const STEPS=[['읽기 시작을 누르세요','오늘 읽을 말씀이 바로 펼쳐집니다.',['s1'],75.3,25],['읽은 절에 체크하세요','구절을 살짝 톡 누르거나 절 앞의 동그라미를 누르면 앞 절까지 한 번에 체크됩니다.',['s2','s2b'],8.5,76.3],['여기까지 읽음으로 마치세요','읽은 곳을 저장하고 나갑니다. 다음에 그다음 절부터 이어집니다.',['s3'],60.5,91.7]];
 const MAN=[
-['check','어디까지 읽었는지 남기고 싶어요','읽은 절 앞의 <b>동그라미</b>를 누르세요. 앞 절까지 함께 체크되고, 다시 누르면 취소됩니다. 체크해야 진행도와 성벽, 스티커에 반영되고 핸드폰과 패드에서 이어 읽을 수 있습니다.','check','저장 이어서 진행도'],
+['check','어디까지 읽었는지 남기고 싶어요','읽은 구절을 <b>살짝 톡</b> 누르거나 절 앞의 <b>동그라미</b>를 누르세요. 앞 절까지 함께 체크되고, 방금 체크한 절을 다시 누르면 취소됩니다. 그 전에 체크한 절은 동그라미를 눌러 취소합니다. 구절 체크는 <b>손 모양</b>일 때 됩니다. 체크해야 진행도와 성벽, 스티커에 반영되고 핸드폰과 패드에서 이어 읽을 수 있습니다.','check','저장 이어서 진행도'],
 ['end','오늘 읽기를 마치고 싶어요','<b>여기까지 읽음</b>을 누르면 펼친 쪽의 마지막 절까지 체크하고 나갑니다. 오늘 분량을 끝까지 읽으면 단추가 <b>동산으로 가기</b>로 바뀝니다.','end','저장 나가기 끝'],
 ['font','글자를 크게 보고 싶어요','읽기 화면 위쪽의 <b>글자</b>를 누르거나, 본문을 <b>두 손가락으로 벌리세요</b>. 글꼴과 줄 간격, 책장 넘기는 소리도 여기서 바꿉니다.','font','크기 확대 글씨 글꼴 소리 줄간격'],
 ['past','지난 말씀을 다시 읽고 싶어요','<b>요일</b>을 누르거나 초록 판을 <b>오른쪽으로 미세요</b>. 가운데 <b>오늘</b>을 누르면 오늘 분량으로 돌아옵니다.','past','이전 어제 다시 읽기 날짜'],
@@ -1952,10 +1952,14 @@ function ckNorm(){const x=XK();while(x.includes(S.last+1))S.last++;const r=x.fil
 function paintChecks(){paintGold();paintFam();$$('#book .v').forEach(d=>d.querySelector('.chk').classList.toggle('on',isCk(+d.dataset.v)));const pd=[];V.forEach((x,i)=>{if(pd[x.part]==null)pd[x.part]=true;if(!isCk(i+1))pd[x.part]=false});$$('#book .pchips i').forEach(c=>c.classList.toggle('done',!!pd[+c.dataset.pp]));$('#prog').textContent=S.last===V.length?'다 읽었어요':`${ckN()} / ${V.length}절`}
 $('#book').addEventListener('click',e=>{if(e.target.closest('[data-nd]')){if(S.last<V.length&&!dayDone(U.n)){warn('오늘 분량을 다 체크해야 넘어갈 수 있어요');return}const nd=dayDone(U.n)?nextDay():U.n+1;if(nd>=PLAN.length||nd===U.n)return;{const L=dayLock(nd);if(L){lockPop(L);return}}save();if(RET==='d'+nd||nd===nextDay())RET=null;else if(!RET)RET=U.key;['#done','#sets','#fontp','#aa','#gear'].forEach(q=>$(q)&&$(q).classList.remove('on'));useUnit('d'+nd);save();VD=null;openReader();return}
 if(e.target.closest('[data-lp]')){if(rtBlock(V.at(-1).part))return;const pp=V.at(-1).part,x=XK();let a=0;V.forEach((y,i)=>{if(y.part===pp&&!isCk(i+1)){x.push(i+1);a++}});ckNorm();save();paintChecks();toast(a?`${esc(U.parts[pp])} 읽음으로 체크했어요`:'이미 체크되어 있어요');if(S.last===V.length)finishUnit();return}
-if(e.target.closest('[data-home]')){const lp=V.at(-1).part,miss=[...new Set(V.filter((y,i)=>y.part!==lp&&!isCk(i+1)).map(y=>y.part))];if(miss.length){warn(`${miss.map(q=>shortRef(U.parts[q])).join(' · ')} 읽기를 먼저 다 체크해 주세요`);return}if(S.last<V.length&&rtBlock(lp))return;if(S.last<V.length){S.last=V.length;save();paintChecks();finishUnit();setTimeout(()=>$('#done').classList.remove('on'),700)}closeReader();window.scrollTo({top:0,behavior:'smooth'});return}if(e.target.closest('[data-nx]')){const pg=pages.find(p=>p.el.contains(e.target)),lv=pg&&pg.v.length?pg.v.at(-1):0;if(lv&&V.slice(0,lv).some((x,i)=>x.part===V[lv-1].part&&!isCk(i+1))){if(rtBlock(V[lv-1].part))return;const pp=V[lv-1].part,x=XK();V.forEach((y,i)=>{if(y.part===pp&&i+1<=lv&&!isCk(i+1))x.push(i+1)});ckNorm();save();paintChecks();toast(`${esc(U.parts[V[lv-1].part]||'')} 읽음으로 체크했어요`);if(S.last===V.length)finishUnit()}go(cur+1);return}const b=e.target.closest('.chk');if(!b)return;const n=+b.parentNode.dataset.v;
-if(!isCk(n)&&willDone(i=>i===n||(n>S.last&&i<=n)))return;
+if(e.target.closest('[data-home]')){const lp=V.at(-1).part,miss=[...new Set(V.filter((y,i)=>y.part!==lp&&!isCk(i+1)).map(y=>y.part))];if(miss.length){warn(`${miss.map(q=>shortRef(U.parts[q])).join(' · ')} 읽기를 먼저 다 체크해 주세요`);return}if(S.last<V.length&&rtBlock(lp))return;if(S.last<V.length){S.last=V.length;save();paintChecks();finishUnit();setTimeout(()=>$('#done').classList.remove('on'),700)}closeReader();window.scrollTo({top:0,behavior:'smooth'});return}if(e.target.closest('[data-nx]')){const pg=pages.find(p=>p.el.contains(e.target)),lv=pg&&pg.v.length?pg.v.at(-1):0;if(lv&&V.slice(0,lv).some((x,i)=>x.part===V[lv-1].part&&!isCk(i+1))){if(rtBlock(V[lv-1].part))return;const pp=V[lv-1].part,x=XK();V.forEach((y,i)=>{if(y.part===pp&&i+1<=lv&&!isCk(i+1))x.push(i+1)});ckNorm();save();paintChecks();toast(`${esc(U.parts[V[lv-1].part]||'')} 읽음으로 체크했어요`);if(S.last===V.length)finishUnit()}go(cur+1);return}const b=e.target.closest('.chk');if(b)ckTap(+b.parentNode.dataset.v)});
+function ckTap(n){if(!isCk(n)&&willDone(i=>i===n||(n>S.last&&i<=n)))return;
 if(n>S.last&&XK().includes(n))S.xm[U.key]=XK().filter(v=>v!==n);else{S.last=n<=S.last?n-1:n;ckNorm()}save();paintChecks();
-if(S.last===V.length)finishUnit()});
+if(S.last===V.length)finishUnit()}
+/* 구절을 짧게 톡: 절 앞의 동그라미와 같다. 다만 읽다가 스친 손가락에 체크가 풀리지 않게, 방금 톡 한 절을 다시 톡 할 때만 그 전으로 되돌린다. 나머지는 동그라미로 푼다 */
+let vtU=null;function verseTap(n,el){const now=()=>JSON.stringify([U.key,S.last,XK()]);
+if(isCk(n)){if(!vtU||vtU.n!==n||vtU.now!==now()||S.last===V.length)return;const o=vtU.old;vtU=null;S.last=o.last;if(o.xm.length)S.xm[U.key]=o.xm;else delete S.xm[U.key];save();paintChecks();return}
+const old={last:S.last,xm:[...XK()]};ckTap(n);if(!isCk(n))return;vtU={n,old,now:now()};const c=el.querySelector('.chk');c.classList.remove('vtp');void c.offsetWidth;c.classList.add('vtp')}
 function finishUnit(){const fr=[],pb={};U.segs.forEach(([b,,,,pt])=>{if(!pt&&!(b in pb))pb[b]=(S.cd[b]||[]).length});
 U.segs.forEach(([b,c,f,t])=>{if(t!==clen(b,c))return;const a=S.cd[b]||(S.cd[b]=[]);if(!a.includes(c))a.push(c);
 if(a.length>=BIBLE[b].length&&S.kb)S.kb=S.kb.filter(x=>x!==b);if(bookFull(b,a)&&!S.bd.includes(b)){S.bd.push(b);if(a.length<BIBLE[b].length)S.kb=[...(S.kb||[]),b];(S.bat||(S.bat={}))[b]=ymd(new Date());fr.push(b)}});
@@ -2127,6 +2131,20 @@ st.addEventListener('pointerdown',e=>{lpOff();if(e.pointerType==='pen'||(e.point
  const x=e.clientX,y=e.clientY;lp={x,y,t:setTimeout(()=>{lp=null;if(tf.ids.size>1||zm.z>1)return;const v=document.elementsFromPoint(x,y).find(el=>el.classList&&el.classList.contains('v')&&el.closest('#book'));if(!v)return;swipe=null;toggleGold(+v.dataset.v,v)},600)}},true);
 st.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)lpOff()},true);
 st.addEventListener('pointerup',lpOff,true);st.addEventListener('pointercancel',lpOff,true);st.addEventListener('contextmenu',e=>{if($('#reader').classList.contains('on'))e.preventDefault()})}
+/* 짧은 터치(0.4초 안, 거의 안 움직임, 한 손가락)만 절 체크로 본다. 꾹 누르기(0.6초)·밀기·두 손가락·쪽 가장자리(넘기기)·펜을 쓰는 중에 닿은 손바닥은 뺀다 */
+{let tp=null,penT=-1e4,lt=null,vtT=-1e4;
+/* 글 첫머리를 톡 하면 브라우저가 옆의 동그라미도 누른 것으로 보낼 때가 있다. 두 번 바뀌지 않게 버린다 */
+st.addEventListener('click',e=>{if(e.timeStamp-vtT<500&&e.target.closest('.chk')){e.stopPropagation();e.preventDefault()}vtT=-1e4},true);
+st.addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){penT=e.timeStamp;tp=null;return}
+ if(!e.isPrimary||(e.pointerType==='touch'&&tf.ids.size>1)){tp=null;return}
+ tp=tool==='hand'&&!e.button&&e.timeStamp-penT>1200&&!$('#sets').classList.contains('on')&&!$('#fontp').classList.contains('on')&&!e.target.closest('.chk,button,a,input,.nx,.pchips')?{x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,pg:cur}:null},true);
+st.addEventListener('pointermove',e=>{if(e.pointerType==='pen'&&e.buttons)penT=e.timeStamp;if(tp&&e.pointerId===tp.id&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)>10)tp=null},true);
+st.addEventListener('pointercancel',()=>{tp=null},true);
+st.addEventListener('pointerup',e=>{if(e.pointerType==='pen')penT=e.timeStamp;const o=tp;if(!o||e.pointerId!==o.id)return;tp=null;
+ if(act||e.timeStamp-o.t>400||tf.max>1&&e.pointerType==='touch'||zm.z>1||cur!==o.pg||!pages[cur])return;
+ const r=$('#book').getBoundingClientRect(),x=(o.x-r.left)/r.width;if(x<.1||x>.9)return;
+ const v=document.elementsFromPoint(o.x,o.y).find(q=>q.classList.contains('v')&&pages[cur].el.contains(q));if(!v)return;
+ vtT=e.timeStamp;const n=+v.dataset.v,dbl=lt&&lt.n===n&&e.timeStamp-lt.t<400;lt={n,t:e.timeStamp};if(!dbl)verseTap(n,v)},true)}
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.pointerType!=='touch')return;setTimeout(()=>{tf.ids.delete(e.pointerId);if(tf.now&&tf.now.delete(e.pointerId))pinchEnd()},0)},true));
 
 function setTool(t){tool=t;$('#reader').dataset.tool=t;navPos();if(t==='pen'||t==='hl'||t==='pc')lastDraw=t;
@@ -3267,7 +3285,7 @@ const seen = (n) => (S.co || []).includes(n), inRd = () => rd.classList.contains
 const vis = (q) => $$(q).find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; });
 const COACH = [
   { n: 1, t: '여기서 시작해요', s: '누르면 오늘 읽을 말씀이 펼쳐집니다.', el: () => !S.dd.length && tab === 'today' && VD == null && !inRd() && vis('#ugo:not(.wait):not(:disabled)') },
-  { n: 2, t: '읽은 절에 체크해요', s: '동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
+  { n: 2, t: '읽은 절에 체크해요', s: '구절을 살짝 톡 누르거나 동그라미를 누르면 앞 절까지 함께 체크됩니다.', el: () => seen(1) && !S.dd.length && !ckN() && inRd() && vis('#book .v .chk') },
   { n: 3, t: '마칠 때는 여기를 눌러요', s: '읽은 곳을 저장하고 나갑니다. 다음에 이어서 읽습니다.', el: () => seen(2) && !S.dd.length && ckN() && inRd() && vis('#uread') },
   { n: 4, t: '첫 스티커가 붙었어요', s: '성경 한 권을 다 읽을 때마다 하나씩 붙고, 이야기 책도 한 장 열립니다.', el: () => seen(2) && S.bd.length && !inRd() && gardenOn() && vis(`#stickers [data-i="${S.bd.at(-1)}"]`) },
   { n: 5, t: '마음에 닿는 구절은 꾹', s: '손가락으로 꾹 누르고 있으면 황금 상자에 담겨 내 기록에 모입니다.', el: () => seen(2) && S.dd.length && !(S.gold || []).length && inRd() && vis('#book .v') },
@@ -3725,7 +3743,7 @@ body #myList .mypg{gap:8px;font-size:13px;white-space:nowrap;margin-top:auto}bod
 .today #plan{margin-right:118px}.today #plan button{white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:24px;height:24px;padding:0 10px;font-size:11px;line-height:1}.today .plan button[data-pick]{box-shadow:0 2px 0 #c98f4e,0 3px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65);background:linear-gradient(#fbd6a6,#f4bd7e)!important;transform:translateY(-1px);transition:transform .1s,box-shadow .1s}.today .plan button[data-pick]:active{transform:translateY(1px);box-shadow:0 0 0 #c98f4e,0 1px 3px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}@media (max-width:640px){.today #plan{margin-right:92px}}
 #book{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #book .v.gold{background:linear-gradient(180deg,rgba(255,226,130,.38),rgba(255,206,90,.3));box-shadow:inset 0 0 0 2px #d9a93a,inset 0 0 10px rgba(230,180,60,.35);border-radius:8px}
-#book .v.gpop{animation:gpop .7s ease-out}@keyframes gpop{0%{transform:scale(1)}35%{transform:scale(1.025)}100%{transform:scale(1)}}
+#book .v.gpop{animation:gpop .7s ease-out}@keyframes vtp{40%{transform:scale(1.35)}}#book .chk.vtp{animation:vtp .3s ease-out}@keyframes gpop{0%{transform:scale(1)}35%{transform:scale(1.025)}100%{transform:scale(1)}}
 #tname .tp{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px}#tname .tp i{display:block!important;height:0;width:0;overflow:hidden;font-size:0;margin:0!important}
 #myList.myw{display:flex;gap:12px;align-items:stretch}
 .myl{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.myv{display:grid;gap:10px}
