@@ -29,7 +29,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261229044143';
+(function(){const APP_VER=window.APP_VER='20261229055200';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1750,7 +1750,7 @@ const MAN=[
 ['plan','읽기표를 바꾸고 싶어요','<b>더보기</b>의 <b>읽기표 바꾸기</b>에서 주말 중심, 월화 중심, 매일 균등 가운데 고릅니다. 읽은 말씀과 스티커, 성경 벽돌은 그대로 있고, 전에 쓴 필기는 <b>전체 읽기표</b>의 <b>지난 필기</b>에서 볼 수 있습니다.','','읽기표 변경 주말 월화 매일 균등 필기'],
 ['garden','스티커는 언제 붙나요?','성경 <b>한 권을 끝까지 체크하면</b> 동산에 하나씩 붙고, 이야기 책도 한 장 열립니다. 그림 왼쪽 위의 <b>스티커 개수</b>를 누르면 스티커북이 열려 모은 것과 남은 것을 볼 수 있습니다.','sticker','동산 이야기 책 그림자 66 스티커북 물음표'],
 ['wall','성벽은 어떻게 쌓이나요?','한 권을 다 읽을 때마다 <b>성경 이름이 적힌 돌</b>이 읽은 순서대로 아래부터 쌓입니다. 구약은 초록, 신약은 황토색이고, 읽는 중인 책은 옅은 돌로 맨 위에 놓입니다. 말씀을 읽으면 돌이 날아와 박히고, 며칠 쉬면 적군이 다가옵니다.','wall4','벽돌 진행'],
-['share','가족과 은혜를 나누고 싶어요','아래 <b>함께</b>에서 <b>오늘의 은혜 적기</b>를 누르세요. 나눔 글 아래에서 이모티콘이나 댓글도 남길 수 있고, 가족이 오늘 읽었는지도 볼 수 있습니다.','share','나눔 글 함께 댓글 이모티콘 반응'],
+['share','가족과 은혜를 나누고 싶어요','아래 <b>함께</b>에서 <b>오늘의 은혜 적기</b>를 누르세요. 글이나 <b>모두 보기</b>를 누르면 화면 전체에 날짜별로 펼쳐지고, 이모티콘이나 댓글도 남길 수 있습니다. 가족이 오늘 읽었는지도 볼 수 있습니다.','share','나눔 글 함께 댓글 이모티콘 반응'],
 /* 여기부터 숨겨진 기능: 눌러야 열리는 것. 그림은 '누르는 곳+열리는 것' */
 ['stbook','스티커 개수를 누르면 스티커북','오늘이나 동산 그림의 왼쪽 위 <b>스티커 개수</b>를 누르세요. 창세기부터 요한계시록까지 모은 스티커가 붙어 있고, 아직 못 모은 것은 물음표로 보입니다. 동산에 있는 스티커나 그림자를 누르면 어느 성경의 자리인지 나옵니다.','h1a+h1b','숨은 기능 스티커북 물음표 그림자 66'],
 ['story','이야기 책 펼치기를 누르면 동산 이야기','아래 <b>동산</b>에서 <b>이야기 책 펼치기</b>를 누르세요. 성경 한 권을 다 읽을 때마다 새 이야기가 한 장씩 열립니다.','h2a+h2b','숨은 기능 이야기책 66장'],
@@ -2233,8 +2233,45 @@ $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
 /* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
 for (const q of ['#noteList', '#famList']) $(q).addEventListener('touchstart', (e) => { if ($(q).scrollTop > 0) e.stopPropagation(); }, { passive: true });
-/* 나눔 글은 두 줄까지만 보이고, 누르면 끝까지 펼친다 */
-$('#noteList').addEventListener('click', (e) => { const n = e.target.closest('.nb'); if (n) n.classList.toggle('open'); });
+/* 은혜 나눔 넓게 보기: 함께 화면에는 최근 글만 두 줄씩, "모두 보기"나 글을 누르면 목록(#noteList)을 통째로 전체 화면(#nwide)으로 옮겨 보여 준다.
+   어느 글이 펼쳐졌는지와 댓글 쓰기는 가족 모듈(cClick, cBar)이 맡고, 여기서는 자리와 크기만 맡는다 */
+{
+  const L = $('#noteList'), C = $('#noteCard');
+  const all = mk('<button id="nall" type="button" hidden>모두 보기</button>');
+  const w = mk('<div class="modal" id="nwide" role="dialog" aria-modal="true" aria-label="은혜 나눔"><header><h2>은혜 나눔</h2><button class="nwr" type="button">✍️ 적기</button><button class="xb" type="button" aria-label="닫기"></button></header><form class="cin" hidden><input maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="댓글"><button>남기기</button></form></div>');
+  C.append(all); document.body.append(w);
+  /* 판에 온전히 들어가는 글만 보인다. 폰은 세 개까지 */
+  const fit = () => {
+    const ns = [...L.querySelectorAll('.nt')], wide = w.contains(L); all.hidden = !ns.length;
+    ns.forEach((n) => n.classList.remove('xt')); if (wide || !L.clientHeight) return;
+    const max = document.body.classList.contains('p3') ? 99 : 3, h = L.clientHeight + 1;
+    const cut = ns.findIndex((n, i) => i && (i >= max || n.offsetTop + n.offsetHeight > h));
+    if (cut > 0) ns.slice(cut).forEach((n) => n.classList.add('xt'));
+  };
+  new ResizeObserver(fit).observe(L); new MutationObserver(fit).observe(L, { childList: true, subtree: true });
+  /* 자판이 올라오면 보이는 만큼으로 줄여 댓글 칸이 가려지지 않게 */
+  const vv = window.visualViewport;
+  const room = () => {
+    const up = vv && w.classList.contains('on') && vv.scale < 1.02 && innerHeight - vv.height > 100;
+    w.classList.toggle('kb', !!up); w.style.height = up ? vv.height + 'px' : ''; w.style.top = up ? vv.offsetTop + 'px' : '';
+  };
+  if (vv) for (const n of ['resize', 'scroll']) vv.addEventListener(n, room);
+  window.noteWide = (on) => {
+    if (on === w.classList.contains('on')) return;
+    w.classList.toggle('on', on);
+    if (on) w.firstElementChild.after(L); else { document.activeElement?.blur(); all.before(L); }
+    L.scrollTop = 0; room(); fit();
+    dispatchEvent(new CustomEvent('notewide', { detail: on }));
+  };
+  all.addEventListener('click', () => noteWide(true));
+  w.querySelector('.xb').addEventListener('click', () => noteWide(false));
+  w.querySelector('.nwr').addEventListener('click', () => $('#noteW').click());
+  w.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); /* 당겨서 새로 고침이 끼어들지 않게 */
+}
+/* 폰: 가족 목록은 "5명 중 3명 오늘 읽음" 한 줄로 접어 두고, 누르면 펼친다 */
+$('#famCard').classList.add('fold');
+$('#famCard h3').after(mk(`<button id="famFold" type="button" aria-expanded="false" aria-controls="famList"><span></span>${ic('<path d="M6 9l6 6 6-6"/>')}</button>`));
+$('#famCard').addEventListener('click', (e) => { if (e.target.closest('#famList') || document.body.classList.contains('p3')) return; $('#famFold').setAttribute('aria-expanded', !$('#famCard').classList.toggle('fold')); });
 $('.treasure h3').after(mk('<span id="sopen"></span>'));
 $('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
 const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
@@ -2541,6 +2578,7 @@ function paintLines() {
   $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b>${isKid() ? '장' : ' / 1,189장'}<br>읽은 날 ${daysRead()} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
   const fr = $$('#famList .fr'), f = $('#ufam');
   f.hidden = !fr.length;
+  $('#famFold span').textContent = `${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명 오늘 읽음`;
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
 }
 const today0 = renderToday;
@@ -3373,26 +3411,31 @@ function cFoot(nid){if(!CM)return '';const cs=CM.filter(c=>c.n===nid),rs=RE.filt
  return '<div class="crs">'+Object.keys(REMO).map(k=>{const w=rs.filter(x=>(x.e||[]).includes(k));return w.length?`<button class="cr" data-cr="${k}" aria-pressed="${on(k)}" aria-label="${RNM[k]} ${w.length}명">${eIc(k)}${w.length}</button>`:''}).join('')
   +`<button class="cr cad" data-cpk aria-expanded="${cPick===nid}" aria-label="이모티콘 남기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.500 14.500c1.800 2.200 5.200 2.200 7 0M9 9.500v.2M15 9.500v.2"/></svg>+</button><button class="cbt" data-cop aria-expanded="${op}">${CIC}${op?'접기':cs.length?'댓글 '+cs.length:'댓글 쓰기'}</button></div>`
   +(cPick===nid?'<div class="cpk">'+Object.keys(REMO).map(k=>`<button data-cr="${k}" aria-pressed="${on(k)}" aria-label="${RNM[k]}">${eIc(k)}</button>`).join('')+'</div>':'')
-  +(op?'<div class="ccs">'+cs.map(c=>`<div class="cm"><div class="nh"><b>${esc(nmOf(c.name))}</b><span>${md(c.ts)}</span>${c.h===me?`<span class="na"><button data-cdl="${esc(c.id)}">삭제</button></span>`:''}</div><p>${esc(c.text||'')}</p></div>`).join('')+`<form class="cin"><input maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="댓글" placeholder="댓글을 남겨 보세요" value="${esc(cDraft[nid]||'')}"><button>남기기</button></form></div>`:'')}
-const cDraw=nid=>{const e=[...document.querySelectorAll('#noteList .nt')].find(x=>x.dataset.nid===nid);if(e&&e.querySelector('.ntf')){const f=e.querySelector('.ntf');f.innerHTML=cFoot(nid);if(cOpen===nid||cPick===nid)f.lastElementChild.scrollIntoView({block:'nearest'})}};
+  +(op&&cs.length?'<div class="ccs">'+cs.map(c=>`<div class="cm"><div class="nh"><b>${esc(nmOf(c.name))}</b><span>${md(c.ts)}</span>${c.h===me?`<span class="na"><button data-cdl="${esc(c.id)}">삭제</button></span>`:''}</div><p>${esc(c.text||'')}</p></div>`).join('')+'</div>':'')}
+const cEl=nid=>[...document.querySelectorAll('#noteList .nt')].find(x=>x.dataset.nid===nid),cDraw=nid=>{const e=cEl(nid);if(e&&e.querySelector('.ntf')){const f=e.querySelector('.ntf');e.querySelector('.nb').classList.toggle('open',cOpen===nid);f.innerHTML=cFoot(nid);if(cPick===nid)f.querySelector('.cpk')?.scrollIntoView({block:'nearest'})}cBar()};
+/* 전체 화면 맨 아래의 댓글 쓰는 칸. 펼친 글이 있을 때만 보인다 */
+function cBar(){const f=$('#nwide .cin'),i=f.querySelector('input'),e=cOpen&&CM&&cEl(cOpen);f.hidden=!e;if(!e){f.dataset.nid='';return}if(f.dataset.nid!==cOpen){f.dataset.nid=cOpen;i.value=cDraft[cOpen]||'';i.placeholder=e.querySelector('.nh b').textContent+' 님 글에 댓글 쓰기'}}
+const cTyping=()=>!!document.activeElement?.matches('#nwide .cin input');
+/* 글 하나를 펼치거나 접는다. 함께 화면에서 누르면 전체 화면부터 연다 */
+function cShow(nid,pick){window.noteWide(true);const o=cOpen,k=cPick;if(pick)cPick=k===nid?'':nid;else{cOpen=o===nid?'':nid;cPick=''}for(const v of new Set([o,k,nid]))if(v)cDraw(v);const e=cEl(nid);if(e&&!pick&&cOpen){const L=$('#noteList').getBoundingClientRect(),r=e.getBoundingClientRect();if(r.top<L.top+40||r.bottom>L.bottom)e.scrollIntoView({block:'start'})}}
+addEventListener('notewide',e=>{if(!e.detail){const o=cOpen,k=cPick;cOpen=cPick='';for(const v of [o,k])if(v)cDraw(v);cBar()}});
+{const f=$('#nwide .cin'),i=f.querySelector('input');i.oninput=()=>{cDraft[f.dataset.nid]=i.value};f.onsubmit=e=>{e.preventDefault();const t=i.value.trim().slice(0,200);if(!t){toast('댓글을 적어 주세요');return}const n=f.dataset.nid;i.value='';i.blur();cSend(n,t);cEl(n)?.querySelector('.cm:last-child')?.scrollIntoView({block:'nearest'})}}
 function cReact(nid,k){let x=RE.find(v=>v.n===nid&&v.h===me);if(!x)RE.push(x={n:nid,h:me,e:[]});x.e=(x.e||[]).includes(k)?x.e.filter(v=>v!==k):[...(x.e||[]),k];cPick='';cDraw(nid);
  const d=doc(fs,P(G,'reacts/'+nid+'~'+me));(x.e.length?setDoc(d,{n:nid,h:me,name:myName,e:x.e,ts:Date.now()}):deleteDoc(d)).catch(()=>{toast('반응을 남기지 못했습니다');notesLoad()})}
 function cSend(nid,t){const d=doc(collection(fs,P(G,'cmts'))),c={n:nid,h:me,name:myName,text:t,ts:Date.now()};CM.push({id:d.id,...c});cDraft[nid]='';cDraw(nid);
- setDoc(d,c).then(()=>{if(nid.split('_')[1]!==me)cPush(d.id)}).catch(()=>{if(CM)CM=CM.filter(v=>v.id!==d.id);cDraft[nid]=cDraft[nid]||t;cDraw(nid);toast('댓글을 남기지 못했습니다')})}
+ setDoc(d,c).then(()=>{if(nid.split('_')[1]!==me)cPush(d.id)}).catch(()=>{if(CM)CM=CM.filter(v=>v.id!==d.id);cDraft[nid]=cDraft[nid]||t;$('#nwide .cin').dataset.nid='';cDraw(nid);toast('댓글을 남기지 못했습니다')})}
 /* 글쓴이 폰으로 알림. 받는 사람과 내용은 중계가 서버에 저장된 댓글을 직접 읽어 정한다 */
 async function cPush(id){try{const u=await osUrl();if(!u)return;const token=await auth.currentUser.getIdToken();fetch(u,{method:'POST',body:JSON.stringify({act:'cmt',token,g:G,id})}).catch(()=>{})}catch(e){}}
 async function cWipe(nid){if(!CM)return;try{const w=where('n','==',nid);for(const c of ['cmts','reacts'])for(const x of (await getDocs(query(collection(fs,P(G,c)),w))).docs)await deleteDoc(x.ref)}catch(e){}}
 /* 두 번 눌러 지우기 */
 const cSure=b=>{if(b.dataset.sure==='1')return true;b.dataset.sure='1';b.textContent='정말 삭제?';setTimeout(()=>{b.dataset.sure='';b.textContent='삭제'},4000);return false};
-function cClick(e){const nt=e.target.closest('.nt'),f=e.target.closest('.ntf');if(!nt||!f)return false;const nid=nt.dataset.nid,q=x=>e.target.closest(x);let b;
- if(b=q('[data-cr]'))cReact(nid,b.dataset.cr);else if(q('[data-cpk]')){const o=cPick;cPick=o===nid?'':nid;if(o&&o!==nid)cDraw(o);cDraw(nid)}
- else if(q('[data-cop]')){const o=cOpen;cOpen=o===nid?'':nid;if(o&&o!==nid)cDraw(o);cDraw(nid)}
+function cClick(e){const nt=e.target.closest('.nt');if(!nt||e.target.closest('.na [data-ne],.na [data-nd2]'))return false;const nid=nt.dataset.nid,q=x=>e.target.closest(x);let b;
+ if(b=q('[data-cr]'))cReact(nid,b.dataset.cr);else if(q('[data-cpk]'))cShow(nid,true);
+ else if(q('[data-cop],.nb')||!q('#nwide'))cShow(nid);
  else if((b=q('[data-cdl]'))&&cSure(b)){const id=b.dataset.cdl;deleteDoc(doc(fs,P(G,'cmts/'+id))).catch(()=>{toast('삭제하지 못했습니다');notesLoad()});CM=CM.filter(v=>v.id!==id);cDraw(nid)}
  return true}
-async function notesLoad(){const C=$('#noteCard'),L=$('#noteList');if(!C||!L)return;const typing=()=>L.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';if(typing())return;try{const q=await getDocs(query(collection(fs,P(G,'notes')),orderBy('ts','desc'),limit(notesN+1)));C.hidden=false;const ds=q.docs.map(x=>({id:x.id,...x.data()}));const more=ds.length>notesN;await cmLoad(ds.slice(0,notesN).map(n=>n.id));if(typing())return;const ex=[...L.querySelectorAll('.nb.open')].map(x=>x.parentNode.dataset.nid);
-  L.innerHTML=ds.length?ds.slice(0,notesN).map(n=>{const t=new Date(n.ts||0);return `<div class="nt" data-nid="${esc(n.id)}"><div class="nh"><b>${esc(nmOf(n.name))}</b><span>${(+n.d)+1}일차 · ${t.getMonth()+1}월 ${t.getDate()}일</span>${n.h===me?`<span class="na"><button data-ne="${+n.d}">수정</button><button data-nd2="${esc(n.id)}">삭제</button></span>`:''}</div><div class="nb${ex.includes(n.id)?' open':''}">${esc(n.text||'')}</div><div class="ntf">${cFoot(n.id)}</div></div>`}).join('')+(more?'<button class="nmore" data-nm>더 보기</button>':''):'<p class="mute" style="margin:6px 0 0;font-size:14px">아직 나눈 글이 없어요. 오늘 읽기를 마치고 첫 은혜를 나눠 주세요.</p>';
-  L.oninput=e=>{const n=e.target.closest('.cin')&&e.target.closest('.nt');if(n)cDraft[n.dataset.nid]=e.target.value};
-  L.onsubmit=e=>{e.preventDefault();const n=e.target.closest('.nt'),t=e.target.querySelector('input').value.trim().slice(0,200);if(!t){toast('댓글을 적어 주세요');return}cSend(n.dataset.nid,t)};
+async function notesLoad(){const C=$('#noteCard'),L=$('#noteList');if(!C||!L)return;if(cTyping())return;try{const q=await getDocs(query(collection(fs,P(G,'notes')),orderBy('ts','desc'),limit(notesN+1)));C.hidden=false;const ds=q.docs.map(x=>({id:x.id,...x.data()}));const more=ds.length>notesN;await cmLoad(ds.slice(0,notesN).map(n=>n.id));if(cTyping())return;let day='';const dayT=t=>{const m=new Date();m.setHours(0,0,0,0);const o=new Date(t);o.setHours(0,0,0,0);const k=Math.round((m-o)/864e5);return (k===0?'오늘 · ':k===1?'어제 · ':'')+(t.getFullYear()!==m.getFullYear()?t.getFullYear()+'년 ':'')+(t.getMonth()+1)+'월 '+t.getDate()+'일 '+'일월화수목금토'[t.getDay()]+'요일'};
+  L.innerHTML=ds.length?ds.slice(0,notesN).map(n=>{const t=new Date(n.ts||0),h=dayT(t),nd=h===day?'':`<h3 class="nd">${h}</h3>`;day=h;return nd+`<div class="nt" data-nid="${esc(n.id)}"><div class="nh"><b>${esc(nmOf(n.name))}</b><span>${(+n.d)+1}일차<span class="nda"> · ${t.getMonth()+1}월 ${t.getDate()}일</span></span>${n.h===me?`<span class="na"><button data-ne="${+n.d}">수정</button><button data-nd2="${esc(n.id)}">삭제</button></span>`:''}</div><div class="nb${cOpen===n.id?' open':''}">${esc(n.text||'')}</div><div class="ntf">${cFoot(n.id)}</div></div>`}).join('')+(more?'<button class="nmore" data-nm>더 보기</button>':''):'<p class="mute" style="margin:6px 0 0;font-size:14px">아직 나눈 글이 없어요. 오늘 읽기를 마치고 첫 은혜를 나눠 주세요.</p>';cBar();
   L.onclick=async e=>{if(cClick(e))return;const a=e.target.closest('[data-ne]');if(a){famNote(+a.dataset.ne);return}const d=e.target.closest('[data-nd2]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='정말 삭제?';setTimeout(()=>{d.dataset.sure='';d.textContent='삭제'},4000);return}try{await cWipe(d.dataset.nd2);await deleteDoc(doc(fs,P(G,'notes/'+d.dataset.nd2)));toast('삭제했습니다');notesLoad()}catch(x){toast('삭제하지 못했습니다')}return}if(e.target.closest('[data-nm]')){notesN+=10;notesLoad()}}}catch(e){C.hidden=true}}
 async function famNote(d){const E=window.EDEN,S0=E.S,top=Math.min(E.PL-1,Math.max(E.calIdx(),...(S0.dd||[])));if(d==null){const dn=(S0.dd||[]).slice().sort((a,b)=>b-a)[0];d=dn==null?top:dn}d=Math.max(0,Math.min(top,d));
  let m=$('#notem');if(!m){m=document.createElement('div');m.id='notem';document.body.appendChild(m)}const id=d+'_'+me;let old='';try{const o=await getDoc(doc(fs,P(G,'notes/'+id)));if(o.exists())old=o.data().text||''}catch(e){}
@@ -4697,6 +4740,28 @@ body.ui #sets .pclose,body.ui #fontp .pclose{top:8px;right:8px}body.ui #sets>.hi
 #noteList .cpk button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}#noteList .cpk svg{width:28px;height:28px}#noteList .cpk [aria-pressed=true]{background:color-mix(in srgb,var(--gold) 28%,transparent)}
 #noteList .ccs{margin-top:8px;padding-top:4px;border-top:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
 #noteList .cm{padding:5px 0}#noteList .cm p{margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
-#noteList .cin{display:flex;gap:8px;margin:6px 0 2px}#noteList .cin input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.6);color:var(--ink);font:16px "Gowun Dodum",sans-serif}
-#noteList .cin button{flex:none;height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--gold);color:#1d1a10;font-size:15px;font-weight:700}
+#nwide .cin{display:flex;gap:8px;padding:10px 16px calc(10px + var(--sab));border-top:1px solid var(--line);background:var(--card)}#nwide .cin[hidden]{display:none}#nwide.kb .cin{padding-bottom:10px}#nwide .cin input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.6);color:var(--ink);font:16px "Gowun Dodum",sans-serif}
+#nwide .cin button{flex:none;height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--gold);color:#1d1a10;font-size:15px;font-weight:700}
+/* 은혜 나눔 넓게 보기: 함께 화면의 짧은 목록과 전체 화면 */
+#noteList .nt{cursor:pointer}#noteList .nd{display:flex;align-items:center;gap:10px;margin:0;color:var(--gold);font:700 15px "Gowun Dodum",sans-serif;white-space:nowrap}#noteList .nd::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--gold) 35%,transparent)}
+#noteCard :is(.nd,.nmore,.nt.xt){display:none}#nwide .nda{display:none}
+html body.ui #noteCard:not([hidden]){grid-template-rows:auto auto minmax(0,1fr) auto}
+html body.ui #noteCard #noteList{grid-row:3;position:relative}
+#nall{grid-column:1/-1;grid-row:4;min-height:44px;margin-top:4px;border:1px solid var(--gold);border-radius:99px;background:none;color:var(--gold);font:700 16px "Gowun Dodum",sans-serif;cursor:pointer}#nall[hidden]{display:none}
+#nwide.on{display:flex;flex-direction:column;place-items:stretch;padding:env(safe-area-inset-top) 0 0;background:var(--bg);color:var(--ink);bottom:auto;height:100dvh;box-sizing:border-box}
+#nwide>*{padding-inline:max(16px,calc((100% - 720px)/2))!important}
+#nwide header{flex:none;display:flex;align-items:center;gap:10px;padding-block:10px}#nwide h2{margin:0 auto 0 0;font-size:22px}
+#nwide .nwr{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#1f4d2b;color:#fff;font:700 15px "Gowun Dodum",sans-serif;cursor:pointer}
+#nwide #noteList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--sab))}
+#nwide:has(.cin:not([hidden])) #noteList{padding-bottom:16px}
+#nwide .nd{position:sticky;top:0;z-index:1;padding:12px 0 6px;background:var(--bg)}#nwide #noteList .nt{margin:4px 0 8px;padding:12px 14px;scroll-margin:44px 0 12px}
+body.ui #nwide #noteList .nb{font-size:16px;line-height:1.6}body.ui #nwide #noteList .nmore{min-height:44px;font-size:15px}
+@media(min-width:641px){body.ui #nwide #noteList .nb,#nwide #noteList .cm p{font-size:18px}#nwide #noteList .nd{font-size:17px}}
+#famFold{display:none}
+body.ui:not(.p3) #famCard{cursor:pointer;align-items:center}body.ui:not(.p3) #famCard .fsub,body.ui:not(.p3) #famCard.fold #famList{display:none!important}
+body.ui:not(.p3) #famFold{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:var(--leaf);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
+#famFold svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:rotate .2s}#famCard:not(.fold) #famFold svg{rotate:180deg}
+@media(max-width:640px){body.ui[data-tab=share] main>#noteCard{grid-row:-2}body.ui main:has(#famCard:not(.fold):not([hidden])) #nall{display:none}}
+@media(max-width:380px){body.ui:not(.p3) #famFold{font-size:13px;letter-spacing:-.03em;white-space:nowrap}}
+@media(min-width:641px){body.ui #nwide #noteList .nh{font-size:16px}#nwide #noteList .nh :is(b,button){font-size:16px}#nwide #noteList :is(.cr,button.cbt){font-size:16px;min-height:38px}}
 </style>

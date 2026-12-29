@@ -47,8 +47,45 @@ $('#whd').firstElementChild.append(...$$('#wall>h3,#wall>.wsub,#wall>.wm'));
 put('share', mk('<h2 class="uh">함께</h2>'), $('#famCard'), $('#noteCard'));
 /* 나눔 글은 카드 안에서 따로 굴러간다. 글을 올려 읽는 중에는 당겨서 새로 고침이 끼어들지 않게 한다. */
 for (const q of ['#noteList', '#famList']) $(q).addEventListener('touchstart', (e) => { if ($(q).scrollTop > 0) e.stopPropagation(); }, { passive: true });
-/* 나눔 글은 두 줄까지만 보이고, 누르면 끝까지 펼친다 */
-$('#noteList').addEventListener('click', (e) => { const n = e.target.closest('.nb'); if (n) n.classList.toggle('open'); });
+/* 은혜 나눔 넓게 보기: 함께 화면에는 최근 글만 두 줄씩, "모두 보기"나 글을 누르면 목록(#noteList)을 통째로 전체 화면(#nwide)으로 옮겨 보여 준다.
+   어느 글이 펼쳐졌는지와 댓글 쓰기는 가족 모듈(cClick, cBar)이 맡고, 여기서는 자리와 크기만 맡는다 */
+{
+  const L = $('#noteList'), C = $('#noteCard');
+  const all = mk('<button id="nall" type="button" hidden>모두 보기</button>');
+  const w = mk('<div class="modal" id="nwide" role="dialog" aria-modal="true" aria-label="은혜 나눔"><header><h2>은혜 나눔</h2><button class="nwr" type="button">✍️ 적기</button><button class="xb" type="button" aria-label="닫기"></button></header><form class="cin" hidden><input maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="댓글"><button>남기기</button></form></div>');
+  C.append(all); document.body.append(w);
+  /* 판에 온전히 들어가는 글만 보인다. 폰은 세 개까지 */
+  const fit = () => {
+    const ns = [...L.querySelectorAll('.nt')], wide = w.contains(L); all.hidden = !ns.length;
+    ns.forEach((n) => n.classList.remove('xt')); if (wide || !L.clientHeight) return;
+    const max = document.body.classList.contains('p3') ? 99 : 3, h = L.clientHeight + 1;
+    const cut = ns.findIndex((n, i) => i && (i >= max || n.offsetTop + n.offsetHeight > h));
+    if (cut > 0) ns.slice(cut).forEach((n) => n.classList.add('xt'));
+  };
+  new ResizeObserver(fit).observe(L); new MutationObserver(fit).observe(L, { childList: true, subtree: true });
+  /* 자판이 올라오면 보이는 만큼으로 줄여 댓글 칸이 가려지지 않게 */
+  const vv = window.visualViewport;
+  const room = () => {
+    const up = vv && w.classList.contains('on') && vv.scale < 1.02 && innerHeight - vv.height > 100;
+    w.classList.toggle('kb', !!up); w.style.height = up ? vv.height + 'px' : ''; w.style.top = up ? vv.offsetTop + 'px' : '';
+  };
+  if (vv) for (const n of ['resize', 'scroll']) vv.addEventListener(n, room);
+  window.noteWide = (on) => {
+    if (on === w.classList.contains('on')) return;
+    w.classList.toggle('on', on);
+    if (on) w.firstElementChild.after(L); else { document.activeElement?.blur(); all.before(L); }
+    L.scrollTop = 0; room(); fit();
+    dispatchEvent(new CustomEvent('notewide', { detail: on }));
+  };
+  all.addEventListener('click', () => noteWide(true));
+  w.querySelector('.xb').addEventListener('click', () => noteWide(false));
+  w.querySelector('.nwr').addEventListener('click', () => $('#noteW').click());
+  w.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); /* 당겨서 새로 고침이 끼어들지 않게 */
+}
+/* 폰: 가족 목록은 "5명 중 3명 오늘 읽음" 한 줄로 접어 두고, 누르면 펼친다 */
+$('#famCard').classList.add('fold');
+$('#famCard h3').after(mk(`<button id="famFold" type="button" aria-expanded="false" aria-controls="famList"><span></span>${ic('<path d="M6 9l6 6 6-6"/>')}</button>`));
+$('#famCard').addEventListener('click', (e) => { if (e.target.closest('#famList') || document.body.classList.contains('p3')) return; $('#famFold').setAttribute('aria-expanded', !$('#famCard').classList.toggle('fold')); });
 $('.treasure h3').after(mk('<span id="sopen"></span>'));
 $('.pcard').append(mk('<button class="btn ghost" data-plan>전체 읽기표 보기</button>'));
 const menu = mk('<div class="modal" id="umenu"><div class="sheet"><div class="row"><h2>더보기</h2><button class="x" aria-label="닫기">×</button></div></div></div>');
@@ -355,6 +392,7 @@ function paintLines() {
   $('#ameta').innerHTML = `읽은 장 <b class="chglow">${Object.values(S.cd).reduce((n, x) => n + x.length, 0)}</b>${isKid() ? '장' : ' / 1,189장'}<br>읽은 날 ${daysRead()} / ${PLAN.length}일<br>다 읽은 책 ${S.bd.length} / 66권`;
   const fr = $$('#famList .fr'), f = $('#ufam');
   f.hidden = !fr.length;
+  $('#famFold span').textContent = `${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명 오늘 읽음`;
   if (fr.length) f.innerHTML = `<div>오늘 가족 ${fr.length}명 중 ${fr.filter((x) => x.querySelector('.ok')).length}명이 읽었어요</div><span>가족의 읽기와 은혜 나눔 보기</span>`;
 }
 const today0 = renderToday;

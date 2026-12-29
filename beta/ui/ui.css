@@ -861,5 +861,27 @@ body.ui #sets .pclose,body.ui #fontp .pclose{top:8px;right:8px}body.ui #sets>.hi
 #noteList .cpk button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}#noteList .cpk svg{width:28px;height:28px}#noteList .cpk [aria-pressed=true]{background:color-mix(in srgb,var(--gold) 28%,transparent)}
 #noteList .ccs{margin-top:8px;padding-top:4px;border-top:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
 #noteList .cm{padding:5px 0}#noteList .cm p{margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
-#noteList .cin{display:flex;gap:8px;margin:6px 0 2px}#noteList .cin input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.6);color:var(--ink);font:16px "Gowun Dodum",sans-serif}
-#noteList .cin button{flex:none;height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--gold);color:#1d1a10;font-size:15px;font-weight:700}
+#nwide .cin{display:flex;gap:8px;padding:10px 16px calc(10px + var(--sab));border-top:1px solid var(--line);background:var(--card)}#nwide .cin[hidden]{display:none}#nwide.kb .cin{padding-bottom:10px}#nwide .cin input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.6);color:var(--ink);font:16px "Gowun Dodum",sans-serif}
+#nwide .cin button{flex:none;height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--gold);color:#1d1a10;font-size:15px;font-weight:700}
+/* 은혜 나눔 넓게 보기: 함께 화면의 짧은 목록과 전체 화면 */
+#noteList .nt{cursor:pointer}#noteList .nd{display:flex;align-items:center;gap:10px;margin:0;color:var(--gold);font:700 15px "Gowun Dodum",sans-serif;white-space:nowrap}#noteList .nd::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--gold) 35%,transparent)}
+#noteCard :is(.nd,.nmore,.nt.xt){display:none}#nwide .nda{display:none}
+html body.ui #noteCard:not([hidden]){grid-template-rows:auto auto minmax(0,1fr) auto}
+html body.ui #noteCard #noteList{grid-row:3;position:relative}
+#nall{grid-column:1/-1;grid-row:4;min-height:44px;margin-top:4px;border:1px solid var(--gold);border-radius:99px;background:none;color:var(--gold);font:700 16px "Gowun Dodum",sans-serif;cursor:pointer}#nall[hidden]{display:none}
+#nwide.on{display:flex;flex-direction:column;place-items:stretch;padding:env(safe-area-inset-top) 0 0;background:var(--bg);color:var(--ink);bottom:auto;height:100dvh;box-sizing:border-box}
+#nwide>*{padding-inline:max(16px,calc((100% - 720px)/2))!important}
+#nwide header{flex:none;display:flex;align-items:center;gap:10px;padding-block:10px}#nwide h2{margin:0 auto 0 0;font-size:22px}
+#nwide .nwr{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#1f4d2b;color:#fff;font:700 15px "Gowun Dodum",sans-serif;cursor:pointer}
+#nwide #noteList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--sab))}
+#nwide:has(.cin:not([hidden])) #noteList{padding-bottom:16px}
+#nwide .nd{position:sticky;top:0;z-index:1;padding:12px 0 6px;background:var(--bg)}#nwide #noteList .nt{margin:4px 0 8px;padding:12px 14px;scroll-margin:44px 0 12px}
+body.ui #nwide #noteList .nb{font-size:16px;line-height:1.6}body.ui #nwide #noteList .nmore{min-height:44px;font-size:15px}
+@media(min-width:641px){body.ui #nwide #noteList .nb,#nwide #noteList .cm p{font-size:18px}#nwide #noteList .nd{font-size:17px}}
+#famFold{display:none}
+body.ui:not(.p3) #famCard{cursor:pointer;align-items:center}body.ui:not(.p3) #famCard .fsub,body.ui:not(.p3) #famCard.fold #famList{display:none!important}
+body.ui:not(.p3) #famFold{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:var(--leaf);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
+#famFold svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:rotate .2s}#famCard:not(.fold) #famFold svg{rotate:180deg}
+@media(max-width:640px){body.ui[data-tab=share] main>#noteCard{grid-row:-2}body.ui main:has(#famCard:not(.fold):not([hidden])) #nall{display:none}}
+@media(max-width:380px){body.ui:not(.p3) #famFold{font-size:13px;letter-spacing:-.03em;white-space:nowrap}}
+@media(min-width:641px){body.ui #nwide #noteList .nh{font-size:16px}#nwide #noteList .nh :is(b,button){font-size:16px}#nwide #noteList :is(.cr,button.cbt){font-size:16px;min-height:38px}}
