@@ -32,7 +32,8 @@ service cloud.firestore {
     function cOk(d) { return d.keys().hasOnly(['n', 'h', 'name', 'text', 'ts']) && d.h == myH() && d.n is string && d.ts is number
       && d.name is string && d.name.size() <= 20 && d.text is string && d.text.size() > 0 && d.text.size() <= 200; }
     function eOk(d, id) { return d.keys().hasOnly(['n', 'h', 'name', 'e', 'ts']) && d.h == myH() && d.n is string && id == d.n + '~' + myH()
-      && d.name is string && d.name.size() <= 20 && d.e is list && d.e.size() > 0 && d.e.size() <= 6 && d.e.hasOnly(['h', 't', 'p', 'c', 'm', 's']); }
+      && d.name is string && d.name.size() <= 20 && d.e is list && d.e.size() > 0 && d.e.size() <= 26
+      && d.e.hasOnly(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']); }
     function mine(d) { return d.h == myH() || d.n.split('_')[1] == myH(); }
     match /cmts/{id} { allow get, list: if isOwner() || mem();
       allow create: if mem() && cOk(request.resource.data) && exists(/databases/$(db)/documents/notes/$(request.resource.data.n));

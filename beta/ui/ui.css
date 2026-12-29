@@ -857,7 +857,7 @@ body.ui #sets .pclose,body.ui #fontp .pclose{top:8px;right:8px}body.ui #sets>.hi
 #noteList .cr svg{width:19px;height:19px}#noteList .cad{color:var(--mute)}
 #noteList .cr[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}
 #noteList button.cbt{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:32px;padding:0 2px;border:0;background:none;color:var(--gold);font-size:14px}#noteList .cbt svg{width:17px;height:17px}
-#noteList .cpk{display:flex;justify-content:space-between;margin-top:8px;padding:2px 8px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.6)}
+#noteList .cpk{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;margin-top:8px;padding:4px 8px;border:1px solid var(--line);border-radius:18px;background:rgba(10,24,15,.6)}
 #noteList .cpk button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}#noteList .cpk svg{width:28px;height:28px}#noteList .cpk [aria-pressed=true]{background:color-mix(in srgb,var(--gold) 28%,transparent)}
 #noteList .ccs{margin-top:8px;padding-top:4px;border-top:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
 #noteList .cm{padding:5px 0}#noteList .cm p{margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
