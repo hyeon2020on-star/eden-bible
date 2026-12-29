@@ -849,3 +849,17 @@ body.ui #sets .pclose,body.ui #fontp .pclose{top:8px;right:8px}body.ui #sets>.hi
 #wseg button{display:grid;place-items:center}#wseg button[aria-pressed=true]{color:#fff}#wseg button{background:linear-gradient(#22382a,#22382a) center/100% 30px no-repeat}#wseg button[aria-pressed=true]{background-image:linear-gradient(#2f7d4a,#2f7d4a)}
 #wseg button:first-child{border-radius:0;clip-path:inset(7px 0 7px 0 round 15px 0 0 15px)}#wseg button:last-child{clip-path:inset(7px 0 7px 0 round 0 15px 15px 0)}
 #wall{overflow:clip}#wall.wsw :is(#w3,#wallBody){touch-action:none}#wall.wsw #wallBody{user-select:none;-webkit-user-select:none}
+/* 은혜 나눔: 이모티콘 반응과 댓글 */
+#noteList .crs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+#noteList .ntf button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#noteList .cr{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.4);color:var(--ink);font-size:14px}
+#noteList .cr::after,#noteList .cbt::after{content:"";position:absolute;inset:-6px 0}
+#noteList .cr svg{width:19px;height:19px}#noteList .cad{color:var(--mute)}
+#noteList .cr[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}
+#noteList button.cbt{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:32px;padding:0 2px;border:0;background:none;color:var(--gold);font-size:14px}#noteList .cbt svg{width:17px;height:17px}
+#noteList .cpk{display:flex;justify-content:space-between;margin-top:8px;padding:2px 8px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.6)}
+#noteList .cpk button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}#noteList .cpk svg{width:28px;height:28px}#noteList .cpk [aria-pressed=true]{background:color-mix(in srgb,var(--gold) 28%,transparent)}
+#noteList .ccs{margin-top:8px;padding-top:4px;border-top:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
+#noteList .cm{padding:5px 0}#noteList .cm p{margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+#noteList .cin{display:flex;gap:8px;margin:6px 0 2px}#noteList .cin input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:rgba(10,24,15,.6);color:var(--ink);font:16px "Gowun Dodum",sans-serif}
+#noteList .cin button{flex:none;height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--gold);color:#1d1a10;font-size:15px;font-weight:700}
