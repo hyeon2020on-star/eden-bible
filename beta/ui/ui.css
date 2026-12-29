@@ -885,3 +885,5 @@ body.ui:not(.p3) #famFold{display:flex;align-items:center;justify-content:flex-e
 @media(max-width:640px){body.ui[data-tab=share] main>#noteCard{grid-row:-2}body.ui main:has(#famCard:not(.fold):not([hidden])) #nall{display:none}}
 @media(max-width:380px){body.ui:not(.p3) #famFold{font-size:13px;letter-spacing:-.03em;white-space:nowrap}}
 @media(min-width:641px){body.ui #nwide #noteList .nh{font-size:16px}#nwide #noteList .nh :is(b,button){font-size:16px}#nwide #noteList :is(.cr,button.cbt){font-size:16px;min-height:38px}}
+/* 좁은 폰에서 '이 앱을 만든 마음' 제목이 두 줄에 들어가게 */
+@media(max-width:350px){body.ui #uwhy .wys h3{font-size:20.5px}}

@@ -40,7 +40,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20261229062353';
+(function(){const APP_VER=window.APP_VER='20261229081259';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -2929,7 +2929,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) wHid 
 /* 이 앱을 만든 마음: 색 없는 동산이 채워지는 그림 네 장을 넘겨 본다 */
 const WHY = [
   [0, '색을 잃은 동산', '<p>성경을 펼쳤다가 끝까지 읽지 못한 적이 있으신가요?</p><p>말씀의 동산은 그 마음을 돕고 싶어 시작했습니다.</p>'],
-  [0, '결심하면 색이 돌아옵니다', '<p>하루에 읽을 만큼만 읽으면 됩니다. 21주면 성경 전체를 한 번 읽습니다.</p><p>놓친 날이 있어도 괜찮습니다.</p>'],
+  [0, '시작이 반이듯<br>결심만 해도 색이 바뀝니다', '<p>하루에 읽을 만큼만 읽으면 됩니다. 21주면 성경 전체를 한 번 읽습니다.</p><p>놓친 날이 있어도 괜찮습니다.</p>'],
   [1, '한 권에 하나씩 자랍니다', '<p>한 권을 마칠 때마다 열매와 새와 꽃이 찾아옵니다.</p><p>말씀이 들어간 마음도 이렇게 살아난다고 믿습니다.</p>'],
   [2, '함께 가꾸는 동산', '<p>내 마음에서 가정으로, 가정에서 교회로 말씀의 기쁨이 흘러가기를 꿈꿉니다.</p><p class="q">너는 물 댄 동산 같겠고<br><small>이사야 58:11</small></p>'],
 ];
@@ -4788,4 +4788,6 @@ body.ui:not(.p3) #famFold{display:flex;align-items:center;justify-content:flex-e
 @media(max-width:640px){body.ui[data-tab=share] main>#noteCard{grid-row:-2}body.ui main:has(#famCard:not(.fold):not([hidden])) #nall{display:none}}
 @media(max-width:380px){body.ui:not(.p3) #famFold{font-size:13px;letter-spacing:-.03em;white-space:nowrap}}
 @media(min-width:641px){body.ui #nwide #noteList .nh{font-size:16px}#nwide #noteList .nh :is(b,button){font-size:16px}#nwide #noteList :is(.cr,button.cbt){font-size:16px;min-height:38px}}
+/* 좁은 폰에서 '이 앱을 만든 마음' 제목이 두 줄에 들어가게 */
+@media(max-width:350px){body.ui #uwhy .wys h3{font-size:20.5px}}
 </style>
