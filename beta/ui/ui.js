@@ -364,7 +364,7 @@ function paintDay() {
   const other = VD != null && VD !== today(), u = other ? unitOf('d' + VD) : U, ps = partsOf(other ? VD : null);
   const lock = sec.classList.contains('tlock'), got = ps.reduce((a, x) => a + x.got, 0), all = ps.reduce((a, x) => a + x.all, 0);
   const wait = !other && U.n != null ? dayLock(U.n) : null; /* 전날 밤 10시에 열리는 날 */
-  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : got === all ? '다시 읽기' : other ? '미리 읽기' : got ? '이어서 읽기' : '읽기 시작';
+  const go = wait ? `${LOCK}<span id="uleft" data-t="${+wait.until}" aria-hidden="true">${leftTxt(wait.until)}</span>` : lock ? `${LOCK}<span>잠김</span>` : qLeft(u.n, got === all) ? '퀴즈 풀기' : got === all ? '다시 읽기' : other ? '미리 읽기' : got ? '이어서 읽기' : '읽기 시작';
   const ch = chapters(), kid = isKid(), pc = kid ? readPct() : (ch / 1189) * 100;
   $('#uday').innerHTML = `<div class="d1"><div class="dt"><span>${esc(u.sub)}</span><h2>${esc(u.title)}</h2></div>
       <button id="ugo" class="${wait ? 'wait' : ''}" ${wait ? `aria-label="${whenTxt(wait.until)}에 열립니다"` : ''} ${lock ? 'disabled' : ''}>${go}</button></div>
@@ -453,7 +453,7 @@ sec.addEventListener('click', (e) => {
   if (p) { want = +p.dataset.part; $('#go').click(); if (!rd.classList.contains('on')) want = null; }
   const mv = e.target.closest('[data-mv]'); if (mv) moveDay(+mv.dataset.mv);
   if (e.target.closest('#uring')) turn('mine');
-  if (e.target.closest('#ugo')) { want = null; $('#go').click(); }
+  if (e.target.closest('#ugo')) { want = null; const q = e.target.closest('#ugo').textContent === '퀴즈 풀기'; if (!q || VD != null && VD !== today()) $('#go').click(); if (q) qOpen(); }
   if (e.target.closest('[data-plan-day]')) { save(); useUnit('d' + nextDay()); save(); renderHome(); }
 });
 document.addEventListener('click', (e) => {
@@ -504,7 +504,7 @@ function paintRead() {
   const box = $('#uparts'), draw = (f) => { box.innerHTML = ids.map((p, k) => `<button data-up="${p}" class="${p === now ? 'on' : ''} ${V.every((x, i) => x.part !== p || isCk(i + 1)) ? 'ok' : ''}">${esc(f(U.parts[k]))}</button>`).join(''); };
   draw((x) => x);
   if (box.scrollWidth > box.clientWidth + 1) draw(shortRef); /* 좁은 폰에서는 약어로 */
-  $('#uread').textContent = cur === pages.length - 1 && S.last === V.length ? '동산으로 가기' : '여기까지 읽음';
+  $('#uread').textContent = cur === pages.length - 1 && S.last === V.length ? qNeed() ? '퀴즈 풀기' : '동산으로 가기' : '여기까지 읽음';
 }
 /* 모래시계(남은 최소 읽기 시간)는 책장 아래 가운데, 쪽수는 그 오른쪽 끝. 책장마다 넣어 넘길 때 함께 넘어간다. */
 const hg0 = hgPaint;
@@ -539,6 +539,17 @@ let byeHome = null; /* 마무리 창을 닫고 갈 곳 */
 const byeOff = () => { if (!bye.classList.contains('on')) return; bye.classList.remove('on'); document.body.style.overflow = ''; const f = byeHome; byeHome = null; f?.(); };
 const busy0 = window.edenBusy;
 window.edenBusy = () => bye.classList.contains('on') || busy0();
+/* 오늘 분량을 마친 뒤: 읽기 화면을 닫고 성벽 장면, 마침 글, 스티커로 이어진다. 퀴즈를 메인에서 풀었으면(읽기 화면이 닫혀 있으면) 성벽을 볼 것이 없어도 마침 글을 띄운다 */
+function dayEnd() {
+  const inR = rd.classList.contains('on');
+  finishUnit(); if (inR && !wallReady()) return;
+  const got = [S.fresh, S.pfx], gift = !!(got[0]?.length || got[1]), say = $('#doneTxt').innerHTML, more = $('#nextCh').style.display !== 'none' && $('#nextCh').textContent;
+  if (got[0]?.length) S.rb = got[0].at(-1); /* 방금 마친 책이 있으면 그 자리에 돌이 박힌다 */
+  S.fresh = false; S.pfx = null; closeReader(true); [S.fresh, S.pfx] = got; saveNow();
+  const home = () => { if (gift) closeReader(); else setTab('today'); };
+  const end = () => { bye.firstChild.innerHTML = `<h2>오늘 분량을 마쳤습니다</h2><p class="ok">${say}</p><button data-main>${gift ? '동산으로 가기' : '메인 화면 보기'}</button>${more && !gift ? `<button data-more>${more}</button>` : ''}`; byeHome = home; bye.classList.add('on'); document.body.style.overflow = 'hidden'; };
+  if (wallReady()) wallWin(end, () => { if (gift) setTimeout(closeReader, 0); }); else end();
+}
 $('#uread').addEventListener('click', () => {
   if (cur === pages.length - 1 && S.last === V.length) { $('#book [data-home]').click(); return; }
   let n = here().at(-1), wait = 0;
@@ -553,12 +564,7 @@ $('#uread').addEventListener('click', () => {
   if (add.length) {
     XK().push(...add); ckNorm(); save(); paintChecks();
     if (S.last === V.length) { /* 오늘 분량을 다 마치면 성벽 장면 뒤에 마침 글과 스티커로 이어진다 */
-      finishUnit(); if (!wallReady()) return;
-      const got = [S.fresh, S.pfx], gift = !!(got[0]?.length || got[1]), say = $('#doneTxt').innerHTML, more = $('#nextCh').style.display !== 'none' && $('#nextCh').textContent;
-      if (got[0]?.length) S.rb = got[0].at(-1); /* 방금 마친 책이 있으면 그 자리에 돌이 박힌다 */
-      S.fresh = false; S.pfx = null; closeReader(true); [S.fresh, S.pfx] = got; saveNow();
-      const home = () => { if (gift) closeReader(); else setTab('today'); };
-      wallWin(() => { bye.firstChild.innerHTML = `<h2>오늘 분량을 마쳤습니다</h2><p class="ok">${say}</p><button data-main>${gift ? '동산으로 가기' : '메인 화면 보기'}</button>${more && !gift ? `<button data-more>${more}</button>` : ''}`; byeHome = home; bye.classList.add('on'); document.body.style.overflow = 'hidden'; }, () => { if (gift) setTimeout(closeReader, 0); });
+      if (qNeed()) qOpen(); else dayEnd();
       return;
     }
   }
@@ -928,15 +934,41 @@ kst.addEventListener('click', (e) => {
 $('#uday').addEventListener('click', (e) => { const b = e.target.closest('[data-kst]'); if (b) kShow(+b.dataset.kst); });
 const kOpen0 = openReader, kUnit0 = toUnit, kFin0 = finishUnit;
 /* 아직 한 절도 읽지 않은 날의 본문을 펼 때만 저절로 보인다 */
-const kAuto = () => { if (isKid() && U.n != null && kSeen !== U.n && !dayDone(U.n) && !ckN() && !want) kShow(U.n); };
+const kAuto = () => { if (qNeed()) qLoad().catch(() => {}); if (isKid() && U.n != null && kSeen !== U.n && !dayDone(U.n) && !ckN() && !want) kShow(U.n); };
 openReader = function () { const r = kOpen0(); kAuto(); return r; };
 toUnit = async function (k) { const r = kUnit0(k); kAuto(); return r; };
 finishUnit = function () {
+  if (qNeed()) { qOpen(); return; }
   const n = U.n, first = n != null && !dayDone(n), r = kFin0();
   if (first && isKid() && dayDone(n)) kLoad().then((l) => { if (l[n][2]) kTail = n; }).catch(() => {});
   return r;
 };
 if (isKid()) kLoad().catch(() => {});
+/* 어린이 퀴즈: 다 읽은 뒤 그림·퍼즐 문제 셋을 풀어야 그날을 마친 것이 되고 스티커 조각을 받는다. 문제는 kids/quiz.js에 1일차부터 QN일치가 있고(kids/quiz/make.js가 묶고 QN도 고친다), 없는 날은 전처럼 바로 마친다.
+   다 읽고 퀴즈를 남긴 날은 S.pos만 끝까지 가 있고 S.dd에는 없다. 따로 저장하는 기록은 없다. 문제를 내려받지 못하면 막지 않고 마친다. */
+const QN = 28;
+let qzP = null, qAt = {}, qFree = null, qBusy = false;
+const qLoad = () => (qzP ||= new Promise((ok, no) => {
+  const s = document.createElement('script'), bad = () => { clearTimeout(t); s.remove(); qzP = null; no(new Error('quiz')); }, t = setTimeout(bad, 12000);
+  s.src = `kids/quiz.js?v=${window.APP_VER || ''}`; s.onerror = bad; s.onload = () => { clearTimeout(t); window.edenQuiz?.days ? ok(window.edenQuiz) : bad(); };
+  document.head.append(s);
+}));
+function qLeft(n, read) { return read && isKid() && n != null && n < QN && !dayDone(n); }
+function qNeed() { return qLeft(U.n, true) && qFree !== U.n; }
+/* index.html에서도 부르므로 async가 아닌 보통 함수여야 한다(ui.js는 블록 안이라 async 함수는 밖에서 보이지 않는다) */
+function qOpen() { qRun(); }
+async function qRun() {
+  if (qBusy) return; qBusy = true;
+  const n = U.n, end = () => { if (U.n !== n || !isKid() || dayDone(n)) return; qFree = n; try { dayEnd(); } finally { qFree = null; } };
+  let Q = null; const slow = setTimeout(() => toast('퀴즈를 불러오는 중입니다'), 500);
+  try { Q = await qLoad(); } catch (e) {} clearTimeout(slow); qBusy = false;
+  if (U.n !== n || !qNeed() || S.last < V.length) return;
+  if (!Q) { toast('퀴즈를 불러오지 못해 오늘은 읽기만으로 마칩니다'); end(); return; }
+  const m = PLANS.kd.d[n][2];
+  Q.open({ ...Q.days[n], name: NB[m[0]], from: qAt[n], verse: (b, c, v) => esc(BIBLE[b || m[0]][c - 1][v - 1]), done: end,
+    close: (k) => { qAt[n] = k; if (k < 3) { toast('퀴즈를 마치면 스티커 조각을 받습니다'); if (!rd.classList.contains('on')) renderHome(); } } });
+}
+{ const busyQ = window.edenBusy; window.edenBusy = () => !!document.querySelector('#kqz.on') || busyQ(); }
 /* 책을 마친 날의 "그 뒤 이야기"는 스티커와 그림책이 다 지나간 뒤에 보인다 */
 setInterval(() => {
   if (kTail == null || document.hidden || cube || edenBusy() || S.fresh?.length || document.querySelector('.modal.on,#mybook.on,#ubye.on,#tipw.on,#lkm.on')) return;
