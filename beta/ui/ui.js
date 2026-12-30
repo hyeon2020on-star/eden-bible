@@ -468,9 +468,24 @@ document.addEventListener('click', (e) => { if (e.target.closest('#lkm [data-lk=
 /* 읽기 화면 */
 const rd = $('#reader');
 localStorage.setItem('eden-fshint', '1');
-$('#back').insertAdjacentHTML('afterend', `<button class="ib" id="uclose">${ic('<path d="M15 5l-7 7 7 7"/>')}나가기</button>`);
+/* 나가기는 엄지가 닿는 책장 오른쪽 아래에(목사님), 쪽수는 왼쪽 아래에 둔다 */
+$('#stage').insertAdjacentHTML('beforeend', `<button id="uclose">${ic('<path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/>')}나가기</button>`);
 $('#back').style.display = 'none';
-$('#uclose').addEventListener('click', () => { if (!wallLeave()) $('#back').click(); });
+{
+  const b = $('#uclose'), nav0 = navPos;
+  navPos = function () {
+    nav0(); const st = $('#stage').getBoundingClientRect(), pg = pages[cur]?.el; if (!st.width || !pg) return;
+    const r = $('#book').getBoundingClientRect(), v = pg.querySelector('.vs').offsetHeight + pg.querySelector('.vs').offsetTop, k = r.height / (pg.offsetHeight || 1); /* 모래시계와 같은 높이 */
+    b.style.right = `${Math.max(8, st.right - r.right + 10)}px`; b.style.bottom = `${Math.max(2, st.bottom - r.bottom + ((pg.offsetHeight - v) * 0.36 + 9) * k - b.offsetHeight / 2)}px`;
+  };
+  addEventListener('resize', () => setTimeout(() => navPos(), 300));
+  /* 책장을 넘기려고 이 자리에서 밀기 시작한 것은 나가기로 치지 않고 책장을 넘긴다 */
+  let at = null, slid = false;
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); at = { x: e.clientX, y: e.clientY }; slid = false; });
+  b.addEventListener('pointerup', (e) => { if (!at) return; const dx = e.clientX - at.x, dy = e.clientY - at.y; at = null; slid = Math.hypot(dx, dy) > 14; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1)); });
+  b.addEventListener('pointercancel', () => { at = null; });
+  b.addEventListener('click', () => { if (slid) { slid = false; return; } if (!wallLeave()) $('#back').click(); });
+}
 const pen = mk(`<button class="pill" id="upen">${ic('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>')}<span>필기</span></button>`);
 $('.rbar').append($('#aa'), pen);
 $('#aa').querySelector('span').textContent = '글자';
@@ -506,7 +521,7 @@ function paintRead() {
   if (box.scrollWidth > box.clientWidth + 1) draw(shortRef); /* 좁은 폰에서는 약어로 */
   $('#uread').textContent = cur === pages.length - 1 && S.last === V.length ? qNeed() ? '퀴즈 풀기' : '동산으로 가기' : '여기까지 읽음';
 }
-/* 모래시계(남은 최소 읽기 시간)는 책장 아래 가운데, 쪽수는 그 오른쪽 끝. 책장마다 넣어 넘길 때 함께 넘어간다. */
+/* 모래시계(남은 최소 읽기 시간)는 책장 아래 가운데, 쪽수는 그 왼쪽 끝. 책장마다 넣어 넘길 때 함께 넘어간다. */
 const hg0 = hgPaint;
 hgPaint = function () {
   hg0(); const h = $('#hg'), t = h.hidden ? '' : h.textContent;

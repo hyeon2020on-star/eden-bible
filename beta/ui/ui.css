@@ -105,9 +105,9 @@ body.ui #reader:not(.wr) #tools,body.ui #reader.wr #uparts,body.ui #tools [data-
 #uparts button{flex:0 1 220px;min-width:max-content;border:0;border-bottom:3px solid transparent;background:none;color:#dfe9df;font-size:16px;padding:0 10px;white-space:nowrap}
 #uparts button.on{color:#fff;font-weight:700;border-color:var(--gold)}#uparts button.ok::before{content:"✓ ";color:var(--gold)}
 body.ui .rbar .pill{min-height:44px;flex:none;white-space:nowrap;font-size:16px}body.ui .rbar .pill span{display:inline}
-#uclose{width:auto;display:flex;align-items:center;gap:4px;padding:0 14px 0 8px;font-size:16px;border-radius:999px}
+#uclose{position:absolute;right:16px;bottom:6px;z-index:7;display:flex;align-items:center;gap:6px;height:40px;padding:0 15px 0 12px;border:0;border-radius:999px;background:#2b4a38;color:#f3f1e6;font:16px/1 "Gowun Dodum",system-ui,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}#uclose svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#uclose::before{content:"";position:absolute;inset:-3px -8px}#uclose:active{background:#2f7d4a}
 body.ui #pno{font-size:15px;opacity:.9;margin:0;white-space:nowrap}
-body.ui .rbar .t{font-size:18px}
+body.ui .rbar .t{font-size:18px;padding-left:8px}
 body.ui .navc{display:flex!important;justify-content:center;gap:14px}
 #uread{min-height:44px;flex:0 1 320px;border:0;border-radius:999px;background:#c4e6b8;color:#16381f;font-size:17px;font-weight:700;padding:0 16px;white-space:nowrap}
 
@@ -123,7 +123,7 @@ body.ui #toast{bottom:calc(var(--tabh) + 20px + var(--sab));top:auto}
 
 @media(max-width:640px){
   body.ui .rbar{height:calc(40px + max(4px,env(safe-area-inset-top)));gap:6px}#row2{height:38px}body.ui .nav{height:calc(42px + max(6px,env(safe-area-inset-bottom)))}
-  body.ui .rbar .pill,#uclose{min-height:38px;height:38px!important;font-size:15px;padding:0 11px}body.ui #uclose{width:auto;padding:0 11px 0 5px}
+  body.ui .rbar .pill{min-height:38px;height:38px!important;font-size:15px;padding:0 11px}#uclose{height:34px;font-size:15px;padding:0 12px 0 10px;gap:5px}
   body.ui .rbar .t{font-size:16px}#uparts{justify-content:space-around;gap:2px;padding:0 6px 4px}#uparts button{flex:0 1 auto;font-size:15px;padding:0 8px}
   #uread{min-height:40px;font-size:16px}body.ui .navc{gap:8px}body.ui .nav>.ib{height:40px;padding:0 6px}body.ui #prog,body.ui #pno{font-size:14px}body.ui #prog{min-width:66px}
   body.ui #fontp{top:calc(max(4px,env(safe-area-inset-top)) + 44px)}
@@ -372,9 +372,9 @@ body.ui:is(.tabL,.tabR){overflow-x:clip}
 @keyframes turnR{from{transform:perspective(260vw) rotateY(80deg);opacity:.3}}
 @keyframes turnL{from{transform:perspective(260vw) rotateY(-80deg);opacity:.3}}
 @media(prefers-reduced-motion:reduce){body.ui:is(.tabL,.tabR) :is(main,#hero,#ugh){animation:none!important}}
-/* 읽기 화면: 모래시계는 책장 아래 가운데, 쪽수는 아래 오른쪽 */
+/* 읽기 화면: 모래시계는 책장 아래 가운데, 쪽수는 아래 왼쪽, 나가기는 아래 오른쪽 */
 body.ui #hg,body.ui .navc #pno{display:none!important}
-body.ui .page .pf{text-align:right;right:var(--mr,46px);font-size:13px;color:#857a63}
+body.ui .page .pf{text-align:left;left:calc(var(--ml,24px) + 4px);font-size:13px;color:#857a63}
 .hgp{position:absolute;bottom:calc(var(--mb,58px)*.36 - 5px);left:0;right:0;text-align:center;pointer-events:none;line-height:1}
 .hgp[hidden]{display:none}
 .hgp span{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;line-height:1.1;color:#7a5410;background:#fbeec4;border:1px solid #e3c878;font-variant-numeric:tabular-nums}
