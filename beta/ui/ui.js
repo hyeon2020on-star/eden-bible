@@ -294,7 +294,7 @@ function zoomAt(s, x, y, x0 = x, y0 = y, t0 = T) {
   const c = clampT({ s, x: 0, y: 0 }).s; /* 한도에 걸린 배율로 손가락 밑의 자리를 맞춘다 */
   T = clampT({ s: c, x: x - ((x0 - t0.x) / t0.s) * c, y: y - ((y0 - t0.y) / t0.s) * c });
 }
-const inGarden = (e) => gardenOn() && S.resolved && base && !e.target.closest('#gfull,#gstory,#count');
+const inGarden = (e) => gardenOn() && S.resolved && base && !e.target.closest('#gfull,#gstory,#gstk,#count');
 hero.addEventListener('pointerdown', (e) => {
   if (!inGarden(e)) return;
   if (e.isPrimary) fingers.clear();
@@ -330,6 +330,8 @@ renderGarden = function (pop) {
   if (!S.resolved || !hero.clientHeight) return garden0(pop);
   const { k, box } = fitBox();
   if (padSpots(P3() ? (k > 1.5 ? 2 : 1) : 0) | (Math.abs(k - WK) > 0.004)) { WK = k; paintBG(); }
+  const low = innerWidth <= 640 && hero.clientHeight < 430; gsk.classList.toggle('low', low); /* 하늘이 낮은 폰에서는 새와 겹치지 않게 작게 */
+  gsk.style.setProperty('--u', `${(low ? .5 : innerWidth <= 640 ? .74 : Math.max(.7, Math.min(1.1, hero.clientHeight / 744, hero.clientWidth / 820) * .92)).toFixed(2)}px`);
   gst.style.setProperty('--u', `${Math.max(.62, Math.min(1.15, hero.clientHeight / 744, hero.clientWidth / 820)).toFixed(2)}px`);
   extendBG(); garden0(pop); base = box.split(' ').map(Number);
   if (!view || baseKey !== box) zoomOff();
@@ -402,7 +404,7 @@ function paintWeek() {
 }
 function paintLines() {
   $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';
-  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`; $('#gstory small').textContent = `${doneList().length}/66`; storyNew();
+  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`; $('#gstory small').textContent = `${doneList().length}/66`; storyNew(); stkCover();
   /* 가족 줄은 "19일, 다 읽은 성경 15권"으로 짧게 */
   $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
   const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
@@ -1116,6 +1118,39 @@ function sbOpen() {
   stkb.classList.add('on'); sbk.innerHTML = ''; sbDraw();
 }
 $('#count').addEventListener('click', sbOpen);
+/* 동산 그림 왼쪽 위의 스티커북(폰은 동산, 패드는 오늘): 위로 넘기는 스프링 앨범. 표지에는 최근에 모은 스티커가 붙어 있고,
+   아직 스티커북에서 못 본 스티커는 귀퉁이에 매달린다. 누르면 표지가 넘어가고 스티커가 톡톡 붙은 뒤 스티커북이 열린다. 폰의 오늘 화면은 개수(#count)만 */
+hero.append(mk(`<button id="gstk" type="button"><span class="ab" aria-hidden="true"><i class="sh"></i><i class="p3"></i><i class="p2"></i><span class="p1">${'<i></i>'.repeat(6)}</span><span class="cv"><span class="in"></span></span><span class="rg">${'<i></i>'.repeat(7)}</span><span class="hg"></span><em></em></span><span class="lb">스티커북<small></small></span></button>`));
+const gsk = $('#gstk'); let gskKey = '';
+function stkArt(i) {
+  const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), name = BOOKS[i][1];
+  v.innerHTML = `<g filter="url(#stkf)">${ART[name] ? ART[name]() : ''}</g>`; return v;
+}
+/* 그려진 만큼을 재어 칸에 맞춘다. 숨은 화면에서는 잴 수 없으므로 보일 때 다시 온다 */
+const stkFit = (el) => el.querySelectorAll('svg').forEach((v) => { const b = v.firstChild.getBBox(), m = Math.max(b.width, b.height) / 2 + 2; if (b.width) v.setAttribute('viewBox', `${b.x + b.width / 2 - m} ${b.y + b.height / 2 - m} ${2 * m} ${2 * m}`); });
+function stkCover() {
+  const got = doneList(); gsk.querySelector('small').textContent = `${got.length} / 66`;
+  gsk.setAttribute('aria-label', `스티커북 펼치기, 66개 중 ${got.length}개`);
+  if (!S.resolved || !gsk.offsetWidth || gsk.classList.contains('open')) return;
+  let was = []; try { was = JSON.parse(localStorage.getItem(SBK)) || []; } catch (e) { /* 처음 */ }
+  const fresh = got.filter((i) => !was.includes(i)), key = `${got.join()}|${fresh.length}`;
+  if (key === gskKey) return; gskKey = key;
+  const hang = fresh.at(-1), on = got.filter((i) => i !== hang).slice(hang == null ? -3 : -2), inn = gsk.querySelector('.in'), hg = gsk.querySelector('.hg');
+  inn.replaceChildren(...[0, 1, 2].map((k) => { const s = document.createElement('span'); if (on[k] != null) s.append(stkArt(on[k])); else s.className = 'no'; return s; }));
+  hg.replaceChildren(...(hang == null ? [] : [stkArt(hang)])); stkFit(inn); stkFit(hg);
+  gsk.querySelector('em').textContent = fresh.length ? `+${fresh.length}` : ''; gsk.classList.toggle('new', fresh.length > 0);
+}
+new ResizeObserver(stkCover).observe(gsk);
+new MutationObserver(() => { if (!stkb.classList.contains('on')) setTimeout(stkCover, 50); }).observe(stkb, { attributes: true, attributeFilter: ['class'] });
+gsk.addEventListener('click', (e) => {
+  e.stopPropagation(); if (gsk.classList.contains('open')) return;
+  const go = () => { if (gardenOn()) sbOpen(); };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { go(); return; }
+  const last = doneList().slice(-6), p = gsk.querySelectorAll('.p1 i');
+  p.forEach((c, k) => { c.replaceChildren(...(last[k] == null ? [] : [stkArt(last[k])])); stkFit(c); });
+  gsk.classList.add('open'); setTimeout(go, last.length ? 620 + last.length * 90 : 560);
+  setTimeout(() => { gsk.classList.remove('open'); p.forEach((c) => c.replaceChildren()); stkCover(); }, 1900);
+});
 stkb.addEventListener('click', (e) => {
   if (e.target === stkb || e.target.closest('.x')) { stkb.classList.remove('on'); return; }
   const g = e.target.closest('[data-go]'); if (g) { sbGo(+g.dataset.go); return; }

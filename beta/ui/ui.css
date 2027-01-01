@@ -734,6 +734,47 @@ body.ui.p3[data-tab=today]:not(.intro) #gstory{display:flex;flex-direction:colum
 @keyframes gsUp{from{opacity:0;transform:translateY(20%) scale(.5)}to{opacity:1;transform:translateY(-22%) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){#gstory :is(.gl,.cv,.st){animation:none}}
 
+/* 스티커북: 위로 넘기는 스프링 앨범. 폰의 오늘 화면에는 두지 않는다 */
+#gstk{display:none}
+body.ui[data-tab=garden]:not(.intro) #gstk,body.ui.p3[data-tab=today]:not(.intro) #gstk{display:flex;flex-direction:column;align-items:center;gap:calc(8*var(--u));position:absolute;left:14px;top:16px;z-index:3;padding:0;border:0;background:none;cursor:pointer;--u:.74px;-webkit-tap-highlight-color:transparent}
+body.ui[data-tab=garden] #count,body.ui.p3[data-tab=today] #count{display:none}
+body.ui.p3[data-tab=today] #gstk{left:20px;top:20px}#hero.zoom #gstk{opacity:.55}
+#gstk::before{content:"";position:absolute;inset:-10px -12px}body.ui[data-tab=garden]:not(.intro) #gstk.low{top:12px;left:12px;gap:3px}#gstk.low .lb{font-size:11px;padding:3px 8px}#gstk.low em{transform:scale(.85)}
+#gstk .lb{position:relative;padding:5px 10px;border-radius:999px;background:#fff;color:#1f4d2b;font:700 12px/1.1 "Gowun Dodum",sans-serif;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.28)}#gstk small{margin-left:5px;font-size:inherit}
+@media(min-width:641px){body.ui #gstk .lb{font-size:14px;padding:6px 12px}}
+#gstk .ab{display:block;position:relative;width:calc(100*var(--u));height:calc(74*var(--u));transform:rotate(4deg);perspective:calc(360*var(--u));transition:transform .35s ease-out}
+#gstk .ab>*{position:absolute}#gstk .ab i{display:block}
+#gstk .sh{left:6%;right:2%;bottom:-9%;height:10%;border-radius:50%;background:rgba(17,34,51,.2)}
+#gstk :is(.p3,.p2,.p1,.cv){inset:0;border-radius:calc(6*var(--u))}
+#gstk .p3{background:#d8c69c;transform:translate(3%,5.4%)}#gstk .p2{background:#efe2c2;transform:translate(1.5%,2.7%)}
+#gstk .p1{background:linear-gradient(#fffaf0,#f3e6c8);display:grid;grid-template:1fr 1fr/repeat(3,1fr);gap:4%;padding:15% 7% 5%}
+#gstk .p1 i{border-radius:50%;position:relative;background:radial-gradient(closest-side,transparent 84%,#d3c298 86% 96%,transparent)}
+#gstk svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#gstk .p1 svg{inset:-8%;width:116%;height:116%}
+#gstk .cv{transform-origin:50% 8%;transform-style:preserve-3d}
+#gstk .cv::before,#gstk .in{content:"";position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#gstk .cv::before{background:#e9dcbb;transform:rotateX(180deg)}
+#gstk .in{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;padding:17% 7% 5%;background:linear-gradient(#fffaf0,#f3e6c8)}
+#gstk .in::after{content:"";position:absolute;inset:21% 5% 7%;border:1.2px dashed #7fae86;border-radius:4px}
+#gstk .in span{position:relative;aspect-ratio:1;z-index:1;margin:0 -3%}#gstk .in span:nth-child(1){transform:rotate(-9deg)}#gstk .in span:nth-child(2){transform:rotate(5deg) translateY(-5%)}#gstk .in span:nth-child(3){transform:rotate(12deg) translateY(7%)}
+#gstk .in .no{margin:0 9%;border-radius:50%;border:1.2px dashed #c9b88e}
+#gstk .in span:nth-child(3) svg{transform-origin:0 100%;animation:gkPeel 5s ease-in-out infinite}
+#gstk .rg{left:7%;right:7%;top:-9%;height:20%;display:flex;justify-content:space-between;pointer-events:none}
+#gstk .rg i{width:calc(5.4*var(--u));height:100%;border:calc(1.9*var(--u)) solid #cfd2d6;border-bottom-color:#8d8f94;border-radius:50%;box-shadow:0 1px 1px rgba(0,0,0,.18)}
+#gstk .hg{right:-11%;top:20%;width:38%;height:51%;display:none;transform-origin:30% 0;animation:gkHang 2.8s ease-in-out infinite}
+#gstk em{display:none;right:-15%;top:-12%;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c8452f;color:#fff;font:700 12px/20px "Gowun Dodum",sans-serif;text-align:center;box-sizing:border-box}
+#gstk.new:not(.open) :is(.hg,em){display:block}
+#gstk:active:not(.open) .ab{transform:rotate(4deg) scale(.95)}#gstk:active:not(.open) .cv{transform:rotateX(24deg)}
+#gstk.open .ab{transform:rotate(2deg) translate(6%,38%) scale(1.14)}#gstk.open .lb{opacity:0;transition:opacity .2s}
+#gstk.open .cv{animation:gkFlip .5s cubic-bezier(.4,.1,.3,1) forwards}
+#gstk.open .p1 svg{animation:gkTok .26s cubic-bezier(.3,.7,.3,1.2) backwards}
+#gstk.open .p1 i:nth-child(1) svg{animation-delay:.32s}#gstk.open .p1 i:nth-child(2) svg{animation-delay:.41s}#gstk.open .p1 i:nth-child(3) svg{animation-delay:.5s}#gstk.open .p1 i:nth-child(4) svg{animation-delay:.59s}#gstk.open .p1 i:nth-child(5) svg{animation-delay:.68s}#gstk.open .p1 i:nth-child(6) svg{animation-delay:.77s}
+@keyframes gkPeel{0%,62%,100%{transform:none}74%{transform:rotate(-13deg) skewX(-7deg) scale(1.06)}84%{transform:rotate(-9deg) skewX(-4deg) scale(1.04)}92%{transform:scale(.97)}}
+@keyframes gkHang{0%,100%{transform:rotate(12deg)}50%{transform:rotate(26deg)}}
+@keyframes gkFlip{from{transform:rotateX(24deg)}to{transform:rotateX(142deg)}}
+@keyframes gkTok{from{opacity:0;transform:translateY(-50%) scale(1.9) rotate(-14deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#gstk :is(.in svg,.hg){animation:none}}
+
 /* 기록·함께: 왼쪽은 나, 오른쪽은 가족 */
 body.ui.p3[data-tab=mine]:not(.intro) main{display:grid;height:calc(100dvh - 52px - var(--tabh) - env(safe-area-inset-top) - var(--sab));grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr);gap:12px 18px;padding:8px 20px 28px;align-items:stretch}
 body.ui.p3[data-tab=mine] main>*{margin:0}
