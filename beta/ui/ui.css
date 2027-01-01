@@ -740,7 +740,7 @@ body.ui.p3[data-tab=today]:not(.intro) #gstory{display:flex;flex-direction:colum
 body.ui .treasure #sopen{justify-self:start;grid-column:1}body.ui .treasure>p{grid-column:1;align-self:start;margin:4px 0 0}
 body.ui .treasure>div{grid-area:1/2/4/3;display:flex;flex-direction:column;align-items:center;gap:9px}
 body.ui #gsmini{display:block;position:relative;padding:0 24px;border:0;background:none;cursor:pointer;--u:.6px;-webkit-tap-highlight-color:transparent}
-#gsmini .gl{inset:calc(-16*var(--u)) calc(-50*var(--u))}#gsmini em{left:auto;right:-30px;top:-9px;transform:none;font-size:11px;padding:4px 7px}#gsmini .cv b{font-size:calc(19*var(--u))}}
+body.ui #gsmini .gl{display:none}#gsmini em{left:auto;right:-30px;top:-9px;transform:none;font-size:11px;padding:4px 7px}#gsmini .cv b{font-size:calc(19*var(--u))}}
 @media(max-width:374px){body.ui .treasure{padding-block:12px;column-gap:10px}body.ui .treasure>p{font-size:13.5px;line-height:1.5}body.ui .treasure #sopen{font-size:15px}body.ui .treasure>div{gap:6px}body.ui .treasure .ystory{min-height:44px;font-size:15px;padding-inline:13px}body.ui #gsmini{--u:.56px}}
 
 /* 스티커북: 위로 넘기는 스프링 앨범. 폰의 오늘 화면에는 두지 않는다 */
