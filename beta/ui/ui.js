@@ -127,8 +127,24 @@ const mWatch = new MutationObserver(() => {
 
 /* 화면 바꾸기 */
 let tab = 'today';
-hero.append(mk('<button id="gstory" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/></svg>이야기 책<small></small></button>'));
-$('#gstory').addEventListener('click', (e) => { e.stopPropagation(); $('#openStory').click(); });
+/* 패드의 이야기 책: 풀밭에 놓인 가죽책. 표지 틈으로 빛이 숨 쉬고, 누르면 표지가 열리며 가장 최근의 스티커가 떠오른 뒤 책이 펼쳐진다 */
+hero.append(mk('<button id="gstory" type="button"><span class="gbk" aria-hidden="true"><i class="gl"></i><i class="sh"></i><span class="gb"><i class="bb"></i><i class="pg"></i><svg class="ps"></svg><i class="rb"></i><span class="cv"><b>동산<br>이야기</b></span></span><i class="st"></i><i class="st"></i></span><em>새 이야기</em><span class="lb">이야기 책<small></small></span></button>'));
+const gst = $('#gstory'), GSK = 'eden-story-seen';
+/* 아직 펼쳐 보지 않은 이야기가 있으면 책갈피와 "새 이야기"를 단다. 처음 쓰는 기기는 지금까지의 이야기를 본 것으로 친다 */
+function storyNew(read) {
+  const n = doneList().length, v = localStorage.getItem(GSK);
+  if (read || v == null || +v > n) { try { localStorage.setItem(GSK, n); } catch (e) { /* 저장이 막힌 기기 */ } gst.classList.remove('new'); return; }
+  gst.classList.toggle('new', +v < n);
+}
+new MutationObserver(() => { if ($('#smodal').classList.contains('on')) storyNew(true); }).observe($('#smodal'), { attributes: true, attributeFilter: ['class'] });
+gst.addEventListener('click', (e) => {
+  e.stopPropagation(); if (gst.classList.contains('open')) return;
+  const n = doneList().at(-1), ps = gst.querySelector('.ps'), go = () => { if (tab === 'today' && P3()) $('#openStory').click(); };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { go(); return; }
+  ps.innerHTML = n == null ? '' : `<g filter="url(#stkf)">${ART[BOOKS[n][1]]()}</g>`;
+  if (n != null) { const b = ps.firstChild.getBBox(), m = Math.max(b.width, b.height) / 2 + 2; ps.setAttribute('viewBox', `${b.x + b.width / 2 - m} ${b.y + b.height / 2 - m} ${2 * m} ${2 * m}`); }
+  gst.classList.add('open'); setTimeout(go, 820); setTimeout(() => gst.classList.remove('open'), 1500);
+});
 const shareEls = $$('main>[data-t=share]');
 function padMenus() {
   const on = P3(); if (document.body.classList.contains('p3') === on) return;
@@ -313,7 +329,8 @@ hero.addEventListener('touchstart', (e) => { if (gardenOn() && (zoomed() || e.to
 renderGarden = function (pop) {
   if (!S.resolved || !hero.clientHeight) return garden0(pop);
   const { k, box } = fitBox();
-  if (Math.abs(k - WK) > 0.004) { WK = k; paintBG(); }
+  if (padSpots(P3() ? (k > 1.5 ? 2 : 1) : 0) | (Math.abs(k - WK) > 0.004)) { WK = k; paintBG(); }
+  gst.style.setProperty('--u', `${Math.max(.62, Math.min(1.15, hero.clientHeight / 744, hero.clientWidth / 820)).toFixed(2)}px`);
   extendBG(); garden0(pop); base = box.split(' ').map(Number);
   if (!view || baseKey !== box) zoomOff();
   baseKey = box; showView(); drawn = doneList().join();
@@ -322,7 +339,7 @@ renderGarden = function (pop) {
 let drawn = null;
 function refitGarden() {
   const { k, box } = hero.clientHeight ? fitBox() : { k: 0 };
-  if (drawn !== doneList().join() || Math.abs(k - WK) > 0.004) { renderGarden(); return; }
+  if (!!PADG !== P3() || drawn !== doneList().join() || Math.abs(k - WK) > 0.004) { renderGarden(); return; }
   base = box.split(' ').map(Number); baseKey = box; zoomOff(); showView();
 }
 new ResizeObserver(() => { if (S.resolved && hero.clientHeight && baseKey !== fitBox().box) refitGarden(); }).observe(hero);
@@ -385,7 +402,7 @@ function paintWeek() {
 }
 function paintLines() {
   $('#storyMeta').textContent = '다 읽은 성경마다 이야기 책이 한 장씩 열립니다.';
-  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`; $('#gstory small').textContent = `${doneList().length}/66`;
+  $('#sopen').textContent = `열린 장 ${doneList().length} / 66`; $('#gstory small').textContent = `${doneList().length}/66`; storyNew();
   /* 가족 줄은 "19일, 다 읽은 성경 15권"으로 짧게 */
   $$('#famList .fd').forEach((e) => { const m = /^(\d+)일.*?다 읽은 책 (\d+)권/.exec(e.textContent); if (m) e.textContent = `${m[1]}일, 다 읽은 성경 ${m[2]}권`; });
   const ring = $('#wallBody .wdn'); /* 성벽을 다시 그릴 때마다 그래프를 설명 오른쪽으로 옮긴다 */
