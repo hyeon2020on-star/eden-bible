@@ -620,7 +620,8 @@ const close0 = closeReader; closeReader = function (now) { if (now !== true && r
 for (const q of ['#back', '#toGarden']) $(q).addEventListener('click', (e) => { if (wallLeave()) e.stopImmediatePropagation(); else reward(); }, true);
 /* 말씀 성벽(입체): 그림은 wall3/wall.js가 그리고, 여기서는 언제 어떤 장면을 보일지 정한다.
    평소에는 들 끝의 적군, 읽은 뒤에는 돌이 날아오는 장면, 3일과 7일을 쉬면 앱을 열 때 성벽부터 보인다.
-   S.rday 마지막으로 읽은 날, S.rts 그 시각(가족 화면의 '오늘 읽음'), S.wnew 아직 성벽에서 보지 않은 새 읽음, S.wday 돌이 날아오는 장면을 본 날(하루에 한 번만 보인다), S.rb 마지막에 읽은 책.
+   S.rday 마지막으로 읽은 날, S.rts 그 시각(가족 화면의 '오늘 읽음'), S.wnew 아직 성벽에서 보지 않은 새 읽음(1 읽는 중, 2 하루 분량을 다 읽음), S.rb 마지막에 읽은 책.
+   돌이 날아오는 장면은 하루에 두 번까지: 처음 읽고 나갈 때(S.wday 본 날)와 그날 분량을 다 읽었을 때(S.wfin 본 날). 한 번에 다 읽으면 한 번만 보인다.
    ?demo=wall3, ?demo=wall7 로 쉰 날의 장면을, ?demo=letter 로 완독 장면을 기록 없이 볼 수 있다. */
 const W3V = 4; /* wall3/ 안의 파일을 고치면 하나 올린다 */
 const has3 = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch (e) { return false; } })();
@@ -658,12 +659,17 @@ let rSeen = null;
 function markRead() {
   if (!rd.classList.contains('on') || !U) { rSeen = null; return; }
   const n = S.last + (S.xm?.[U.key]?.length || 0), was = rSeen; rSeen = { k: U.key, n };
-  if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.rts = NOWD().getTime(); S.wnew = S.wday === S.rday ? 0 : 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
+  if (was && was.k === U.key && n > was.n) { S.rday = ymd(NOWD()); S.rts = NOWD().getTime(); if (!wNew()) S.wnew = S.wday === S.rday ? 0 : 1; S.rb = V[Math.max(0, Math.max(S.last, ...(S.xm?.[U.key] || [0])) - 1)].b; save(); }
 }
 new MutationObserver(() => { rSeen = null; if (rd.classList.contains('on')) { markRead(); if (has3 && !w3p) setTimeout(wallFetch, 1500); } }).observe(rd, { attributes: true, attributeFilter: ['class'] });
 const wDone = () => S.bd.length >= 66 || (S.ltr && S.dd.length >= PLAN.length);
 const wMode = () => { const d = restDays(); return wDemo ? (d > 6 ? 'siege' : 'near') : wDone() ? 'done' : d > 6 ? 'siege' : d > 2 ? 'near' : d === 0 && S.rday === ymd(NOWD()) && S.rb != null ? 'calm' : 'base'; };
-const wNew = () => !!S.wnew && S.wday !== ymd(NOWD()); /* 오늘 이미 본 장면은 다시 나오지 않는다. 그 뒤에 읽은 것은 장면 없이 쌓인다 */
+const wNew = () => !!S.wnew && (S.wnew === 2 ? S.wfin : S.wday) !== ymd(NOWD()); /* 오늘 이미 본 장면은 다시 나오지 않는다. 그 사이에 읽은 것은 장면 없이 쌓인다 */
+const wFin0 = finishUnit; finishUnit = function () {
+  const n = U.n, first = n != null && !dayDone(n), r = wFin0();
+  if (first && dayDone(n) && S.wfin !== ymd(NOWD())) { S.wnew = 2; save(); }
+  return r;
+};
 const wallReady = () => has3 && wNew() && $('#wall').classList.contains('has3');
 /* 돌이 날아오는 장면으로. end는 장면이 끝난 뒤, left는 다 보지 않고 다른 메뉴로 갔을 때 */
 function wallWin(end, left) { wEnd = end || null; wBye = left || null; wTask = 'win'; if (tab === 'wall') wallShow(); else setTab('wall'); }
@@ -677,7 +683,7 @@ function wallShow() {
     if (tab !== 'wall') return;
     const task = wTask || (wNew() && !wDemo && 'win'); wTask = null;
     if (task === 'finale') { S.wnew = 0; saveNow(); W.finale(); }
-    else if (task) { S.wnew = 0; S.wday = ymd(NOWD()); saveNow(); W.win(S.rb ?? 0, wallEnd); }
+    else if (task) { if (S.wnew === 2) S.wfin = ymd(NOWD()); S.wnew = 0; S.wday = ymd(NOWD()); saveNow(); W.win(S.rb ?? 0, wallEnd); }
     else if (!W.busy) W.scene(wMode());
   }).catch(() => { wTask = null; if (tab === 'wall') { $('#wall').classList.remove('has3'); wallEnd(); } });
 }
