@@ -127,25 +127,31 @@ const mWatch = new MutationObserver(() => {
 
 /* 화면 바꾸기 */
 let tab = 'today';
-/* 패드의 이야기 책: 풀밭에 놓인 가죽책. 표지 틈으로 빛이 숨 쉬고, 누르면 표지가 열리며 가장 최근의 스티커가 떠오른 뒤 책이 펼쳐진다 */
-hero.append(mk('<button id="gstory" type="button"><span class="gbk" aria-hidden="true"><i class="gl"></i><i class="sh"></i><span class="gb"><i class="bb"></i><i class="pg"></i><svg class="ps"></svg><i class="rb"></i><span class="cv"><b>동산<br>이야기</b></span></span><i class="st"></i><i class="st"></i></span><em>새 이야기</em><span class="lb">이야기 책<small></small></span></button>'));
-const gst = $('#gstory'), GSK = 'eden-story-seen';
+/* 이야기 책 가죽책: 패드는 풀밭 위(#gstory), 폰은 동산 메뉴의 이야기 책 칸(#gsmini). 표지 틈으로 빛이 숨 쉬고,
+   누르면 표지가 열리며 가장 최근의 스티커가 떠오른 뒤 책이 펼쳐진다 */
+const GSB = '<span class="gbk" aria-hidden="true"><i class="gl"></i><i class="sh"></i><span class="gb"><i class="bb"></i><i class="pg"></i><svg class="ps"></svg><i class="rb"></i><span class="cv"><b>동산<br>이야기</b></span></span><i class="st"></i><i class="st"></i></span><em>새 이야기</em>';
+hero.append(mk(`<button id="gstory" class="gst" type="button">${GSB}<span class="lb">이야기 책<small></small></span></button>`));
+$('#openStory').before(mk(`<button id="gsmini" class="gst" type="button" aria-label="이야기 책 펼치기">${GSB}</button>`));
+const gst = $('#gstory'), gsm = $('#gsmini'), GSK = 'eden-story-seen';
 /* 아직 펼쳐 보지 않은 이야기가 있으면 책갈피와 "새 이야기"를 단다. 처음 쓰는 기기는 지금까지의 이야기를 본 것으로 친다 */
 function storyNew(read) {
-  const n = doneList().length, v = localStorage.getItem(GSK);
-  if (read || v == null || +v > n) { try { localStorage.setItem(GSK, n); } catch (e) { /* 저장이 막힌 기기 */ } gst.classList.remove('new'); return; }
-  gst.classList.toggle('new', +v < n);
+  const n = doneList().length, v = localStorage.getItem(GSK), now = read || v == null || +v > n;
+  if (now) { try { localStorage.setItem(GSK, n); } catch (e) { /* 저장이 막힌 기기 */ } }
+  for (const b of [gst, gsm]) b.classList.toggle('new', !now && +v < n);
 }
 new MutationObserver(() => { if ($('#smodal').classList.contains('on')) storyNew(true); }).observe($('#smodal'), { attributes: true, attributeFilter: ['class'] });
-gst.addEventListener('click', (e) => {
-  e.stopPropagation(); if (gst.classList.contains('open')) return;
-  const n = doneList().at(-1), ps = gst.querySelector('.ps'), go = () => { if (tab === 'today' && P3()) $('#openStory').click(); };
+function storyGo(b) {
+  if (b.classList.contains('open')) return;
+  const n = doneList().at(-1), ps = b.querySelector('.ps'), go = () => { if (gardenOn()) openStory(true); };
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { go(); return; }
   ps.innerHTML = n == null ? '' : `<g filter="url(#stkf)">${ART[BOOKS[n][1]]()}</g>`;
-  if (n != null) { const b = ps.firstChild.getBBox(), m = Math.max(b.width, b.height) / 2 + 2; ps.setAttribute('viewBox', `${b.x + b.width / 2 - m} ${b.y + b.height / 2 - m} ${2 * m} ${2 * m}`); }
+  if (n != null) { const r = ps.firstChild.getBBox(), m = Math.max(r.width, r.height) / 2 + 2; ps.setAttribute('viewBox', `${r.x + r.width / 2 - m} ${r.y + r.height / 2 - m} ${2 * m} ${2 * m}`); }
   if (S.sound) rustle(); /* 표지가 열리는 종이 소리 */
-  gst.classList.add('open'); setTimeout(go, 820); setTimeout(() => gst.classList.remove('open'), 1500);
-});
+  b.classList.add('open'); setTimeout(go, 820); setTimeout(() => b.classList.remove('open'), 1500);
+}
+for (const b of [gst, gsm]) b.addEventListener('click', (e) => { e.stopPropagation(); storyGo(b); });
+/* 폰의 "이야기 책 펼치기"도 위의 책이 열린 뒤 펼쳐진다 */
+$('#openStory').addEventListener('click', (e) => { if (!gsm.offsetWidth || !e.isTrusted) return; e.stopImmediatePropagation(); storyGo(gsm); }, true);
 const shareEls = $$('main>[data-t=share]');
 function padMenus() {
   const on = P3(); if (document.body.classList.contains('p3') === on) return;
@@ -253,8 +259,8 @@ const FLOOR = 308; /* 연못 바로 아래. 이 밑의 빈 풀밭은 보이지 �
 const gardenOn = () => tab === 'garden' || (tab === 'today' && P3());
 function fitBox() {
   const H = hero.clientHeight, r = hero.clientWidth / H, day = !gardenOn();
-  /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다 */
-  const w = Math.max(day && innerWidth <= 640 ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : 58) / H)) * r), h = w / r;
+  /* 동산에서는 나무 위에 자막이 지나갈 하늘(px)을 남긴다. 그림이 낮은 폰은 스티커북에 새가 가리지 않게 조금 더 */
+  const w = Math.max(day && innerWidth <= 640 ? 340 : 400, (day ? 320 : (FLOOR + 6) / (1 - (innerWidth > 640 ? 76 : H < 400 ? 76 : 58) / H)) * r), h = w / r;
   const y = day ? Math.min(125 - h / 2, FLOOR - h) : FLOOR - h;
   return { k: +Math.max(1, w / 400).toFixed(3), box: [200 - w / 2, y, w, h].map((x) => x.toFixed(1)).join(' ') };
 }
@@ -331,7 +337,7 @@ renderGarden = function (pop) {
   if (!S.resolved || !hero.clientHeight) return garden0(pop);
   const { k, box } = fitBox();
   if (padSpots(P3() ? (k > 1.5 ? 2 : 1) : 0) | (Math.abs(k - WK) > 0.004)) { WK = k; paintBG(); }
-  const low = innerWidth <= 640 && hero.clientHeight < 430; gsk.classList.toggle('low', low); /* 하늘이 낮은 폰에서는 새와 겹치지 않게 작게 */
+  const low = innerWidth <= 640 && hero.clientHeight < 400; gsk.classList.toggle('low', low); /* 하늘이 낮은 폰에서는 새와 겹치지 않게 작게 */
   gsk.style.setProperty('--u', `${(low ? .5 : innerWidth <= 640 ? .74 : Math.max(.7, Math.min(1.1, hero.clientHeight / 744, hero.clientWidth / 820) * .92)).toFixed(2)}px`);
   gst.style.setProperty('--u', `${Math.max(.62, Math.min(1.15, hero.clientHeight / 744, hero.clientWidth / 820)).toFixed(2)}px`);
   extendBG(); garden0(pop); base = box.split(' ').map(Number);
@@ -1121,7 +1127,7 @@ function sbOpen() {
 $('#count').addEventListener('click', sbOpen);
 /* 동산 그림 왼쪽 위의 스티커북(폰은 동산, 패드는 오늘): 위로 넘기는 스프링 앨범. 표지에는 최근에 모은 스티커가 붙어 있고,
    아직 스티커북에서 못 본 스티커는 귀퉁이에 매달린다. 누르면 표지가 넘어가고 스티커가 톡톡 붙은 뒤 스티커북이 열린다. 폰의 오늘 화면은 개수(#count)만 */
-hero.append(mk(`<button id="gstk" type="button"><span class="ab" aria-hidden="true"><i class="sh"></i><i class="p3"></i><i class="p2"></i><span class="p1">${'<i></i>'.repeat(6)}</span><span class="cv"><span class="in"></span></span><span class="rg">${'<i></i>'.repeat(7)}</span><span class="hg"></span><em></em></span><span class="lb">스티커북<small></small></span></button>`));
+hero.append(mk(`<button id="gstk" type="button"><span class="lb">스티커북<small></small></span><span class="ab" aria-hidden="true"><i class="sh"></i><i class="p3"></i><i class="p2"></i><span class="p1">${'<i></i>'.repeat(6)}</span><span class="cv"><span class="in"></span></span><span class="rg">${'<i></i>'.repeat(7)}</span><span class="hg"></span><em></em></span></button>`));
 const gsk = $('#gstk'); let gskKey = '';
 function stkArt(i) {
   const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), name = BOOKS[i][1];
