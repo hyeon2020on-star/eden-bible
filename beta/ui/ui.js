@@ -146,7 +146,7 @@ function storyGo(b) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { go(); return; }
   ps.innerHTML = n == null ? '' : `<g filter="url(#stkf)">${ART[BOOKS[n][1]]()}</g>`;
   if (n != null) { const r = ps.firstChild.getBBox(), m = Math.max(r.width, r.height) / 2 + 2; ps.setAttribute('viewBox', `${r.x + r.width / 2 - m} ${r.y + r.height / 2 - m} ${2 * m} ${2 * m}`); }
-  if (S.sound) rustle(); /* 표지가 열리는 종이 소리 */
+  harpSnd();
   b.classList.add('open'); setTimeout(go, 820); setTimeout(() => b.classList.remove('open'), 1500);
 }
 for (const b of [gst, gsm]) b.addEventListener('click', (e) => { e.stopPropagation(); storyGo(b); });
@@ -1155,7 +1155,7 @@ gsk.addEventListener('click', (e) => {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { go(); return; }
   const last = doneList().slice(-6), p = gsk.querySelectorAll('.p1 i');
   p.forEach((c, k) => { c.replaceChildren(...(last[k] == null ? [] : [stkArt(last[k])])); stkFit(c); });
-  if (S.sound) rustle(); tok(last.map((_, k) => .5 + k * .09)); /* 넘어가는 소리, 이어서 스티커가 붙는 소리 */
+  xyloSnd(last.length ? last.map((_, k) => .36 + k * .09) : [.1, .24]); /* 스티커가 붙는 때에 맞춘다 */
   gsk.classList.add('open'); setTimeout(go, last.length ? 620 + last.length * 90 : 560);
   setTimeout(() => { gsk.classList.remove('open'); p.forEach((c) => c.replaceChildren()); stkCover(); }, 1900);
 });
