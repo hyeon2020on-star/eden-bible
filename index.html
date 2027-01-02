@@ -40,7 +40,7 @@ section.card.treasure{position:relative;border:1.5px solid rgba(233,190,90,.55);
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="말씀의 동산 · 가족 성경 읽기"><meta property="og:description" content="한 권을 다 읽을 때마다 동산에 생명이 깃듭니다. 가족과 함께 147일 성경 읽기에 초대합니다."><meta property="og:image" content="https://hyeon2020on-star.github.io/eden-bible/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="https://hyeon2020on-star.github.io/eden-bible/og.jpg">
 <script>
-(function(){const APP_VER=window.APP_VER='20270101132051';
+(function(){const APP_VER=window.APP_VER='20270102063006';
  async function chk(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VER&&sessionStorage.getItem('eden-upd')!==j.v){sessionStorage.setItem('eden-upd',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
  window.edenChk=chk;chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});
@@ -1290,7 +1290,7 @@ const SKYEL={
  stars:()=>[[40,60],[90,140],[150,40],[230,110],[330,70],[370,170],[60,230],[200,200],[280,280],[120,300],[350,300],[20,330]].map(([x,y],i)=>c(x,y,i%3?1.4:2.2,'#fff',`opacity="${i%2?.7:.95}"`)).join(''),
  star:()=>p('M200 190L208 222L240 230L208 238L200 270L192 238L160 230L192 222Z','#fff2b0')+c(200,230,18,'#fff2b0','opacity=".3"')+ln('M200 238L200 340','#fff2b0',1.2),
  rays:(P)=>`<g opacity=".35">${[-40,-20,0,20,40].map(a=>`<path d="M200 -20L${200+Math.tan(a*Math.PI/180)*520-14} 500L${200+Math.tan(a*Math.PI/180)*520+14} 500Z" fill="${P===SKY.night?'#fff6c0':'#fffaf0'}"/>`).join('')}</g>`,
- rainbow:()=>['#e8454a','#f39a3a','#f6d84a','#6cc04a','#3fa0e0','#6a5cc8'].map((col,i)=>`<path d="M60 360A140 140 0 0 1 340 360" fill="none" stroke="${col}" stroke-width="8" transform="translate(0 ${i*8}) scale(1 1)" opacity=".85"/>`).join(''),
+ /* 무지개는 늘 일곱 색(빨주노초파남보), 목사님 2027-01-02 */rainbow:()=>['#e2473f','#f28c38','#f6d648','#5cb257','#3d93d8','#2f4fa3','#8a55b5'].map((col,i)=>`<path d="M60 360A140 140 0 0 1 340 360" fill="none" stroke="${col}" stroke-width="8" transform="translate(0 ${i*8}) scale(1 1)" opacity=".85"/>`).join(''),
  clouds:()=>[[70,250,1],[320,200,.8]].map(([x,y,s])=>T(x,y,s,el(0,0,34,12,'#fff',0,'opacity=".9"')+el(16,-8,20,12,'#fff',0,'opacity=".9"')+el(-14,-5,16,10,'#fff',0,'opacity=".9"'))).join(''),
  birds:(P)=>[[90,220,1],[120,240,.8],[300,190,.9],[330,210,.7]].map(([x,y,s])=>ln(`M${x-8*s} ${y}Q${x-4*s} ${y-5*s} ${x} ${y}Q${x+4*s} ${y-5*s} ${x+8*s} ${y}`,P.ink,1.4)).join(''),
  rain:()=>`<g opacity=".55">${Array.from({length:26},(_,i)=>{const x=20+i*15,y=200+(i*37)%120;return ln(`M${x} ${y}l-4 12`,'#5aa0d8',1.6)}).join('')}</g>`,
@@ -3229,7 +3229,7 @@ finishUnit = function () {
 if (isKid()) kLoad().catch(() => {});
 /* 어린이 퀴즈: 다 읽은 뒤 그림·퍼즐 문제 셋을 풀어야 그날을 마친 것이 되고 스티커 조각을 받는다. 문제는 kids/quiz.js에 1일차부터 QN일치가 있고(kids/quiz/make.js가 묶고 QN도 고친다), 없는 날은 전처럼 바로 마친다.
    다 읽고 퀴즈를 남긴 날은 S.pos만 끝까지 가 있고 S.dd에는 없다. 따로 저장하는 기록은 없다. 문제를 내려받지 못하면 막지 않고 마친다. */
-const QN = 28;
+const QN = 35;
 let qzP = null, qAt = {}, qFree = null, qBusy = false;
 const qLoad = () => (qzP ||= new Promise((ok, no) => {
   const s = document.createElement('script'), bad = () => { clearTimeout(t); s.remove(); qzP = null; no(new Error('quiz')); }, t = setTimeout(bad, 12000);
