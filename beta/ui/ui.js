@@ -994,7 +994,7 @@ finishUnit = function () {
 if (isKid()) kLoad().catch(() => {});
 /* 어린이 퀴즈: 다 읽은 뒤 그림·퍼즐 문제 셋을 풀어야 그날을 마친 것이 되고 스티커 조각을 받는다. 문제는 kids/quiz.js에 1일차부터 QN일치가 있고(kids/quiz/make.js가 묶고 QN도 고친다), 없는 날은 전처럼 바로 마친다.
    다 읽고 퀴즈를 남긴 날은 S.pos만 끝까지 가 있고 S.dd에는 없다. 따로 저장하는 기록은 없다. 문제를 내려받지 못하면 막지 않고 마친다. */
-const QN = 28;
+const QN = 35;
 let qzP = null, qAt = {}, qFree = null, qBusy = false;
 const qLoad = () => (qzP ||= new Promise((ok, no) => {
   const s = document.createElement('script'), bad = () => { clearTimeout(t); s.remove(); qzP = null; no(new Error('quiz')); }, t = setTimeout(bad, 12000);
