@@ -1290,7 +1290,7 @@ const SKYEL={
  stars:()=>[[40,60],[90,140],[150,40],[230,110],[330,70],[370,170],[60,230],[200,200],[280,280],[120,300],[350,300],[20,330]].map(([x,y],i)=>c(x,y,i%3?1.4:2.2,'#fff',`opacity="${i%2?.7:.95}"`)).join(''),
  star:()=>p('M200 190L208 222L240 230L208 238L200 270L192 238L160 230L192 222Z','#fff2b0')+c(200,230,18,'#fff2b0','opacity=".3"')+ln('M200 238L200 340','#fff2b0',1.2),
  rays:(P)=>`<g opacity=".35">${[-40,-20,0,20,40].map(a=>`<path d="M200 -20L${200+Math.tan(a*Math.PI/180)*520-14} 500L${200+Math.tan(a*Math.PI/180)*520+14} 500Z" fill="${P===SKY.night?'#fff6c0':'#fffaf0'}"/>`).join('')}</g>`,
- rainbow:()=>['#e8454a','#f39a3a','#f6d84a','#6cc04a','#3fa0e0','#6a5cc8'].map((col,i)=>`<path d="M60 360A140 140 0 0 1 340 360" fill="none" stroke="${col}" stroke-width="8" transform="translate(0 ${i*8}) scale(1 1)" opacity=".85"/>`).join(''),
+ /* 무지개는 늘 일곱 색(빨주노초파남보), 목사님 2027-01-02 */rainbow:()=>['#e2473f','#f28c38','#f6d648','#5cb257','#3d93d8','#2f4fa3','#8a55b5'].map((col,i)=>`<path d="M60 360A140 140 0 0 1 340 360" fill="none" stroke="${col}" stroke-width="8" transform="translate(0 ${i*8}) scale(1 1)" opacity=".85"/>`).join(''),
  clouds:()=>[[70,250,1],[320,200,.8]].map(([x,y,s])=>T(x,y,s,el(0,0,34,12,'#fff',0,'opacity=".9"')+el(16,-8,20,12,'#fff',0,'opacity=".9"')+el(-14,-5,16,10,'#fff',0,'opacity=".9"'))).join(''),
  birds:(P)=>[[90,220,1],[120,240,.8],[300,190,.9],[330,210,.7]].map(([x,y,s])=>ln(`M${x-8*s} ${y}Q${x-4*s} ${y-5*s} ${x} ${y}Q${x+4*s} ${y-5*s} ${x+8*s} ${y}`,P.ink,1.4)).join(''),
  rain:()=>`<g opacity=".55">${Array.from({length:26},(_,i)=>{const x=20+i*15,y=200+(i*37)%120;return ln(`M${x} ${y}l-4 12`,'#5aa0d8',1.6)}).join('')}</g>`,
